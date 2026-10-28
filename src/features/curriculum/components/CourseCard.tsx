@@ -1,69 +1,69 @@
 import * as React from 'react';
 import type { Course } from '../../../types/course.types';
 import { Link } from '@tanstack/react-router';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, BookOpen, Check } from 'lucide-react';
 
 export interface CourseCardProps {
   course: Course;
   index?: number;
+  isEnrolled?: boolean;
 }
 
-export const CourseCard: React.FC<CourseCardProps> = ({ course }) => {
+export const CourseCard: React.FC<CourseCardProps> = ({ course, isEnrolled }) => {
+  const topicCount = (course as any).topicCount ?? (course as any).topics?.length;
+
   return (
     <Link
       to="/courses/$courseId"
       params={{ courseId: course._id }}
-      style={{ textDecoration: 'none', display: 'block', height: '100%' }}
+      className="block h-full no-underline group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl"
     >
-      <div
-        className="course-card"
-        style={{
-          display: 'flex', flexDirection: 'column', height: '100%',
-          padding: '24px', cursor: 'pointer',
-          background: 'var(--color-surface-0)',
-          borderRadius: 8,
-          border: '1px solid var(--color-border)',
-          transition: 'all 0.2s ease',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-          <span style={{
-            fontSize: '0.75rem', fontWeight: 600, letterSpacing: '0.04em',
-            padding: '2px 8px', borderRadius: 4, background: 'var(--color-surface-1)',
-            color: 'var(--color-text-primary)', border: '1px solid var(--color-border)',
-          }}>
-            {course.code}
-          </span>
-          {course.level && (
-            <span style={{
-              fontSize: '0.75rem', fontWeight: 600,
-              padding: '2px 8px', borderRadius: 12,
-              background: 'var(--color-primary-light)',
-              color: 'var(--color-primary)',
-              border: '1px solid var(--color-border)',
-            }}>
-              {course.level}L
-            </span>
+      <div className="h-full rounded-xl border border-border bg-surface p-4 flex flex-col justify-between shadow-1 hover:border-border-hover hover:shadow-2 hover:-translate-y-0.5 transition-all duration-150 relative">
+        <div className="space-y-2">
+          {/* Top metadata row: Code, Level pill, and optional Enrolled badge */}
+          <div className="flex items-center justify-between gap-1.5 flex-wrap">
+            <div className="flex items-center gap-1.5">
+              <span className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-surface-raised text-text-primary border border-border">
+                {course.code}
+              </span>
+              {course.level && (
+                <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-primary-light text-primary border border-primary/20">
+                  {course.level}L
+                </span>
+              )}
+            </div>
+
+            {isEnrolled && (
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-success-light text-success border border-success/20">
+                <Check size={11} strokeWidth={2.5} /> Enrolled
+              </span>
+            )}
+          </div>
+
+          {/* Title (max 2 lines) */}
+          <h3 className="text-sm font-semibold text-text-primary line-clamp-2 leading-snug group-hover:text-primary transition-colors m-0 pt-0.5">
+            {course.title}
+          </h3>
+
+          {/* Optional description */}
+          {course.description && (
+            <p className="text-xs text-text-secondary line-clamp-2 leading-relaxed m-0">
+              {course.description}
+            </p>
           )}
         </div>
 
-        <h3 style={{
-          fontFamily: "'Outfit', sans-serif", fontWeight: 600,
-          fontSize: '1.15rem', lineHeight: 1.3, margin: '0 0 16px 0',
-          color: 'var(--color-text-primary)',
-          flex: 1,
-        }}>
-          {course.title}
-        </h3>
+        {/* Footer: topic count or explore action */}
+        <div className="pt-3 mt-3 border-t border-border/60 flex items-center justify-between text-xs text-text-muted">
+          <span className="flex items-center gap-1">
+            <BookOpen size={12} className="text-text-muted" />
+            <span>{topicCount !== undefined ? `${topicCount} topics` : 'Curriculum units'}</span>
+          </span>
 
-        <div style={{
-          marginTop: 'auto',
-          display: 'flex', alignItems: 'center', justifyContent: 'flex-start',
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--color-primary)', fontSize: '0.875rem', fontWeight: 500 }}>
-            <span>View course</span>
-            <ArrowRight size={15} />
-          </div>
+          <span className="inline-flex items-center gap-1 text-primary font-medium group-hover:translate-x-0.5 transition-transform">
+            <span>Explore</span>
+            <ArrowRight size={13} />
+          </span>
         </div>
       </div>
     </Link>

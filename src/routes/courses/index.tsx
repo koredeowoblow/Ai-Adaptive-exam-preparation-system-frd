@@ -2,12 +2,17 @@ import * as React from 'react';
 import { createFileRoute } from '@tanstack/react-router';
 import { AppLayout } from '../../shared/components/layout/AppLayout';
 import { useDepartments, useDepartmentCourses } from '../../features/curriculum/hooks/useCurriculum';
+import { useEnrolledCourses } from '../../features/profile/hooks/useProfile';
 import { CourseCard } from '../../features/curriculum/components/CourseCard';
 import { Skeleton } from '../../shared/components/Skeleton';
 import { ErrorState } from '../../shared/components/ErrorState';
+import { EmptyState } from '../../shared/components/EmptyState';
+import { PageHeader } from '../../shared/components/PageHeader';
+import { Card } from '../../shared/components/Card';
+import { Button } from '../../shared/components/Button';
 import type { Department } from '../../types/department.types';
 import type { Course } from '../../types/course.types';
-import { Search, X, SearchX, Library } from 'lucide-react';
+import { Search, X, BookOpen } from 'lucide-react';
 import { useAuth } from '../../features/auth/hooks/useAuth';
 import { useDocumentTitle } from '../../shared/hooks/useDocumentTitle';
 import { requireAuth } from '../../features/auth/utils/authGuard';
@@ -20,9 +25,10 @@ export const Route = createFileRoute('/courses/')({
 });
 
 function CoursesIndex() {
-  useDocumentTitle('Course Catalog EduAdapt');
+  useDocumentTitle('Courses - EduAdapt');
   const { user } = useAuth();
   const { data: departments, isLoading: deptsLoading, error: deptsError } = useDepartments();
+  const { data: enrolledCourses } = useEnrolledCourses();
   const [selectedDeptId, setSelectedDeptId] = React.useState<string | null>(null);
   const [selectedLevel, setSelectedLevel] = React.useState<number | 'ALL'>('ALL');
   const [search, setSearch] = React.useState('');
@@ -72,6 +78,15 @@ function CoursesIndex() {
     return coursesData?.pages.flatMap((page: any) => (Array.isArray(page) ? page : page?.items || [])) || [];
   }, [coursesData]);
 
+  const enrolledIds = React.useMemo(() => {
+    const ids = new Set<string>();
+    enrolledCourses?.forEach((c: any) => ids.add(c._id));
+    if (Array.isArray((user as any)?.enrolledCourseIds)) {
+      (user as any).enrolledCourseIds.forEach((id: string) => ids.add(id));
+    }
+    return ids;
+  }, [enrolledCourses, user]);
+
   const has500Courses = React.useMemo(() => {
     return allCourses.some((c: Course) => c.level === 500);
   }, [allCourses]);
@@ -99,221 +114,178 @@ function CoursesIndex() {
     return result;
   }, [allCourses, search, selectedLevel, studentLevelNum]);
 
-  if (deptsLoading) return (
-    <AppLayout userName={user?.name || "Student"}>
-      <div className="page-container page-catalog">
-        <div style={{ marginBottom: 40 }}>
-          <Skeleton style={{ height: '40px', width: '250px', maxWidth: '100%', marginBottom: 12 }} />
-          <Skeleton style={{ height: '20px', width: '350px', maxWidth: '100%' }} />
+  if (deptsLoading || coursesLoading) {
+    return (
+      <AppLayout userName={user?.name || "Student"}>
+        <div className="w-full max-w-[1440px] mx-auto space-y-6">
+          <div className="space-y-2">
+            <Skeleton className="h-4 w-24 rounded" />
+            <Skeleton className="h-8 w-48 rounded" />
+            <Skeleton className="h-4 w-80 rounded" />
+          </div>
+          <Skeleton className="h-12 w-full rounded-xl" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+              <Skeleton key={i} className="h-48 rounded-xl" />
+            ))}
+          </div>
         </div>
-        <div style={{ display: 'flex', gap: 16, marginBottom: 32 }}>
-          {[1, 2, 3].map(i => <Skeleton key={i} style={{ height: '36px', width: '120px', borderRadius: 20 }} />)}
-        </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '24px' }}>
-          {[1, 2, 3, 4, 5, 6].map(i => <Skeleton key={i} style={{ height: '240px', borderRadius: 8 }} />)}
-        </div>
-      </div>
-    </AppLayout>
-  );
+      </AppLayout>
+    );
+  }
 
-  if (deptsError) return (
-    <AppLayout userName={user?.name || "Student"}>
-      <div className="page-container page-catalog">
-        <ErrorState message="We couldn't load the course catalog. Please try again." />
-      </div>
-    </AppLayout>
-  );
+  if (deptsError || coursesError) {
+    return (
+      <AppLayout userName={user?.name || "Student"}>
+        <div className="w-full max-w-[1440px] mx-auto py-12">
+          <ErrorState message="We couldn't load the course catalog. Please check your connection and try again." />
+        </div>
+      </AppLayout>
+    );
+  }
 
   return (
     <AppLayout userName={user?.name || "Student"}>
-      <div className="page-container page-catalog">
-        {/* -- Page Header -- */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 20, marginBottom: 32 }}>
-          <div>
-            <h1 style={{ fontFamily: "'Outfit', sans-serif", fontWeight: 700, fontSize: '1.75rem', letterSpacing: '-0.005em', margin: '0 0 8px', color: 'var(--color-text-primary)' }}>
-              Course Catalog
-            </h1>
-            <p style={{ margin: 0, fontSize: '1rem', color: 'var(--color-text-secondary)', maxWidth: 600 }}>
-              {isAdmin
-                ? 'Explore authentic LASUSTECH departments and courses organized by academic level.'
-                : `Academic courses for ${currentDeptName ? `the Department of ${currentDeptName}` : 'your department'}, organized by academic level.`}
-            </p>
-          </div>
+      <div className="w-full max-w-[1440px] mx-auto space-y-6">
 
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 20 }}>
-            {/* Department Tabs (Rendered only if multiple departments are available to filter) */}
-            {visibleDepartments.length > 1 && (
-              <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 4, maxWidth: '100%' }}>
-                {visibleDepartments.map((dept: Department) => {
-                  const isActive = selectedDeptId === dept._id;
-                  const isUserDept = userDeptId === dept._id;
-                  return (
-                    <button
-                      key={dept._id}
-                      onClick={() => { setSelectedDeptId(dept._id); setSearch(''); }}
-                      style={{
-                        all: 'unset', cursor: 'pointer', padding: '6px 16px',
-                        fontWeight: 500, fontSize: '0.9rem',
-                        color: isActive ? 'var(--color-primary)' : 'var(--color-text-secondary)',
-                        background: isActive ? 'var(--color-primary-light)' : 'transparent',
-                        border: '1px solid',
-                        borderColor: isActive ? 'var(--color-primary-light)' : 'transparent',
-                        borderRadius: 20,
-                        whiteSpace: 'nowrap',
-                        transition: 'all 0.2s ease',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 6
-                      }}
-                      onMouseOver={e => { if (!isActive) e.currentTarget.style.background = 'var(--color-surface-1)'; }}
-                      onMouseOut={e => { if (!isActive) e.currentTarget.style.background = 'transparent'; }}
-                    >
-                      <span>{dept.name}</span>
-                      {isUserDept && (
-                        <span style={{
-                          fontSize: '0.65rem',
-                          fontWeight: 700,
-                          textTransform: 'uppercase',
-                          padding: '1px 5px',
-                          borderRadius: 8,
-                          background: 'var(--color-primary)',
-                          color: '#fff'
-                        }}>
-                          My Dept
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-
-            {/* Search Bar */}
-            <div style={{
-              display: 'flex', alignItems: 'center', gap: 10,
-              background: 'var(--color-surface-0)', border: '1px solid var(--color-border)',
-              borderRadius: 24, padding: '8px 16px', minWidth: 240, flex: '1 1 240px', maxWidth: 360,
-              transition: 'border-color 0.2s ease',
-            }}>
-              <Search size={16} color="var(--color-text-muted)" style={{ flexShrink: 0 }} />
-              <input
-                type="text"
-                placeholder="Search courses..."
-                value={search}
-                onChange={e => setSearch(e.target.value)}
-                style={{ border: 'none', background: 'transparent', outline: 'none', fontSize: '0.9rem', color: 'var(--color-text-primary)', fontFamily: 'inherit', flex: 1 }}
-              />
-              {search && (
-                <button onClick={() => setSearch('')} style={{ all: 'unset', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <X size={16} color="var(--color-text-muted)" />
-                </button>
-              )}
+        {/* ── Page Header ── */}
+        <PageHeader
+          eyebrow="Academic Curriculum"
+          title="Course Catalog"
+          description={
+            isAdmin
+              ? 'Explore authentic LASUSTECH department courses organized by curriculum year.'
+              : `Curriculum courses for ${currentDeptName ? `the Department of ${currentDeptName}` : 'your department'}.`
+          }
+          actions={
+            <div className="text-xs text-text-muted font-medium bg-surface-raised border border-border px-3 py-1.5 rounded-lg tabular-nums">
+              {filteredCourses.length} of {allCourses.length} {allCourses.length === 1 ? 'course' : 'courses'}
             </div>
-          </div>
+          }
+        />
 
-          {/* Academic Level Filter Bar */}
-          <div style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 8,
-            overflowX: 'auto',
-            padding: '8px 12px',
-            background: 'var(--color-surface-0)',
-            borderRadius: 12,
-            border: '1px solid var(--color-border)'
-          }}>
-            <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', marginRight: 4 }}>
-              Filter by Level:
-            </span>
-            {(['ALL', 100, 200, 300, 400, 500] as const).map((lvl) => {
-              const isActive = selectedLevel === lvl;
-              const isDisabled = lvl === 500 && !has500Courses;
+        {/* ── Multi-Department Switcher (if admin or multiple) ── */}
+        {visibleDepartments.length > 1 && (
+          <div className="flex gap-2 overflow-x-auto pb-1 -mt-2">
+            {visibleDepartments.map((dept: Department) => {
+              const isActive = selectedDeptId === dept._id;
+              const isUserDept = userDeptId === dept._id;
               return (
                 <button
-                  key={lvl}
-                  onClick={() => !isDisabled && setSelectedLevel(lvl)}
-                  disabled={isDisabled}
-                  aria-disabled={isDisabled}
-                  style={{
-                    all: 'unset',
-                    cursor: isDisabled ? 'not-allowed' : 'pointer',
-                    padding: '4px 14px',
-                    fontSize: '0.8rem',
-                    fontWeight: 600,
-                    borderRadius: 16,
-                    background: isActive ? 'var(--color-primary)' : 'var(--color-surface-1)',
-                    color: isActive ? '#ffffff' : 'var(--color-text-secondary)',
-                    border: '1px solid',
-                    borderColor: isActive ? 'var(--color-primary)' : 'var(--color-border)',
-                    opacity: isDisabled ? 0.4 : 1,
-                    transition: 'all 0.15s ease',
-                  }}
-                  onMouseOver={e => { if (!isActive && !isDisabled) e.currentTarget.style.background = 'var(--color-surface-2)'; }}
-                  onMouseOut={e => { if (!isActive && !isDisabled) e.currentTarget.style.background = 'var(--color-surface-1)'; }}
-                  title={isDisabled ? 'No courses available for 500 Level' : undefined}
+                  key={dept._id}
+                  onClick={() => { setSelectedDeptId(dept._id); setSearch(''); }}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer border ${
+                    isActive
+                      ? 'bg-primary text-white border-primary shadow-xs'
+                      : 'bg-surface text-text-secondary border-border hover:bg-surface-raised hover:text-text-primary'
+                  }`}
                 >
-                  {lvl === 'ALL' ? 'All Levels' : `${lvl}L`}
+                  <span>{dept.name}</span>
+                  {isUserDept && (
+                    <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-white/20 text-white font-bold">
+                      My Dept
+                    </span>
+                  )}
                 </button>
               );
             })}
           </div>
-        </div>
+        )}
 
-        {/* ── Courses Grid ── */}
-        {coursesLoading ? (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '24px' }}>
-            {[1, 2, 3, 4].map(i => <Skeleton key={i} style={{ height: '240px', borderRadius: 8 }} />)}
-          </div>
-        ) : coursesError ? (
-          <ErrorState message="We couldn't load the courses for this department. Please try again." />
-        ) : filteredCourses?.length === 0 ? (
-          <div style={{
-            padding: '80px 24px', textAlign: 'center',
-            background: 'var(--color-surface-0)', border: '1px dashed var(--color-border)',
-            borderRadius: 16, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center'
-          }}>
-            <div style={{
-              width: 48, height: 48, borderRadius: 24, background: 'var(--color-surface-1)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 20
-            }}>
-              {search ? <SearchX size={24} color="var(--color-text-muted)" /> : <Library size={24} color="var(--color-text-muted)" />}
+        {/* ── Toolbar Row: Search Left, Level Filter Chips Right (One Line) ── */}
+        <Card compact className="p-3 sm:p-3.5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            {/* Search Input (Left) */}
+            <div className="relative flex-1 max-w-sm">
+              <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none" />
+              <input
+                type="text"
+                placeholder="Search by code or title..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="w-full h-8 pl-9 pr-8 text-xs bg-surface-raised border border-border rounded-lg text-text-primary placeholder:text-text-muted focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
+              />
+              {search && (
+                <button
+                  onClick={() => setSearch('')}
+                  aria-label="Clear search"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 text-text-muted hover:text-text-primary cursor-pointer border-none bg-transparent"
+                >
+                  <X size={13} />
+                </button>
+              )}
             </div>
-            <h3 style={{ fontFamily: "'Outfit', sans-serif", fontWeight: 600, fontSize: '1.25rem', margin: '0 0 8px', color: 'var(--color-text-primary)' }}>
-              {search ? 'No courses match your search' : 'No courses available'}
-            </h3>
-            <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.95rem', margin: '0 0 24px', maxWidth: 400 }}>
-              {search ? 'Try adjusting your search terms or clearing the search.' : 'This department has no courses yet.'}
-            </p>
-            {search && (
-              <button onClick={() => setSearch('')} className="btn-outline" style={{ borderRadius: 999, padding: '8px 24px' }}>
-                Clear search
-              </button>
-            )}
+
+            {/* Level Filter Chips (Right) */}
+            <div className="flex items-center gap-1 overflow-x-auto pb-0.5 sm:pb-0">
+              {(['ALL', 100, 200, 300, 400, 500] as const).map((lvl) => {
+                const isSelected = selectedLevel === lvl;
+                const isDisabled = lvl === 500 && !has500Courses;
+                const label = lvl === 'ALL' ? 'All Levels' : `${lvl}L`;
+
+                return (
+                  <button
+                    key={lvl}
+                    type="button"
+                    onClick={() => !isDisabled && setSelectedLevel(lvl)}
+                    disabled={isDisabled}
+                    aria-pressed={isSelected}
+                    className={`px-2.5 py-1 text-xs font-semibold rounded-md border transition-all whitespace-nowrap select-none ${
+                      isSelected
+                        ? 'bg-primary text-white border-primary shadow-xs'
+                        : 'bg-surface-raised text-text-secondary border-border hover:text-text-primary hover:bg-surface'
+                    } ${isDisabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'}`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
+        </Card>
+
+        {/* ── Courses Grid (3 or 4 per row, consistent height) ── */}
+        {filteredCourses.length === 0 ? (
+          <Card className="py-12 text-center">
+            <EmptyState
+              icon={<BookOpen size={28} className="text-text-muted" />}
+              title="No courses match your filter"
+              description={
+                search
+                  ? `No course matches "${search}". Try adjusting your keywords or selecting All Levels.`
+                  : `There are currently no active course records under Level ${selectedLevel}.`
+              }
+              actionLabel="Reset filters"
+              onAction={() => {
+                setSearch('');
+                setSelectedLevel('ALL');
+              }}
+            />
+          </Card>
         ) : (
-          <div style={{
-            display: 'grid',
-            // Prevent the grid from stretching a single card across the entire container
-            gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
-            gap: '24px',
-            alignItems: 'start'
-          }}>
-            {filteredCourses?.map((course: Course) => (
-              <CourseCard key={course._id} course={course} />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 items-stretch">
+            {filteredCourses.map((course: Course) => (
+              <CourseCard
+                key={course._id}
+                course={course}
+                isEnrolled={enrolledIds.has(course._id)}
+              />
             ))}
           </div>
         )}
 
-        {hasNextPage && !search.trim() && filteredCourses.length > 8 && (
-          <div style={{ display: 'flex', justifyContent: 'center', marginTop: '32px' }}>
-            <button
-              className="btn-outline"
+        {/* Pagination Load More */}
+        {hasNextPage && (
+          <div className="flex justify-center pt-2">
+            <Button
+              variant="outline"
+              size="sm"
               onClick={() => fetchNextPage()}
               disabled={isFetchingNextPage}
-              style={{ borderRadius: 999, padding: '8px 24px' }}
+              isLoading={isFetchingNextPage}
             >
-              {isFetchingNextPage ? 'Loading more...' : 'Load More Courses'}
-            </button>
+              Load More Courses
+            </Button>
           </div>
         )}
 

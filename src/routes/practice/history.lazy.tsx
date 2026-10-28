@@ -3,16 +3,15 @@ import { createLazyFileRoute, useNavigate } from '@tanstack/react-router';
 import { useSessions } from '../../features/practice-session/hooks/usePractice';
 import { useDocumentTitle } from '../../shared/hooks/useDocumentTitle';
 import { AppLayout } from '../../shared/components/layout/AppLayout';
-import { PageContainer } from '../../shared/components/layout/PageContainer';
 import { Skeleton } from '../../shared/components/Skeleton';
 import { ErrorState } from '../../shared/components/ErrorState';
 import { EmptyState } from '../../shared/components/EmptyState';
-import { Badge } from '../../shared/components/Badge';
 import { Button } from '../../shared/components/Button';
-import { ProgressBar } from '../../shared/components/ProgressBar';
+import { Card } from '../../shared/components/Card';
+import { StatTile } from '../../shared/components/StatTile';
+import { SegmentedControl } from '../../shared/components/SegmentedControl';
 import { ConfirmDialog } from '../../shared/components/ConfirmDialog';
 import { PageHeader } from '../../shared/components/PageHeader';
-import { useTopbar } from '../../shared/context/TopbarContext';
 import { 
   ChevronRight, 
   Play, 
@@ -22,7 +21,9 @@ import {
   Clock, 
   BookOpen,
   RotateCcw,
-  Loader2
+  Loader2,
+  CheckCircle2,
+  ListOrdered,
 } from 'lucide-react';
 import type { PracticeSession } from '../../types/practice.types';
 import { practiceApi } from '../../features/practice-session/api/practice.api';
@@ -41,20 +42,17 @@ function formatDate(dateStr: string) {
   }).format(new Date(dateStr));
 }
 
-function groupSessionsByDate(sessions: PracticeSession[]) {
+function groupSessionsByPeriod(sessions: PracticeSession[]) {
   const now = new Date();
   const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
   const oneWeekAgo = startOfToday - 7 * 24 * 60 * 60 * 1000;
 
-  const today: PracticeSession[] = [];
   const thisWeek: PracticeSession[] = [];
   const earlier: PracticeSession[] = [];
 
   for (const session of sessions) {
     const sessionTime = new Date(session.startedAt).getTime();
-    if (sessionTime >= startOfToday) {
-      today.push(session);
-    } else if (sessionTime >= oneWeekAgo) {
+    if (sessionTime >= oneWeekAgo) {
       thisWeek.push(session);
     } else {
       earlier.push(session);
@@ -62,7 +60,6 @@ function groupSessionsByDate(sessions: PracticeSession[]) {
   }
 
   const groups: { label: string; items: PracticeSession[] }[] = [];
-  if (today.length > 0) groups.push({ label: 'Today', items: today });
   if (thisWeek.length > 0) groups.push({ label: 'This week', items: thisWeek });
   if (earlier.length > 0) groups.push({ label: 'Earlier', items: earlier });
 
@@ -73,25 +70,12 @@ function HistoryRoute() {
   useDocumentTitle('Session History - EduAdapt');
   const navigate = useNavigate();
 
-  useTopbar({
-    title: 'History',
-    breadcrumbs: [
-      { label: 'Practice', to: '/exam-prep' },
-      { label: 'History' },
-    ],
-  });
-
   const { data: responseData, isLoading, error, refetch } = useSessions({ limit: 50 });
   const [modeFilter, setModeFilter] = React.useState<'all' | 'quick' | 'mock'>('all');
   
-  // Guard against duplicate session creation or double navigation
   const isStartingRef = React.useRef(false);
-
-  // Discard dialog state
   const [discardSession, setDiscardSession] = React.useState<PracticeSession | null>(null);
   const [discardedIds, setDiscardedIds] = React.useState<Set<string>>(new Set());
-
-  // Retry grading state
   const [retryingSessionId, setRetryingSessionId] = React.useState<string | null>(null);
 
   const handleRetryGrading = async (sessionId: string) => {
@@ -124,14 +108,12 @@ function HistoryRoute() {
     return sessions.reduce((acc: number, s: PracticeSession) => acc + (s.questionsAnswered || 0), 0);
   }, [sessions]);
 
-  // Honest score calculation
   const avgScore = React.useMemo(() => {
     if (completedSessions.length === 0) return null;
     const total = completedSessions.reduce((acc: number, s: PracticeSession) => acc + (s.score || 0), 0);
     return Math.round(total / completedSessions.length);
   }, [completedSessions]);
 
-  // Honest trend calculation: requires at least 4 completed sessions to establish an older vs newer trend
   const scoreTrend = React.useMemo<'up' | 'down' | 'neutral' | null>(() => {
     if (completedSessions.length < 4) return null;
     const mid = Math.floor(completedSessions.length / 2);
@@ -147,6 +129,14 @@ function HistoryRoute() {
     return 'neutral';
   }, [completedSessions]);
 
+  const quickSessionsCount = React.useMemo(() => {
+    return sessions.filter((s) => s.mode === 'quick' || s.mode === 'adaptive' || ((s.totalQuestions || 0) < 40 && s.mode !== 'mock')).length;
+  }, [sessions]);
+
+  const mockSessionsCount = React.useMemo(() => {
+    return sessions.filter((s) => s.mode === 'mock' || s.mode === 'exam' || s.mode === 'mock_exam' || (s.totalQuestions || 0) >= 40).length;
+  }, [sessions]);
+
   const filteredSessions = React.useMemo(() => {
     if (modeFilter === 'quick') {
       return sessions.filter((s: PracticeSession) => s.mode === 'quick' || s.mode === 'adaptive' || ((s.totalQuestions || 0) < 40 && s.mode !== 'mock'));
@@ -158,7 +148,7 @@ function HistoryRoute() {
   }, [sessions, modeFilter]);
 
   const groupedSessions = React.useMemo(() => {
-    return groupSessionsByDate(filteredSessions);
+    return groupSessionsByPeriod(filteredSessions);
   }, [filteredSessions]);
 
   const handleResume = React.useCallback((session: PracticeSession) => {
@@ -186,204 +176,130 @@ function HistoryRoute() {
   }, [discardSession]);
 
   return (
-    <AppLayout>
-      <PageContainer className="py-5 sm:py-6 pb-32 sm:pb-20">
+    <AppLayout userName="Student">
+      <div className="w-full max-w-[1440px] mx-auto space-y-6">
         
         {/* Page Header */}
         <PageHeader
-          title="History"
-          description="Track past mock exams, quick practice runs, and analyze learning pacing over time."
-          className="mb-4 sm:mb-6"
+          eyebrow="Practice Records"
+          title="Session History"
+          description="Detailed breakdown of past mock examinations, adaptive practice sessions, and question scores."
+          actions={
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => navigate({ to: '/exam-prep' })}
+            >
+              Start New Session
+            </Button>
+          }
         />
 
         {isLoading ? (
           <div className="space-y-4">
-            {/* Stat Strip Skeleton */}
-            <div className="card p-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="stat-grid">
               {[1, 2, 3].map((i) => (
-                <div key={i} className="space-y-2">
-                  <Skeleton className="h-3 w-28" />
-                  <Skeleton className="h-7 w-20" />
-                </div>
+                <Skeleton key={i} className="h-24 rounded-xl" />
               ))}
             </div>
-
-            {/* Rows Skeleton */}
-            <div className="card p-5 sm:p-6 space-y-4">
-              <div className="flex justify-between items-center pb-2">
-                <Skeleton className="h-5 w-32" />
-                <Skeleton className="h-8 w-48" />
-              </div>
+            <Card className="space-y-3">
+              <Skeleton className="h-9 w-64 rounded-lg" />
               {[1, 2, 3, 4].map((i) => (
-                <Skeleton key={i} className="h-16 w-full rounded-xl" />
+                <Skeleton key={i} className="h-14 rounded-lg" />
               ))}
-            </div>
+            </Card>
           </div>
         ) : error ? (
-          <div className="card p-8 text-center max-w-lg mx-auto">
+          <div className="py-12">
             <ErrorState
               message={(error as any)?.response?.data?.message || 'Failed to load session history. Please check your connection.'}
               onRetry={() => refetch()}
             />
           </div>
         ) : sessions.length === 0 ? (
-          <div className="card p-8 sm:p-12 text-center">
+          <Card className="py-12 text-center">
             <EmptyState
-              icon={<BookOpen size={24} />}
-              title="No Practice Sessions Yet"
-              description="Start a quick practice session or a proctored mock exam to begin tracking your mastery and performance history."
-              actionLabel="Start Practicing"
+              icon={<BookOpen size={28} className="text-text-muted" />}
+              title="No Practice Sessions Logged"
+              description="Start an adaptive practice session or mock exam to begin tracking your answers and calibration score."
+              actionLabel="Launch Practice"
               onAction={() => navigate({ to: '/exam-prep' })}
             />
-          </div>
+          </Card>
         ) : (
-          <div className="space-y-5 sm:space-y-6">
+          <div className="space-y-6">
             
-            {/* Compact Stat Strip */}
-            <section aria-label="Session summary metrics" className="card p-3.5 sm:p-4 grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-border gap-3 sm:gap-0">
-              
-              {/* Metric 1: Average Score */}
-              <div className="sm:px-4 first:sm:pl-0 flex items-center justify-between sm:flex-col sm:items-start sm:justify-center">
-                <span className="text-xs font-semibold text-text-muted tracking-[-0.005em]">
-                  Average score
-                </span>
-                <div className="flex items-baseline gap-2 mt-0.5">
-                  {avgScore !== null ? (
-                    <>
-                      <span className="text-xl sm:text-2xl font-bold text-text-primary tabular-nums">
-                        {avgScore}%
-                      </span>
-                      {scoreTrend === 'up' && (
-                        <span className="inline-flex items-center text-xs font-semibold text-success gap-0.5">
-                          <TrendingUp size={12} />
-                          <span>Improving</span>
-                        </span>
-                      )}
-                      {scoreTrend === 'down' && (
-                        <span className="inline-flex items-center text-xs font-semibold text-danger gap-0.5">
-                          <TrendingDown size={12} />
-                          <span>Declining</span>
-                        </span>
-                      )}
-                    </>
+            {/* ── Compact 3-Stat Strip ── */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              <StatTile
+                label="Average Score"
+                value={avgScore !== null ? `${avgScore}%` : '—'}
+                progress={avgScore ?? 0}
+                sub={
+                  scoreTrend === 'up' ? (
+                    <span className="text-success flex items-center gap-1 font-medium">
+                      <TrendingUp size={12} /> Improving trajectory
+                    </span>
+                  ) : scoreTrend === 'down' ? (
+                    <span className="text-danger flex items-center gap-1 font-medium">
+                      <TrendingDown size={12} /> Needs reinforcement
+                    </span>
                   ) : (
-                    <span className="text-sm font-semibold text-text-muted">No scores yet</span>
-                  )}
-                </div>
-              </div>
+                    "Across all completed runs"
+                  )
+                }
+                icon={<CheckCircle2 size={16} className="text-success" />}
+              />
 
-              {/* Metric 2: Questions Answered */}
-              <div className="pt-2 sm:pt-0 sm:px-4 flex items-center justify-between sm:flex-col sm:items-start sm:justify-center">
-                <span className="text-xs font-semibold text-text-muted tracking-[-0.005em]">
-                  Questions answered
-                </span>
-                <div className="mt-0.5">
-                  <span className="text-xl sm:text-2xl font-bold text-text-primary tabular-nums">
-                    {totalAnswered}
-                  </span>
-                </div>
-              </div>
+              <StatTile
+                label="Questions Answered"
+                value={totalAnswered}
+                sub="Total items attempted"
+                icon={<ListOrdered size={16} />}
+              />
 
-              {/* Metric 3: Total Sessions */}
-              <div className="pt-2 sm:pt-0 sm:px-4 last:sm:pr-0 flex items-center justify-between sm:flex-col sm:items-start sm:justify-center">
-                <span className="text-xs font-semibold text-text-muted tracking-[-0.005em]">
-                  Total sessions
-                </span>
-                <div className="mt-0.5 flex items-baseline gap-2">
-                  <span className="text-xl sm:text-2xl font-bold text-text-primary tabular-nums">
-                    {totalSessions}
-                  </span>
-                  <span className="text-xs text-text-secondary">
-                    ({completedSessions.length} completed, {inProgressSessions.length} active)
-                  </span>
-                </div>
-              </div>
-            </section>
+              <StatTile
+                label="Total Sessions"
+                value={totalSessions}
+                sub={`${completedSessions.length} completed • ${inProgressSessions.length} active`}
+                icon={<Clock size={16} />}
+              />
+            </div>
 
-            {/* Filter Pills & Session Groups */}
-            <div className="card p-4 sm:p-6 space-y-6">
+            {/* ── Main History Card with Segmented Filter ── */}
+            <Card compact className="space-y-5">
               
-              {/* Filter Row */}
-              <div className="flex items-center justify-between gap-3 pb-4 border-b border-border">
-                <div 
-                  role="tablist" 
-                  aria-label="Filter sessions by mode"
-                  className="inline-flex p-1 rounded-lg bg-surface-1 border border-border"
-                >
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={modeFilter === 'all'}
-                    tabIndex={0}
-                    onClick={() => setModeFilter('all')}
-                    onKeyDown={(e) => {
-                      if (e.key === 'ArrowRight') setModeFilter('quick');
-                    }}
-                    className={`px-3 py-1 rounded-md text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer ${
-                      modeFilter === 'all'
-                        ? 'bg-surface-0 text-text-primary shadow-xs font-bold'
-                        : 'text-text-secondary hover:text-text-primary'
-                    }`}
-                  >
-                    All ({sessions.length})
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={modeFilter === 'quick'}
-                    tabIndex={0}
-                    onClick={() => setModeFilter('quick')}
-                    onKeyDown={(e) => {
-                      if (e.key === 'ArrowRight') setModeFilter('mock');
-                      if (e.key === 'ArrowLeft') setModeFilter('all');
-                    }}
-                    className={`px-3 py-1 rounded-md text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer ${
-                      modeFilter === 'quick'
-                        ? 'bg-surface-0 text-text-primary shadow-xs font-bold'
-                        : 'text-text-secondary hover:text-text-primary'
-                    }`}
-                  >
-                    Quick Practice
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={modeFilter === 'mock'}
-                    tabIndex={0}
-                    onClick={() => setModeFilter('mock')}
-                    onKeyDown={(e) => {
-                      if (e.key === 'ArrowLeft') setModeFilter('quick');
-                    }}
-                    className={`px-3 py-1 rounded-md text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer ${
-                      modeFilter === 'mock'
-                        ? 'bg-surface-0 text-text-primary shadow-xs font-bold'
-                        : 'text-text-secondary hover:text-text-primary'
-                    }`}
-                  >
-                    Mock Exams
-                  </button>
-                </div>
+              {/* Filter Tabs via SegmentedControl */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border/70">
+                <SegmentedControl<'all' | 'quick' | 'mock'>
+                  value={modeFilter}
+                  onChange={setModeFilter}
+                  options={[
+                    { value: 'all', label: 'All Sessions', count: sessions.length },
+                    { value: 'quick', label: 'Quick Practice', count: quickSessionsCount },
+                    { value: 'mock', label: 'Mock Exams', count: mockSessionsCount },
+                  ]}
+                />
+
+                <span className="text-xs text-text-muted tabular-nums">
+                  Showing {filteredSessions.length} sessions
+                </span>
               </div>
 
-              {/* Grouped Lists (Skip Empty Groups) */}
+              {/* Grouped Lists (This week / Earlier) */}
               {groupedSessions.length === 0 ? (
-                <div className="py-8 text-center">
-                  <p className="text-sm text-text-secondary">
-                    No sessions match the selected filter.
-                  </p>
+                <div className="py-8 text-center text-xs text-text-secondary">
+                  No sessions match the selected filter.
                 </div>
               ) : (
                 <div className="space-y-6">
                   {groupedSessions.map((group) => (
-                    <section key={group.label} aria-labelledby={`heading-${group.label.replace(/\s+/g, '-')}`} className="space-y-3">
-                      <h3
-                        id={`heading-${group.label.replace(/\s+/g, '-')}`}
-                        className="text-xs font-bold text-text-muted tracking-[-0.005em] px-1"
-                      >
+                    <div key={group.label} className="space-y-2">
+                      <h3 className="text-xs font-semibold uppercase tracking-wider text-text-muted px-1 m-0">
                         {group.label}
                       </h3>
 
-                      <div className="space-y-2.5">
+                      <div className="divide-y divide-border/60 rounded-xl border border-border bg-surface overflow-hidden">
                         {group.items.map((session) => {
                           const isMock = session.mode === 'mock' || session.mode === 'exam' || session.mode === 'mock_exam' || (session.totalQuestions || 0) >= 40;
                           const isCompleted = session.status === 'completed';
@@ -399,175 +315,133 @@ function HistoryRoute() {
                           const answeredQ = session.questionsAnswered > 0
                             ? session.questionsAnswered
                             : (session.questionsServed?.filter((q: any) => q.selectedAnswer !== undefined || q.writtenAnswer !== undefined).length || 0);
-                          const progressPercent = Math.min(100, Math.round((answeredQ / totalQ) * 100));
+
+                          const score = session.score !== undefined && session.score !== null ? Math.round(session.score) : null;
+                          const scoreColor = score === null ? '' : score >= 70 ? 'bg-success' : score >= 40 ? 'bg-warning' : 'bg-danger';
 
                           return (
                             <div
                               key={session._id}
-                              className="group relative flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-xl border border-border bg-surface-0 hover:border-border-hover transition-colors gap-3 sm:gap-4"
+                              className="p-3.5 sm:px-4 sm:py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-surface-raised/40 transition-colors"
                             >
-                              {/* Left: Title First, Mode as Plain Muted Text, Status as ONLY Badge */}
-                              <div className="flex flex-col min-w-0 flex-1">
+                              {/* Left: Title + Code + Type chip + Date */}
+                              <div className="min-w-0 flex-1 space-y-1">
                                 <div className="flex items-center gap-2 flex-wrap">
-                                  <span className="text-sm font-bold text-text-primary tracking-[-0.005em] truncate">
-                                    {courseCode ? `${courseCode}: ` : ''}{courseTitle}
+                                  {courseCode && (
+                                    <span className="font-mono text-xs font-semibold px-1.5 py-0.2 rounded bg-surface-raised text-text-primary border border-border">
+                                      {courseCode}
+                                    </span>
+                                  )}
+                                  <span className="text-sm font-semibold text-text-primary truncate">
+                                    {courseTitle}
                                   </span>
-                                  {isCompleted && (
-                                    <Badge variant="success" size="sm">
-                                      Completed
-                                    </Badge>
+
+                                  <span className={`text-[11px] font-medium px-2 py-0.2 rounded-full border ${
+                                    isMock
+                                      ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20'
+                                      : 'bg-primary-light text-primary border-primary/20'
+                                  }`}>
+                                    {isMock ? 'Mock Exam' : 'Adaptive'}
+                                  </span>
+
+                                  {isInProgress && (
+                                    <span className="text-[11px] font-semibold text-warning bg-warning-light px-2 py-0.2 rounded-full border border-warning/20">
+                                      In Progress
+                                    </span>
                                   )}
                                   {isPendingGrading && (
-                                    <Badge variant="warning" size="sm" className="inline-flex items-center gap-1">
-                                      <Loader2 size={11} className="animate-spin" />
-                                      Grading in progress
-                                    </Badge>
-                                  )}
-                                  {isInProgress && (
-                                    <Badge variant="warning" size="sm">
-                                      In Progress
-                                    </Badge>
+                                    <span className="text-[11px] font-semibold text-warning bg-warning-light px-2 py-0.2 rounded-full border border-warning/20 inline-flex items-center gap-1">
+                                      <Loader2 size={10} className="animate-spin" /> Grading
+                                    </span>
                                   )}
                                   {isFailed && (
-                                    <Badge variant="danger" size="sm">
+                                    <span className="text-[11px] font-semibold text-danger bg-danger-light px-2 py-0.2 rounded-full border border-danger/20">
                                       Failed
-                                    </Badge>
+                                    </span>
                                   )}
                                 </div>
 
-                                <div className="flex items-center gap-2 text-xs text-text-secondary mt-1 flex-wrap">
-                                  <span className="font-medium text-text-muted">
-                                    {isMock ? 'Mock Exam' : 'Quick Practice'}
-                                  </span>
-                                  <span>·</span>
-                                  <span className="inline-flex items-center gap-1 text-text-muted">
-                                    <Clock size={12} />
-                                    {formatDate(session.startedAt)}
-                                  </span>
+                                <div className="flex items-center gap-2 text-xs text-text-muted">
+                                  <span>{formatDate(session.startedAt)}</span>
+                                  <span>•</span>
+                                  <span>{answeredQ} of {totalQ} questions</span>
                                 </div>
                               </div>
 
-                              {/* Middle: Progress Bar appears ONLY for in-progress sessions (no 0% next to 0 of 10) */}
-                              {isInProgress && (
-                                <div className="w-full sm:w-44 shrink-0 flex flex-col justify-center">
-                                  <div className="flex items-center justify-between text-xs text-text-secondary mb-1 tabular-nums font-medium">
-                                    <span>{answeredQ} of {totalQ} answered</span>
+                              {/* Center: Mini Colored Progress Bar & Score */}
+                              <div className="flex items-center gap-3 shrink-0 sm:min-w-44 justify-between sm:justify-end">
+                                {isCompleted && score !== null && (
+                                  <div className="flex items-center gap-2.5">
+                                    <div className="w-20 sm:w-24 h-1.5 bg-surface-raised rounded-full overflow-hidden border border-border/50">
+                                      <div
+                                        className={`h-full rounded-full ${scoreColor}`}
+                                        style={{ width: `${Math.min(100, Math.max(0, score))}%` }}
+                                      />
+                                    </div>
+                                    <span className="text-sm font-bold tabular-nums text-text-primary min-w-[36px] text-right">
+                                      {score}%
+                                    </span>
                                   </div>
-                                  <ProgressBar
-                                    progress={progressPercent}
-                                    variant="primary"
-                                    size="sm"
-                                  />
-                                </div>
-                              )}
-
-                              {/* Pending Grading Session: Explicit state, NEVER 0% */}
-                              {isPendingGrading && (
-                                <div className="flex flex-col items-start sm:items-end justify-center shrink-0">
-                                  <span className="text-xs font-semibold text-warning inline-flex items-center gap-1">
-                                    <Loader2 size={12} className="animate-spin" />
-                                    Grading in progress
-                                  </span>
-                                  <span className="text-xs text-text-muted tabular-nums">
-                                    {answeredQ} of {totalQ} answered
-                                  </span>
-                                </div>
-                              )}
-
-                              {/* Completed Session: Score shown as its own number */}
-                              {isCompleted && (
-                                <div className="flex flex-col items-start sm:items-end justify-center shrink-0">
-                                  <span className="text-base sm:text-lg font-bold text-text-primary tabular-nums">
-                                    {session.score !== undefined && session.score !== null ? `${session.score}%` : '0%'}
-                                  </span>
-                                  <span className="text-xs text-text-muted tabular-nums">
-                                    {answeredQ} of {totalQ} answered
-                                  </span>
-                                </div>
-                              )}
-
-                              {/* Failed Session: Outcome */}
-                              {isFailed && (
-                                <div className="flex flex-col items-start sm:items-end justify-center shrink-0">
-                                  <span className="text-xs font-semibold text-danger">
-                                    Grading failed, your answers are saved
-                                  </span>
-                                  <span className="text-xs text-text-muted tabular-nums">
-                                    {answeredQ} of {totalQ} answered
-                                  </span>
-                                </div>
-                              )}
-
-                              {/* Right: Actions */}
-                              <div className="flex items-center justify-end gap-2 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-border/50">
-                                {isPendingGrading && (
-                                  <Button
-                                    variant="outline"
-                                    size="sm"
-                                    disabled
-                                    className="opacity-75 cursor-wait text-xs"
-                                  >
-                                    <Loader2 size={13} className="mr-1.5 animate-spin" />
-                                    Grading...
-                                  </Button>
                                 )}
 
-                                {isInProgress && (
-                                  <>
-                                    <Button
-                                      variant="primary"
-                                      size="sm"
-                                      onClick={() => handleResume(session)}
-                                    >
-                                      <Play size={13} className="mr-1.5" />
-                                      Resume
-                                    </Button>
+                                {/* Right: Ghost Actions */}
+                                <div className="flex items-center gap-1.5">
+                                  {isCompleted && (
                                     <Button
                                       variant="ghost"
                                       size="sm"
-                                      onClick={() => setDiscardSession(session)}
-                                      className="text-text-muted hover:text-danger text-xs font-medium"
-                                      aria-label={`Discard in-progress session for ${courseCode || courseTitle}`}
+                                      onClick={() => handleReview(session._id)}
+                                      className="text-xs h-7 px-2.5 text-primary hover:bg-primary-light"
                                     >
-                                      <Trash2 size={13} className="mr-1" />
-                                      Discard
+                                      <span>Review</span>
+                                      <ChevronRight size={13} className="ml-1" />
                                     </Button>
-                                  </>
-                                )}
+                                  )}
 
-                                {isCompleted && (
-                                  <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => handleReview(session._id)}
-                                  >
-                                    Review
-                                    <ChevronRight size={14} className="ml-1" />
-                                  </Button>
-                                )}
+                                  {isInProgress && (
+                                    <>
+                                      <Button
+                                        variant="primary"
+                                        size="sm"
+                                        onClick={() => handleResume(session)}
+                                        className="text-xs h-7 px-2.5"
+                                      >
+                                        <Play size={11} className="mr-1" /> Resume
+                                      </Button>
+                                      <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={() => setDiscardSession(session)}
+                                        className="text-xs h-7 px-2 text-text-muted hover:text-danger"
+                                      >
+                                        <Trash2 size={12} />
+                                      </Button>
+                                    </>
+                                  )}
 
-                                {isFailed && (
-                                  <Button
-                                    variant="primary"
-                                    size="sm"
-                                    onClick={() => handleRetryGrading(session._id)}
-                                    disabled={retryingSessionId === session._id}
-                                    className="gap-1 text-xs"
-                                  >
-                                    <RotateCcw size={13} className={retryingSessionId === session._id ? 'animate-spin' : ''} />
-                                    {retryingSessionId === session._id ? 'Requeuing...' : 'Retry'}
-                                  </Button>
-                                )}
+                                  {isFailed && (
+                                    <Button
+                                      variant="outline"
+                                      size="sm"
+                                      onClick={() => handleRetryGrading(session._id)}
+                                      disabled={retryingSessionId === session._id}
+                                      className="text-xs h-7 px-2"
+                                    >
+                                      <RotateCcw size={12} className={retryingSessionId === session._id ? 'animate-spin' : ''} />
+                                    </Button>
+                                  )}
+                                </div>
                               </div>
                             </div>
                           );
                         })}
                       </div>
-                    </section>
+                    </div>
                   ))}
                 </div>
               )}
-            </div>
+            </Card>
+
           </div>
         )}
 
@@ -581,7 +455,7 @@ function HistoryRoute() {
           onConfirm={handleConfirmDiscard}
           onCancel={() => setDiscardSession(null)}
         />
-      </PageContainer>
+      </div>
     </AppLayout>
   );
 }

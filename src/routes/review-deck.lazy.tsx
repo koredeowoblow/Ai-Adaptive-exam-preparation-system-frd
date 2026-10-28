@@ -1,4 +1,4 @@
-import { createLazyFileRoute, Link, useNavigate } from '@tanstack/react-router';
+import { createLazyFileRoute, useNavigate } from '@tanstack/react-router';
 import * as React from 'react';
 import { toast } from 'sonner';
 import { Layers, Brain, RefreshCw } from 'lucide-react';
@@ -83,21 +83,13 @@ function ReviewDeckRoute() {
 
   return (
     <AppLayout userName={user?.name || 'Student'}>
-      <div className="page-container page-wide py-6 sm:py-8 space-y-6">
+      <div className="w-full max-w-[1440px] mx-auto space-y-6">
         {mode === 'overview' ? (
           <>
             <PageHeader
-              title="Spaced Repetition Review Deck"
-              description="Automated spaced repetition using the Leitner 5-box algorithm. Missed questions are surfaced at calculated intervals to move weak concepts into permanent recall."
-              breadcrumb={
-                <>
-                  <Link to="/" className="hover:text-text-primary transition-colors">Home</Link>
-                  <span>/</span>
-                  <Link to="/exam-prep" className="hover:text-text-primary transition-colors">Practice</Link>
-                  <span>/</span>
-                  <span className="text-text-primary font-semibold">Review Deck</span>
-                </>
-              }
+              eyebrow="Spaced Repetition"
+              title="Review Deck"
+              description="Automated Leitner 5-box spaced repetition. Missed questions graduate to longer intervals as your recall solidifies."
               actions={
                 <div className="flex items-center gap-2.5 flex-wrap">
                   <Button

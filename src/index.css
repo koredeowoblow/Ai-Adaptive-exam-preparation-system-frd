@@ -523,38 +523,42 @@ button {
   font-weight: 500;
 }
 
-/* ── Unified Page Container (~1200px max width, unified padding) ── */
+/* ── Unified Page Container (~1440px max width, fluid responsive padding) ── */
 .page-container {
   width: 100%;
-  max-width: 1200px;
+  max-width: 1440px;
   margin-left: auto;
   margin-right: auto;
-  padding-left: 1rem;
-  padding-right: 1rem;
-  padding-top: 1.5rem;
-  padding-bottom: 2.5rem;
+  padding-left: 1.5rem; /* 24px mobile */
+  padding-right: 1.5rem;
+  padding-top: 1.5rem;  /* 24px */
+  padding-bottom: 2rem;
   box-sizing: border-box;
 }
 
-@media (min-width: 640px) {
+@media (min-width: 768px) {
   .page-container {
-    padding-left: 1.5rem;
-    padding-right: 1.5rem;
+    padding-left: 2rem; /* 32px tablet */
+    padding-right: 2rem;
+    padding-top: 1.75rem;
   }
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 1280px) {
   .page-container {
-    padding-left: 2rem;
-    padding-right: 2rem;
+    padding-left: 2.5rem; /* 40px desktop */
+    padding-right: 2.5rem;
+    padding-top: 2rem;
   }
 }
 
 .page-container .page-container {
-  padding-left: 0;
-  padding-right: 0;
-  padding-top: 0;
-  max-width: 100%;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  max-width: 100% !important;
+  width: 100% !important;
 }
 
 /* ── Disciplined Button System (4 Tiers) ── */
@@ -1087,28 +1091,29 @@ select:-webkit-autofill {
 /* 2. Unified Page Container */
 .page-container {
   width: 100%;
-  max-width: 1200px;
+  max-width: 1440px;
   margin-left: auto;
   margin-right: auto;
-  padding: 1.5rem 1rem 2.5rem;
+  padding: 1.5rem 1.5rem 2rem;
   box-sizing: border-box;
 }
 
-@media (min-width: 640px) {
+@media (min-width: 768px) {
   .page-container {
-    padding: 2rem 1.5rem;
+    padding: 1.75rem 2rem 2.5rem;
   }
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 1280px) {
   .page-container {
-    padding: var(--space-32) var(--space-40);
+    padding: 2rem 2.5rem 3rem;
   }
 }
 
 .page-catalog,
-.page-intro {
-  max-width: 1200px;
+.page-intro,
+.page-wide {
+  max-width: 1440px;
   width: 100%;
   margin-left: auto;
   margin-right: auto;
@@ -2302,49 +2307,86 @@ html, body {
 }
 
 /* â”€â”€ Stat grid layout â”€â”€ */
+/* ── Stat grid layout: 4 columns desktop, 2 columns tablet, 1 column mobile ── */
 .stat-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-16);
+  gap: 1.25rem; /* 20px */
 }
 
 @media (max-width: 1024px) {
   .stat-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
   }
 }
 
 @media (max-width: 640px) {
   .stat-grid {
     grid-template-columns: 1fr;
+    gap: 0.75rem;
   }
 }
 
-/* â”€â”€ Stat card: responsive, not fixed-size â”€â”€ */
+/* ── Stat card: crisp, modern, left-aligned, high information density ── */
 .stat-card {
-  background: var(--color-surface-2);
-  border: 0.5px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  padding: var(--space-24);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 1.125rem 1.25rem; /* 18px 20px */
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
+  justify-content: space-between;
+  text-align: left;
+  box-shadow: var(--shadow-1);
+  transition: border-color 0.15s ease-out, transform 0.15s ease-out, box-shadow 0.15s ease-out;
 }
 
-.stat-number {
-  font-size: 2rem;
-  font-weight: var(--font-weight-bold);
-  color: var(--color-text-primary);
-  line-height: var(--line-height-tight);
-  margin-bottom: var(--space-12);
+.stat-card:hover {
+  border-color: var(--color-border-hover);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-2);
 }
 
 .stat-label {
-  font-size: var(--font-size-13);
+  font-size: 0.75rem; /* 12px */
   font-weight: var(--font-weight-medium);
   color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.375rem;
+}
+
+.stat-number {
+  font-size: 1.75rem; /* 28px */
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 0.25rem;
+}
+
+/* ── 12-Column Responsive Dashboard & Page Grids ── */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem; /* 24px */
+}
+
+@media (min-width: 1024px) {
+  .dashboard-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: start;
+  }
+  .dashboard-grid > .col-left,
+  .dashboard-grid > div:first-child {
+    grid-column: span 7 / span 7;
+  }
+  .dashboard-grid > .col-right,
+  .dashboard-grid > aside,
+  .dashboard-grid > div:nth-child(2):last-child {
+    grid-column: span 5 / span 5;
+  }
 }
 
 /* Duplicate prefers-reduced-motion removed - canonical definition is at end of file */

@@ -526,6 +526,7 @@ function SessionReviewRoute() {
             const ans = currentAns;
             const q = currentQ;
             const isTheory = q.type === 'THEORY';
+            const answerId = (ans as any)._id || (ans.questionId as any)?._id || (typeof ans.questionId === 'string' ? ans.questionId : '') || (ans as any).submissionId;
 
             return (
               <div 
@@ -1054,7 +1055,7 @@ function SessionReviewRoute() {
                           <FormattedMathText text={ans.aiExplanation} />
                         </div>
                       </div>
-                    ) : ans.explanationStatus === 'PENDING' || pendingExplanations.has((ans as any)._id) ? (
+                    ) : ans.explanationStatus === 'PENDING' || pendingExplanations.has(answerId) ? (
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--color-text-muted)', fontSize: '0.85rem', padding: 'var(--space-12)' }}>
                         <Loader2 className="animate-spin" size={16} color="var(--color-primary)" />
                         Generating detailed AI explanation...
@@ -1064,7 +1065,7 @@ function SessionReviewRoute() {
                         <Button
                           variant="outline"
                           size="sm"
-                          onClick={() => handleRequestExplanation((ans as any)._id)}
+                          onClick={() => handleRequestExplanation(answerId)}
                         >
                           <Sparkles size={14} style={{ marginRight: 6 }} />
                           {ans.explanationStatus === 'FAILED' ? 'Retry AI Explanation' : 'Ask AI Tutor for Explanation'}

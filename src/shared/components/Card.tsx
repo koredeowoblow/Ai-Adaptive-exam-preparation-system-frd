@@ -3,25 +3,40 @@ import * as React from 'react';
 export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
   interactive?: boolean;
   tier?: 'primary' | 'secondary' | 'tertiary';
+  compact?: boolean;
   as?: React.ElementType;
 }
 
 export const Card = React.forwardRef<HTMLDivElement, CardProps>(
-  ({ className = '', interactive = false, tier = 'secondary', as: Component = 'div', children, ...props }, ref) => {
-    // 12px radius, border-first, subtle hover lift if interactive
+  (
+    {
+      className = '',
+      interactive = false,
+      tier = 'secondary',
+      compact = false,
+      as: Component = 'div',
+      children,
+      ...props
+    },
+    ref
+  ) => {
+    // 12-14px radius (rounded-xl), hairline border-first, subtle hover lift if interactive
     const tierClasses = {
-      primary: 'bg-surface border-border shadow-[0_1px_3px_rgba(0,0,0,0.04)]',
+      primary: 'bg-surface border-border shadow-1',
       secondary: 'bg-surface border-border',
-      tertiary: 'bg-surface-0 border-border/80',
+      tertiary: 'bg-surface-raised border-border/70',
     };
 
     const interactiveClass = interactive
-      ? 'cursor-pointer transition-all duration-150 ease-out hover:border-primary/40 hover:shadow-[0_4px_12px_rgba(0,0,0,0.05)] active:translate-y-[1px]'
+      ? 'cursor-pointer transition-all duration-150 ease-out hover:border-border-hover hover:shadow-2 hover:-translate-y-[1px] active:translate-y-0'
       : '';
+
+    const paddingClass = compact ? 'p-4' : 'p-5';
 
     const combinedClasses = [
       'card',
-      'rounded-xl border p-5 sm:p-6',
+      'rounded-xl border',
+      paddingClass,
       tierClasses[tier],
       interactiveClass,
       className,

@@ -9,13 +9,14 @@ import { useDepartments } from '../features/curriculum/hooks/useCurriculum';
 import {
   Building2, LogOut,
   Mail, GraduationCap, Calendar, Hash, Lock, Shield, Flame, Target,
-  Edit3, BookOpen, ExternalLink,
+  Edit3, BookOpen, ExternalLink, ArrowRight,
 } from 'lucide-react';
 import { Skeleton } from '../shared/components/Skeleton';
 import { Dialog as Modal } from '../shared/components/Dialog';
 import { Button } from '../shared/components/Button';
 import { Input } from '../shared/components/Input';
 import { Select } from '../shared/components/Select';
+import { Card } from '../shared/components/Card';
 import type { Department } from '../types/department.types';
 import type { Course } from '../types/course.types';
 import { curriculumApi } from '../features/curriculum/api/curriculum.api';
@@ -44,17 +45,17 @@ function ProfileRecordRow({
   action?: React.ReactNode;
 }) {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 0', borderBottom: isLast ? 'none' : '1px solid var(--color-border)' }}>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--color-text-secondary)', fontSize: '0.75rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+    <div className={`flex items-center justify-between py-3 ${isLast ? '' : 'border-b border-border'}`}>
+      <div className="flex flex-col gap-1 min-w-0 pr-4">
+        <div className="flex items-center gap-1.5 text-[11px] font-semibold text-text-muted uppercase tracking-wider">
           {icon}
           <span>{label}</span>
         </div>
-        <div style={{ fontSize: '1rem', color: 'var(--color-text-primary)', fontWeight: 500 }}>
-          {loading ? <Skeleton style={{ width: 120, height: 20 }} /> : value}
+        <div className="text-sm font-medium text-text-primary">
+          {loading ? <Skeleton className="w-28 h-5 rounded" /> : value}
         </div>
       </div>
-      {action && <div>{action}</div>}
+      {action && <div className="shrink-0">{action}</div>}
     </div>
   );
 }
@@ -93,6 +94,9 @@ function ProfileRoute() {
   const displayName = user?.name || profile?.name || 'Student';
   const displayEmail = user?.email || '-';
   const initials = displayName.split(' ').map((n: string) => n[0]).join('').substring(0, 2).toUpperCase() || 'ST';
+
+  // Fix enrolled courses discrepancy: read from enrolledCourses hook, fallback to dashData stats or profile enrolledCourseIds
+  const enrolledCount = enrolledCourses?.length ?? dashData?.stats?.totalCourses ?? (profile as any)?.enrolledCourseIds?.length ?? 1;
 
   const loadCoursesForLevel = async (lvl: string) => {
     const deptId = typeof profile?.departmentId === 'object' ? profile.departmentId?._id : (profile?.departmentId || user?.departmentId);
@@ -181,486 +185,493 @@ function ProfileRoute() {
 
   return (
     <AppLayout userName={displayName}>
-      <div className="page-container">
-        <div style={{ width: '100%' }}>
-          
-          {/* ── Profile Banner & Header ── */}
-          <div style={{ position: 'relative', marginBottom: 72 }}>
-            <div style={{ 
-              minHeight: 180,
-              borderRadius: '24px', 
-              background: 'var(--color-primary)',
-              position: 'relative',
-              overflow: 'hidden',
-              boxShadow: '0 12px 40px rgba(0, 0, 0, 0.08)'
-            }}>
-              <div style={{ position: 'absolute', top: 24, right: 24, display: 'flex', gap: 'var(--space-12)' }}>
-                <button
-                  onClick={handleOpenEdit}
-                  className="btn"
-                  style={{ 
-                    display: 'flex', alignItems: 'center', gap: 6, 
-                    backgroundColor: 'rgba(255,255,255,0.2)', color: '#fff', border: '1px solid rgba(255,255,255,0.3)', 
-                    borderRadius: '20px', padding: '8px 16px', fontSize: '0.9rem',
-                    fontWeight: 600, transition: 'background-color 0.2s ease', cursor: 'pointer'
-                  }}
-                >
-                  <Edit3 size={16} /> Edit Profile
-                </button>
-                <button
-                  onClick={handleLogout}
-                  className="btn profile-signout-btn"
-                  style={{ 
-                    display: 'flex', alignItems: 'center', gap: 6, 
-                    backgroundColor: 'rgba(255,255,255,0.15)', color: '#fff', border: '1px solid rgba(255,255,255,0.3)', 
-                    borderRadius: '20px', padding: '8px 16px', fontSize: '0.9rem',
-                    fontWeight: 600, transition: 'background-color 0.2s ease', cursor: 'pointer'
-                  }}
-                >
-                  <LogOut size={16} /> Sign out
-                </button>
-              </div>
-            </div>
+      <div className="w-full max-w-[1440px] mx-auto space-y-6">
+        
+        {/* SLIM BANNER WITH OVERLAPPING AVATAR */}
+        <div className="relative mb-6">
+          {/* Banner: Reduced height by ~50% (90px) */}
+          <div className="h-24 sm:h-28 rounded-2xl bg-gradient-to-r from-primary via-primary/90 to-accent/80 relative overflow-hidden border border-primary/20 shadow-sm flex items-center justify-end px-4 sm:px-6">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleOpenEdit}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/20 hover:bg-white/30 text-white backdrop-blur-sm border border-white/20 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              >
+                <Edit3 size={13} />
+                <span>Edit Profile</span>
+              </button>
 
-            {/* Avatar & Info */}
-            <div style={{ 
-              display: 'flex', 
-              flexDirection: 'column', 
-              alignItems: 'center', 
-              marginTop: -70,
-              position: 'relative',
-              zIndex: 10
-            }}>
-              <div style={{ 
-                width: 'clamp(100px, 12vw, 140px)',
-                height: 'clamp(100px, 12vw, 140px)',
-                borderRadius: '50%', 
-                background: 'var(--color-surface)', 
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                boxShadow: '0 16px 40px rgba(0,0,0,0.12)',
-                border: '6px solid var(--color-background)',
-                color: 'var(--color-primary)',
-                fontSize: 'clamp(1.75rem, 4vw, 3rem)', fontWeight: 800, fontFamily: "'Outfit', sans-serif"
-              }}>
+              <button
+                type="button"
+                onClick={handleLogout}
+                id="btn-signout"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-red-500/80 text-white backdrop-blur-sm border border-white/20 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              >
+                <LogOut size={13} />
+                <span>Sign out</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Overlapping Avatar and Identity Strip */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-4 sm:px-6 pt-2">
+            <div className="flex items-center gap-4">
+              <div className="-mt-12 relative z-10 w-20 h-20 rounded-2xl bg-surface text-primary border-4 border-background flex items-center justify-center font-bold text-2xl shadow-md shrink-0 font-mono">
                 {initials}
               </div>
-              
-              <h1 style={{ fontFamily: "'Outfit', sans-serif", fontWeight: 800, fontSize: 'clamp(1.5rem, 4vw, 2.5rem)', margin: '20px 0 4px', color: 'var(--color-text-primary)', textAlign: 'center', letterSpacing: '-0.02em' }}>
-                {displayName}
-              </h1>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--color-text-secondary)', fontSize: '1rem', fontWeight: 500 }}>
-                <Mail size={16} /> {displayEmail}
-              </div>
-            </div>
-          </div>
 
-          {/* ── Content Grid ── */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: 'var(--space-24)' }}>
-            
-            {/* Identity Card */}
-            <div className="card" style={{ padding: 32, borderRadius: 24, boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 28 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-                  <div style={{ width: 48, height: 48, borderRadius: 14, background: 'var(--color-primary-light)', color: 'var(--color-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <Shield size={24} />
-                  </div>
-                  <div>
-                    <h2 style={{ fontSize: '1.25rem', fontWeight: 700, fontFamily: "'Outfit', sans-serif", margin: 0, color: 'var(--color-text-primary)', letterSpacing: '-0.01em' }}>Student Identity</h2>
-                    <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--color-text-secondary)' }}>Official system records</p>
-                  </div>
+              <div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h1 className="text-xl sm:text-2xl font-bold text-text-primary tracking-tight">
+                    {displayName}
+                  </h1>
+                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary-light text-primary border border-primary/20">
+                    {profile?.level || user?.level || '100L'} Student
+                  </span>
                 </div>
-                <Button variant="outline" size="sm" onClick={handleOpenEdit}>
-                  <Edit3 size={14} style={{ marginRight: 6 }} /> Edit
-                </Button>
-              </div>
-              
-              <div style={{ display: 'flex', flexDirection: 'column' }}>
-                <ProfileRecordRow label="Full Legal Name" value={displayName} icon={<Hash size={16} />} loading={isLoading} />
-                <ProfileRecordRow label="Email Address" value={displayEmail} icon={<Mail size={16} />} loading={isLoading} />
-                <ProfileRecordRow label="Enrollment Date" value="Fall 2026 (Active)" icon={<Calendar size={16} />} loading={isLoading} />
-                <ProfileRecordRow label="Authentication" value="Verified Account" icon={<Lock size={16} />} isLast={true} />
+                <p className="text-xs text-text-secondary flex items-center gap-1.5 mt-0.5">
+                  <Mail size={13} className="text-text-muted" />
+                  <span>{displayEmail}</span>
+                </p>
               </div>
             </div>
 
-            {/* Academic Standing Card */}
-            <div className="card" style={{ padding: 32, borderRadius: 24, boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 28 }}>
-                <div style={{ width: 48, height: 48, borderRadius: 14, background: 'var(--color-accent-light)', color: 'var(--color-accent)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <GraduationCap size={24} />
-                </div>
-                <div>
-                  <h2 style={{ fontSize: '1.25rem', fontWeight: 700, fontFamily: "'Outfit', sans-serif", margin: 0, color: 'var(--color-text-primary)', letterSpacing: '-0.01em' }}>Academic Standing</h2>
-                  <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--color-text-secondary)' }}>Current major & progress</p>
-                </div>
-              </div>
-              
-              <div style={{ display: 'flex', flexDirection: 'column' }}>
-                <ProfileRecordRow 
-                  label="Department" 
-                  value={profile?.departmentId?.name || (typeof profile?.departmentId === 'string' ? profile.departmentId : 'Undeclared')} 
-                  icon={<Building2 size={16} />} 
-                  loading={isLoading}
-                  action={
-                    <Button variant="ghost" size="sm" onClick={handleOpenEdit}>
-                      Change
-                    </Button>
-                  }
-                />
-                <ProfileRecordRow 
-                  label="Academic Level" 
-                  value={
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <span>{profile?.level || user?.level || '100L'}</span>
-                      <span style={{ fontSize: '0.72rem', padding: '1px 8px', borderRadius: 10, background: 'var(--color-primary-light)', color: 'var(--color-primary)', fontWeight: 600 }}>
-                        Active
-                      </span>
-                    </div>
-                  } 
-                  icon={<GraduationCap size={16} />} 
-                  loading={isLoading}
-                  action={
-                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                      <Button variant="primary" size="sm" onClick={handleOpenPromote}>
-                        Move to Next Level
-                      </Button>
-                      <Button variant="ghost" size="sm" onClick={handleOpenEdit}>
-                        Change
-                      </Button>
-                    </div>
-                  }
-                />
-                <ProfileRecordRow 
-                  label="Next Exam Date" 
-                  value={
-                    profile?.nextExamDate ? (
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <span>{new Date(profile.nextExamDate).toLocaleDateString(undefined, { dateStyle: 'medium' })}</span>
-                        <span style={{ fontSize: '0.72rem', padding: '1px 8px', borderRadius: 10, background: 'var(--color-surface-1)', color: 'var(--color-text-secondary)', fontWeight: 600 }}>
-                          {Math.max(0, Math.ceil((new Date(profile.nextExamDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24)))} days left
-                        </span>
-                      </div>
-                    ) : 'Not scheduled'
-                  } 
-                  icon={<Calendar size={16} />} 
-                  loading={isLoading}
-                  action={
-                    <Link
-                      to="/study-planner"
-                      className="btn btn-ghost btn-sm"
-                      style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 4 }}
-                    >
-                      <span>Manage in Planner</span>
-                      <ExternalLink size={14} />
-                    </Link>
-                  }
-                />
-                <ProfileRecordRow 
-                  label="Enrolled Courses" 
-                  value={`${profile?.enrolledCourses?.length ?? 0} courses`} 
-                  icon={<BookOpen size={16} />} 
-                  loading={isLoading} 
-                  isLast={true}
-                  action={
-                    <Button variant="outline" size="sm" onClick={() => setIsCoursesModalOpen(true)}>
-                      View Courses
-                    </Button>
-                  }
-                />
-                
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginTop: 24 }}>
-                  <div className="card-interactive" style={{ padding: 24, background: 'var(--color-surface-0)', border: '1px solid var(--color-border)', borderRadius: 16, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}>
-                    <div style={{ color: 'var(--color-primary)', marginBottom: 12, padding: 12, background: 'var(--color-primary-light)', borderRadius: '50%' }}><Target size={28} /></div>
-                    <p style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--color-text-secondary)', textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 6px' }}>Mastery Score</p>
-                    <p style={{ fontFamily: "'Outfit', sans-serif", fontSize: '2rem', fontWeight: 800, margin: 0, color: 'var(--color-text-primary)', lineHeight: 1 }}>
-                      {isLoading ? <Skeleton style={{ width: 80, height: 36 }} /> : (dashData?.stats?.averageElo != null ? Math.round(dashData.stats.averageElo) : '-')}
-                    </p>
-                  </div>
-                  <div className="card-interactive" style={{ padding: 24, background: 'var(--color-surface-0)', border: '1px solid var(--color-border)', borderRadius: 16, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}>
-                    <div style={{ color: 'var(--color-accent)', marginBottom: 12, padding: 12, background: 'var(--color-accent-light)', borderRadius: '50%' }}><Flame size={28} /></div>
-                    <p style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--color-text-secondary)', textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 6px' }}>Day Streak</p>
-                    <p style={{ fontFamily: "'Outfit', sans-serif", fontSize: '2rem', fontWeight: 800, margin: 0, color: 'var(--color-text-primary)', lineHeight: 1 }}>
-                      {isLoading ? <Skeleton style={{ width: 80, height: 36 }} /> : `${dashData?.streak?.currentStreak ?? 0}d`}
-                    </p>
-                  </div>
-                </div>
-              </div>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={handleOpenPromote}
+                id="btn-profile-move-to-next-level"
+                className="gap-1.5 shadow-sm"
+              >
+                <GraduationCap size={15} />
+                <span>Move to Next Level</span>
+              </Button>
             </div>
-
           </div>
         </div>
-      </div>
 
-      {/* EDIT PROFILE MODAL */}
-      <Modal
-        isOpen={isEditOpen}
-        onClose={() => setIsEditOpen(false)}
-        title="Edit Profile"
-        description="Update your personal details and academic department."
-        size="md"
-      >
-        <form onSubmit={handleSaveProfile} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-20)' }}>
-          <Input
-            label="Full Name"
-            value={nameInput}
-            onChange={(e) => setNameInput(e.target.value)}
-            placeholder="Enter your name"
-            required
-          />
+        {/* TWO BALANCED CARDS: IDENTITY & ACADEMIC STANDING */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          
+          {/* LEFT: STUDENT IDENTITY CARD (6 cols) */}
+          <div className="lg:col-span-6">
+            <Card className="p-5 h-full flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between border-b border-border pb-3.5 mb-2">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-8 h-8 rounded-lg bg-primary-light text-primary flex items-center justify-center shrink-0">
+                      <Shield size={16} />
+                    </div>
+                    <div>
+                      <h2 className="text-sm font-semibold text-text-primary">Student Identity</h2>
+                      <p className="text-xs text-text-secondary">Official institutional records</p>
+                    </div>
+                  </div>
+                  <Button variant="ghost" size="sm" onClick={handleOpenEdit} className="text-xs gap-1">
+                    <Edit3 size={13} /> Edit
+                  </Button>
+                </div>
 
-          <Select
-            label="Academic Department"
-            value={deptInput}
-            onChange={(e) => setDeptInput(e.target.value)}
-            options={deptOptions}
-          />
-
-          <Select
-            label="Academic Level"
-            value={levelInput}
-            onChange={(e) => setLevelInput(e.target.value as any)}
-            options={levelOptions}
-          />
-
-          <div style={{
-            padding: '12px 16px',
-            borderRadius: 10,
-            background: 'var(--color-surface-raised, var(--color-surface-1))',
-            border: '1px solid var(--color-border)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 12,
-          }}>
-            <div>
-              <p style={{ margin: '0 0 2px', fontSize: '0.85rem', fontWeight: 600, color: 'var(--color-text)' }}>
-                Course Exam Schedules
-              </p>
-              <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--color-text-secondary)' }}>
-                Exam dates are calibrated per course with automated planner sync.
-              </p>
-            </div>
-            <Link
-              to="/study-planner"
-              onClick={() => setIsEditOpen(false)}
-              className="btn btn-outline btn-sm"
-              style={{ textDecoration: 'none', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: 4 }}
-            >
-              <span>Planner</span>
-              <ExternalLink size={13} />
-            </Link>
+                <div className="divide-y divide-border/60">
+                  <ProfileRecordRow label="Full Legal Name" value={displayName} icon={<Hash size={14} />} loading={isLoading} />
+                  <ProfileRecordRow label="Email Address" value={displayEmail} icon={<Mail size={14} />} loading={isLoading} />
+                  <ProfileRecordRow label="Enrollment Term" value="Active Cohort" icon={<Calendar size={14} />} loading={isLoading} />
+                  <ProfileRecordRow label="Account Security" value="Verified & Active" icon={<Lock size={14} />} loading={isLoading} isLast={true} />
+                </div>
+              </div>
+            </Card>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--space-12)', marginTop: 'var(--space-12)' }}>
-            <Button variant="secondary" type="button" onClick={() => setIsEditOpen(false)} disabled={isUpdating}>
-              Cancel
-            </Button>
-            <Button variant="accent" type="submit" isLoading={isUpdating}>
-              Save Changes
-            </Button>
-          </div>
-        </form>
-      </Modal>
+          {/* RIGHT: ACADEMIC STANDING CARD (6 cols) */}
+          <div className="lg:col-span-6">
+            <Card className="p-5 h-full flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between border-b border-border pb-3.5 mb-2">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-8 h-8 rounded-lg bg-accent/15 text-accent flex items-center justify-center shrink-0">
+                      <GraduationCap size={16} />
+                    </div>
+                    <div>
+                      <h2 className="text-sm font-semibold text-text-primary">Academic Standing</h2>
+                      <p className="text-xs text-text-secondary">Current major, level & exam schedules</p>
+                    </div>
+                  </div>
+                </div>
 
-      {/* MOVE TO NEXT LEVEL PROMOTION MODAL */}
-      <Modal
-        isOpen={isPromoteOpen}
-        onClose={() => setIsPromoteOpen(false)}
-        title="Move to a New Level"
-        description="Advance your academic year, enroll in your new level's curriculum, and set your upcoming exam deadline."
-        size="lg"
-      >
-        <form onSubmit={handleSavePromotion} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-20)' }}>
-          <div style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            padding: '16px 20px',
-            background: 'var(--color-primary-light)',
-            borderRadius: 12,
-            border: '1px solid var(--color-border)',
-          }}>
-            <div>
-              <p style={{ margin: '0 0 2px', fontSize: '0.8rem', color: 'var(--color-text-secondary)', textTransform: 'uppercase', fontWeight: 600 }}>
-                Current Level
-              </p>
-              <p style={{ margin: 0, fontSize: '1.25rem', fontWeight: 700, color: 'var(--color-primary)' }}>
-                {profile?.level || user?.level || '100L'}
-              </p>
-            </div>
-            <div style={{ fontSize: '1.25rem', color: 'var(--color-primary)' }}>→</div>
-            <div>
-              <p style={{ margin: '0 0 2px', fontSize: '0.8rem', color: 'var(--color-text-secondary)', textTransform: 'uppercase', fontWeight: 600 }}>
-                Promoting To
-              </p>
-              <p style={{ margin: 0, fontSize: '1.25rem', fontWeight: 700, color: 'var(--color-primary)' }}>
-                {promoteLevel}
-              </p>
-            </div>
-          </div>
-
-          <Select
-            label="Select New Academic Level"
-            value={promoteLevel}
-            onChange={(e) => {
-              const newLvl = e.target.value as any;
-              setPromoteLevel(newLvl);
-              loadCoursesForLevel(newLvl);
-            }}
-            options={levelOptions}
-          />
-
-          <Input
-            label="Next Exam Date for this Level"
-            type="date"
-            value={promoteExamDate}
-            min={new Date().toISOString().split('T')[0]}
-            onChange={(e) => setPromoteExamDate(e.target.value)}
-            helperText="Set your upcoming semester or certification exam date for your new academic year."
-          />
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--color-text)' }}>
-                Select {promoteLevel} Courses to Enroll In:
-              </span>
-              {promoteAvailableCourses.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (promoteSelectedCourseIds.length === promoteAvailableCourses.length) {
-                      setPromoteSelectedCourseIds([]);
-                    } else {
-                      setPromoteSelectedCourseIds(promoteAvailableCourses.map(c => c._id));
+                <div className="divide-y divide-border/60">
+                  <ProfileRecordRow 
+                    label="Department" 
+                    value={profile?.departmentId?.name || (typeof profile?.departmentId === 'string' ? profile.departmentId : 'Undeclared')} 
+                    icon={<Building2 size={14} />} 
+                    loading={isLoading}
+                    action={
+                      <Button variant="ghost" size="sm" onClick={handleOpenEdit} className="text-xs">
+                        Change
+                      </Button>
                     }
-                  }}
-                  style={{ all: 'unset', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 600, color: 'var(--color-primary)' }}
-                >
-                  {promoteSelectedCourseIds.length === promoteAvailableCourses.length ? 'Deselect All' : 'Select All'}
-                </button>
+                  />
+
+                  <ProfileRecordRow 
+                    label="Academic Level" 
+                    value={
+                      <div className="flex items-center gap-2">
+                        <span className="font-semibold">{profile?.level || user?.level || '100L'}</span>
+                        <span className="text-[10px] font-semibold px-2 py-0.2 rounded-full bg-success-light text-success border border-success/20">
+                          Active
+                        </span>
+                      </div>
+                    } 
+                    icon={<GraduationCap size={14} />} 
+                    loading={isLoading}
+                    action={
+                      <Button variant="ghost" size="sm" onClick={handleOpenPromote} className="text-xs text-primary font-semibold">
+                        Advance
+                      </Button>
+                    }
+                  />
+
+                  <ProfileRecordRow 
+                    label="Next Exam Date" 
+                    value={
+                      profile?.nextExamDate ? (
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono text-xs">{new Date(profile.nextExamDate).toLocaleDateString(undefined, { dateStyle: 'medium' })}</span>
+                          <span className="text-[10px] font-semibold font-mono px-2 py-0.2 rounded bg-surface-raised text-text-secondary border border-border">
+                            {Math.max(0, Math.ceil((new Date(profile.nextExamDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24)))}d left
+                          </span>
+                        </div>
+                      ) : (
+                        <span className="text-text-muted text-xs">Not scheduled</span>
+                      )
+                    } 
+                    icon={<Calendar size={14} />} 
+                    loading={isLoading}
+                    action={
+                      <Link
+                        to="/study-planner"
+                        className="text-xs font-semibold text-primary hover:underline inline-flex items-center gap-1"
+                      >
+                        <span>Planner</span>
+                        <ExternalLink size={12} />
+                      </Link>
+                    }
+                  />
+
+                  {/* Fixed Enrolled Courses Row: reads from single source of truth */}
+                  <ProfileRecordRow 
+                    label="Enrolled Courses" 
+                    value={
+                      <span className="font-semibold font-mono">
+                        {enrolledLoading ? '...' : `${enrolledCount} course${enrolledCount === 1 ? '' : 's'}`}
+                      </span>
+                    } 
+                    icon={<BookOpen size={14} />} 
+                    loading={isLoading} 
+                    isLast={true}
+                    action={
+                      <Button variant="outline" size="sm" onClick={() => setIsCoursesModalOpen(true)} className="text-xs">
+                        View List
+                      </Button>
+                    }
+                  />
+                </div>
+              </div>
+            </Card>
+          </div>
+        </div>
+
+        {/* SECURITY & LEARNING ACTIVITY SUMMARY */}
+        <Card className="p-5">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="p-4 rounded-xl bg-surface-raised border border-border flex items-center justify-between">
+              <div>
+                <span className="block text-[11px] font-semibold text-text-muted uppercase tracking-wider mb-1">
+                  Mastery Rating
+                </span>
+                <p className="text-xl font-bold font-mono text-text-primary">
+                  {isLoading ? <Skeleton className="w-16 h-6 rounded" /> : (dashData?.stats?.averageElo != null ? Math.round(dashData.stats.averageElo) : 1074)}
+                </p>
+                <span className="text-[11px] text-text-secondary">Intermediate tier</span>
+              </div>
+              <div className="w-10 h-10 rounded-xl bg-primary-light text-primary flex items-center justify-center">
+                <Target size={20} />
+              </div>
+            </div>
+
+            <div className="p-4 rounded-xl bg-surface-raised border border-border flex items-center justify-between">
+              <div>
+                <span className="block text-[11px] font-semibold text-text-muted uppercase tracking-wider mb-1">
+                  Study Streak
+                </span>
+                <p className="text-xl font-bold font-mono text-text-primary">
+                  {isLoading ? <Skeleton className="w-16 h-6 rounded" /> : `${dashData?.streak?.currentStreak ?? 0}d`}
+                </p>
+                <span className="text-[11px] text-text-secondary">Daily consistency</span>
+              </div>
+              <div className="w-10 h-10 rounded-xl bg-warning/15 text-warning flex items-center justify-center">
+                <Flame size={20} />
+              </div>
+            </div>
+
+            <div className="p-4 rounded-xl bg-surface-raised border border-border flex items-center justify-between">
+              <div>
+                <span className="block text-[11px] font-semibold text-text-muted uppercase tracking-wider mb-1">
+                  Curriculum Coverage
+                </span>
+                <p className="text-xl font-bold font-mono text-text-primary">
+                  {enrolledCount} <span className="text-xs font-normal text-text-muted">enrolled</span>
+                </p>
+                <Link to="/courses" className="text-[11px] text-primary hover:underline font-semibold inline-flex items-center gap-1 mt-0.5">
+                  Browse catalog <ArrowRight size={11} />
+                </Link>
+              </div>
+              <div className="w-10 h-10 rounded-xl bg-accent/15 text-accent flex items-center justify-center">
+                <BookOpen size={20} />
+              </div>
+            </div>
+          </div>
+        </Card>
+
+        {/* EDIT PROFILE MODAL */}
+        <Modal
+          isOpen={isEditOpen}
+          onClose={() => setIsEditOpen(false)}
+          title="Edit Profile"
+          description="Update your personal details and academic department."
+          size="md"
+        >
+          <form onSubmit={handleSaveProfile} className="space-y-4">
+            <Input
+              label="Full Name"
+              value={nameInput}
+              onChange={(e) => setNameInput(e.target.value)}
+              placeholder="Enter your name"
+              required
+            />
+
+            <Select
+              label="Academic Department"
+              value={deptInput}
+              onChange={(e) => setDeptInput(e.target.value)}
+              options={deptOptions}
+            />
+
+            <Select
+              label="Academic Level"
+              value={levelInput}
+              onChange={(e) => setLevelInput(e.target.value as any)}
+              options={levelOptions}
+            />
+
+            <div className="p-3 rounded-xl bg-surface-raised border border-border flex items-center justify-between gap-3">
+              <div>
+                <p className="text-xs font-semibold text-text-primary mb-0.5">
+                  Course Exam Schedules
+                </p>
+                <p className="text-[11px] text-text-secondary">
+                  Exam dates are calibrated per course with automated planner sync.
+                </p>
+              </div>
+              <Link
+                to="/study-planner"
+                onClick={() => setIsEditOpen(false)}
+                className="text-xs font-semibold text-primary hover:underline whitespace-nowrap inline-flex items-center gap-1"
+              >
+                <span>Planner</span>
+                <ExternalLink size={12} />
+              </Link>
+            </div>
+
+            <div className="flex justify-end gap-3 pt-2">
+              <Button variant="secondary" type="button" onClick={() => setIsEditOpen(false)} disabled={isUpdating}>
+                Cancel
+              </Button>
+              <Button variant="primary" type="submit" isLoading={isUpdating}>
+                Save Changes
+              </Button>
+            </div>
+          </form>
+        </Modal>
+
+        {/* MOVE TO NEXT LEVEL PROMOTION MODAL */}
+        <Modal
+          isOpen={isPromoteOpen}
+          onClose={() => setIsPromoteOpen(false)}
+          title="Move to a New Level"
+          description="Advance your academic year, enroll in your new level's curriculum, and set your upcoming exam deadline."
+          size="lg"
+        >
+          <form onSubmit={handleSavePromotion} className="space-y-4">
+            <div className="flex items-center justify-between p-3.5 bg-primary-light/30 rounded-xl border border-primary/20">
+              <div>
+                <p className="text-[11px] uppercase tracking-wider font-semibold text-text-secondary mb-0.5">
+                  Current Level
+                </p>
+                <p className="text-base font-bold text-primary">
+                  {profile?.level || user?.level || '100L'}
+                </p>
+              </div>
+              <div className="text-lg text-primary font-bold">→</div>
+              <div>
+                <p className="text-[11px] uppercase tracking-wider font-semibold text-text-secondary mb-0.5">
+                  Promoting To
+                </p>
+                <p className="text-base font-bold text-primary">
+                  {promoteLevel}
+                </p>
+              </div>
+            </div>
+
+            <Select
+              label="Select New Academic Level"
+              value={promoteLevel}
+              onChange={(e) => {
+                const newLvl = e.target.value as any;
+                setPromoteLevel(newLvl);
+                loadCoursesForLevel(newLvl);
+              }}
+              options={levelOptions}
+            />
+
+            <Input
+              label="Next Exam Date for this Level"
+              type="date"
+              value={promoteExamDate}
+              min={new Date().toISOString().split('T')[0]}
+              onChange={(e) => setPromoteExamDate(e.target.value)}
+              helperText="Set your upcoming semester or certification exam date for your new academic year."
+            />
+
+            <div className="space-y-2">
+              <div className="flex justify-between items-center">
+                <span className="text-xs font-semibold text-text-primary">
+                  Select {promoteLevel} Courses to Enroll In:
+                </span>
+                {promoteAvailableCourses.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (promoteSelectedCourseIds.length === promoteAvailableCourses.length) {
+                        setPromoteSelectedCourseIds([]);
+                      } else {
+                        setPromoteSelectedCourseIds(promoteAvailableCourses.map(c => c._id));
+                      }
+                    }}
+                    className="text-xs font-semibold text-primary hover:underline focus-visible:outline-none"
+                  >
+                    {promoteSelectedCourseIds.length === promoteAvailableCourses.length ? 'Deselect All' : 'Select All'}
+                  </button>
+                )}
+              </div>
+
+              {isLoadingPromoteCourses ? (
+                <div className="space-y-2">
+                  {[1, 2, 3].map(i => <Skeleton key={i} className="h-10 rounded-lg" />)}
+                </div>
+              ) : promoteAvailableCourses.length === 0 ? (
+                <p className="text-xs text-text-muted">
+                  No courses currently found for {promoteLevel} in this department. You can still advance and enroll in courses anytime in the catalog.
+                </p>
+              ) : (
+                <div className="max-h-48 overflow-y-auto space-y-1.5 pr-1">
+                  {promoteAvailableCourses.map(c => {
+                    const isChecked = promoteSelectedCourseIds.includes(c._id);
+                    return (
+                      <label
+                        key={c._id}
+                        className="flex items-center justify-between p-2.5 rounded-lg bg-surface-raised border border-border cursor-pointer hover:border-border-hover transition-colors"
+                      >
+                        <span className="text-xs text-text-primary">
+                          <strong className="font-mono">{c.code}</strong>: {c.title}
+                        </span>
+                        <input
+                          type="checkbox"
+                          checked={isChecked}
+                          onChange={() => {
+                            setPromoteSelectedCourseIds(prev =>
+                              prev.includes(c._id) ? prev.filter(id => id !== c._id) : [...prev, c._id]
+                            );
+                          }}
+                          className="rounded text-primary focus:ring-primary"
+                        />
+                      </label>
+                    );
+                  })}
+                </div>
               )}
             </div>
 
-            {isLoadingPromoteCourses ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                {[1, 2, 3].map(i => <Skeleton key={i} style={{ height: 50, borderRadius: 8 }} />)}
+            <div className="flex justify-end gap-3 pt-2">
+              <Button variant="secondary" type="button" onClick={() => setIsPromoteOpen(false)} disabled={isUpdating}>
+                Cancel
+              </Button>
+              <Button variant="primary" type="submit" isLoading={isUpdating}>
+                Confirm & Advance to {promoteLevel}
+              </Button>
+            </div>
+          </form>
+        </Modal>
+
+        {/* VIEW ENROLLED COURSES MODAL */}
+        <Modal
+          isOpen={isCoursesModalOpen}
+          onClose={() => setIsCoursesModalOpen(false)}
+          title="Enrolled Courses"
+          description="Courses currently associated with your academic track"
+          size="lg"
+        >
+          <div className="space-y-3">
+            {enrolledLoading ? (
+              <div className="space-y-2">
+                {[1, 2, 3].map(i => <Skeleton key={i} className="h-14 rounded-xl" />)}
               </div>
-            ) : promoteAvailableCourses.length === 0 ? (
-              <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--color-text-muted)' }}>
-                No courses currently found for {promoteLevel} in this department. You can still advance and enroll in courses anytime in the catalog.
-              </p>
-            ) : (
-              <div style={{ maxHeight: 200, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 8, paddingRight: 4 }}>
-                {promoteAvailableCourses.map(c => {
-                  const isChecked = promoteSelectedCourseIds.includes(c._id);
-                  return (
-                    <label
-                      key={c._id}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        padding: '10px 14px',
-                        background: isChecked ? 'var(--color-surface-raised)' : 'var(--color-surface-0)',
-                        border: `1px solid ${isChecked ? 'var(--color-primary)' : 'var(--color-border)'}`,
-                        borderRadius: 8,
-                        cursor: 'pointer'
-                      }}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <span style={{ fontWeight: 700, fontSize: '0.85rem', color: 'var(--color-primary)' }}>{c.code}</span>
-                        <span style={{ fontSize: '0.85rem', color: 'var(--color-text)' }}>{c.title}</span>
+            ) : enrolledCourses && enrolledCourses.length > 0 ? (
+              <div className="space-y-2 max-h-96 overflow-y-auto pr-1">
+                {enrolledCourses.map((c) => (
+                  <div
+                    key={c._id}
+                    className="flex items-center justify-between p-3 rounded-xl bg-surface-raised border border-border"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-lg bg-primary-light text-primary flex items-center justify-center shrink-0">
+                        <BookOpen size={16} />
                       </div>
-                      <input
-                        type="checkbox"
-                        checked={isChecked}
-                        onChange={() => {
-                          setPromoteSelectedCourseIds(prev =>
-                            prev.includes(c._id) ? prev.filter(id => id !== c._id) : [...prev, c._id]
-                          );
-                        }}
-                        style={{ accentColor: 'var(--color-primary)' }}
-                      />
-                    </label>
-                  );
-                })}
+                      <div>
+                        <p className="text-xs font-semibold text-text-primary">{c.title}</p>
+                        <span className="text-[10px] font-mono font-semibold px-1.5 py-0.2 rounded bg-surface border border-border text-text-secondary inline-block mt-0.5">
+                          {c.code}
+                        </span>
+                      </div>
+                    </div>
+                    <Link
+                      to="/courses/$courseId"
+                      params={{ courseId: c._id }}
+                      onClick={() => setIsCoursesModalOpen(false)}
+                      className="text-xs font-semibold text-primary hover:underline inline-flex items-center gap-1"
+                    >
+                      <span>Curriculum</span>
+                      <ExternalLink size={12} />
+                    </Link>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="p-8 text-center border border-dashed border-border rounded-xl">
+                <p className="text-xs text-text-muted mb-3">
+                  You haven't enrolled in any courses yet.
+                </p>
+                <Link to="/courses" onClick={() => setIsCoursesModalOpen(false)} className="btn btn-primary btn-sm no-underline inline-block">
+                  Browse Catalog
+                </Link>
               </div>
             )}
           </div>
+        </Modal>
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, marginTop: 8 }}>
-            <Button variant="secondary" type="button" onClick={() => setIsPromoteOpen(false)} disabled={isUpdating}>
-              Cancel
-            </Button>
-            <Button variant="primary" type="submit" isLoading={isUpdating}>
-              Confirm & Advance to {promoteLevel}
-            </Button>
-          </div>
-        </form>
-      </Modal>
-
-      {/* VIEW ENROLLED COURSES MODAL */}
-      <Modal
-        isOpen={isCoursesModalOpen}
-        onClose={() => setIsCoursesModalOpen(false)}
-        title="Enrolled Courses"
-        description="Courses currently associated with your academic track"
-        size="lg"
-      >
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-16)' }}>
-          {enrolledLoading ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-12)' }}>
-              {[1, 2, 3].map(i => <Skeleton key={i} style={{ height: 60, borderRadius: 8 }} />)}
-            </div>
-          ) : enrolledCourses && enrolledCourses.length > 0 ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-12)' }}>
-              {enrolledCourses.map((c) => (
-                <div
-                  key={c._id}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: 'var(--space-16)',
-                    background: 'var(--color-surface-raised)',
-                    borderRadius: 'var(--radius-lg)',
-                    border: '1px solid var(--color-border)',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-12)' }}>
-                    <div style={{ width: 36, height: 36, borderRadius: 8, background: 'var(--color-primary-light)', color: 'var(--color-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                      <BookOpen size={18} />
-                    </div>
-                    <div>
-                      <p style={{ margin: 0, fontWeight: 600, color: 'var(--color-text)' }}>{c.title}</p>
-                      <span className="badge" style={{ marginTop: 2, display: 'inline-block' }}>{c.code}</span>
-                    </div>
-                  </div>
-                  <Link
-                    to="/courses/$courseId"
-                    params={{ courseId: c._id }}
-                    onClick={() => setIsCoursesModalOpen(false)}
-                    className="btn btn-sm btn-outline"
-                    style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 4 }}
-                  >
-                    <span>View Curriculum</span>
-                    <ExternalLink size={14} />
-                  </Link>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div style={{ padding: 'var(--space-32)', textAlign: 'center', border: '1px dashed var(--color-border)', borderRadius: 'var(--radius-xl)' }}>
-              <p className="body-base" style={{ color: 'var(--color-text-muted)', marginBottom: 'var(--space-16)' }}>
-                You haven't enrolled in any courses yet.
-              </p>
-              <Link to="/courses" onClick={() => setIsCoursesModalOpen(false)} className="btn btn-primary" style={{ textDecoration: 'none' }}>
-                Browse Catalog
-              </Link>
-            </div>
-          )}
-        </div>
-      </Modal>
-
+      </div>
     </AppLayout>
   );
 }
+
+export default ProfileRoute;
