@@ -83,7 +83,7 @@ function LeaderboardRoute() {
 
   return (
     <AppLayout>
-      <div className="w-full max-w-[1440px] mx-auto space-y-6">
+      <div className="w-full space-y-6">
         
         {/* PAGE HEADER */}
         <PageHeader

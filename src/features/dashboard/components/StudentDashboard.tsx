@@ -36,7 +36,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ studentId })
 
   if (isLoading) {
     return (
-      <div className="w-full max-w-[1440px] mx-auto space-y-6 animate-fade-in">
+      <div className="w-full space-y-6 animate-fade-in">
         {/* Header Skeleton */}
         <div className="flex flex-col gap-2">
           <Skeleton className="h-4 w-28 rounded" />
@@ -72,7 +72,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ studentId })
 
   if (error || !data) {
     return (
-      <div className="w-full max-w-[1440px] mx-auto py-12">
+      <div className="w-full py-12">
         <ErrorState message="Failed to load your dashboard. Please check your connection and try again." />
       </div>
     );
@@ -140,7 +140,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ studentId })
   };
 
   return (
-    <div className="w-full max-w-[1440px] mx-auto space-y-6">
+    <div className="w-full space-y-6">
 
       {/* ── Page Header: Compact, restrained, clear ── */}
       <PageHeader

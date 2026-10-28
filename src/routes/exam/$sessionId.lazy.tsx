@@ -36,11 +36,7 @@ const QuestionNavigator = React.memo(({ questionsList, currentIndex, answersMap,
   return (
     <nav
       aria-label="Questions list"
-      className="flex items-center gap-1.5 overflow-x-auto py-1 scrollbar-none"
-      style={{
-        maxWidth: '100%',
-        WebkitOverflowScrolling: 'touch',
-      }}
+      className="flex items-center gap-1.5 overflow-x-auto py-1.5 scrollbar-none max-w-full"
     >
       {questionsList.map((q: any, i: number) => {
         const qId = q.questionId?._id || q.questionId;
@@ -49,6 +45,16 @@ const QuestionNavigator = React.memo(({ questionsList, currentIndex, answersMap,
         const isAnswered = !!ans?.selectedAnswer || !!ans?.writtenAnswer || hasSubPartAns;
         const isFlagged = flaggedIds?.has ? flaggedIds.has(qId) : Boolean(ans?.isFlagged);
         const isCurrent = i === currentIndex;
+        
+        let stateClasses = "bg-surface-0 border-border text-text-secondary hover:border-primary/50";
+        if (isCurrent && isAnswered) {
+          stateClasses = "bg-primary border-primary text-white font-bold ring-2 ring-primary/30 shadow-xs";
+        } else if (isCurrent) {
+          stateClasses = "bg-surface-0 border-primary text-primary font-bold ring-2 ring-primary/30 shadow-xs";
+        } else if (isAnswered) {
+          stateClasses = "bg-primary-light border-primary/40 text-primary font-semibold";
+        }
+
         return (
           <button
             key={i}
@@ -56,54 +62,20 @@ const QuestionNavigator = React.memo(({ questionsList, currentIndex, answersMap,
             onClick={() => onJumpToQuestion(i)}
             aria-label={`Question ${i + 1}${isFlagged ? ', flagged' : ''}, ${isCurrent ? 'current, ' : ''}${isAnswered ? 'answered' : 'unanswered'}`}
             aria-current={isCurrent ? 'step' : undefined}
-            style={{
-              width: 36,
-              height: 36,
-              minWidth: 36,
-              minHeight: 36,
-              borderRadius: 'var(--radius-md)',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              position: 'relative',
-              fontSize: '0.8rem',
-              fontWeight: isCurrent || isAnswered ? 700 : 500,
-              cursor: 'pointer',
-              border: isCurrent
-                ? '2px solid var(--color-primary)'
-                : isAnswered
-                  ? '1px solid var(--color-primary)'
-                  : '1px solid var(--color-border)',
-              background: isCurrent
-                ? (isAnswered ? 'var(--color-primary)' : 'var(--color-surface-0)')
-                : (isAnswered ? 'var(--color-primary-light, rgba(14, 107, 168, 0.1))' : 'var(--color-surface-0)'),
-              color: isCurrent
-                ? (isAnswered ? '#ffffff' : 'var(--color-primary)')
-                : (isAnswered ? 'var(--color-primary)' : 'var(--color-text-secondary)'),
-              boxShadow: isCurrent ? 'var(--shadow-sm)' : 'none',
-              transition: 'all 0.15s ease',
-              flexShrink: 0,
-              padding: 0,
-            }}
+            className={`w-9 h-9 min-w-9 min-h-9 rounded-lg flex flex-col items-center justify-center relative text-xs cursor-pointer border transition-all duration-150 shrink-0 ${stateClasses}`}
           >
             <span>{i + 1}</span>
             {isFlagged ? (
               <Flag
-                size={8}
-                className="fill-amber-500 text-amber-500"
-                style={{ position: 'absolute', top: 2, right: 2 }}
+                size={9}
+                className="fill-amber-500 text-amber-500 absolute top-1 right-1"
                 aria-hidden="true"
               />
             ) : isAnswered ? (
               <Check
                 size={8}
-                strokeWidth={3}
-                style={{
-                  position: 'absolute',
-                  bottom: 2,
-                  color: isCurrent && isAnswered ? '#ffffff' : 'var(--color-primary)',
-                }}
+                strokeWidth={3.5}
+                className={`absolute bottom-1 ${isCurrent ? 'text-white' : 'text-primary'}`}
                 aria-hidden="true"
               />
             ) : null}
@@ -540,14 +512,14 @@ function ExamSessionRoute() {
 
   if (responseData.session.status === 'TERMINATED_BY_PROCTOR') {
     return (
-      <div style={{ height: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: 'var(--color-background)', padding: '0 20px', textAlign: 'center' }}>
-        <div style={{ width: 64, height: 64, borderRadius: '50%', background: 'rgba(239, 68, 68, 0.12)', color: '#ef4444', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 16 }}>
+      <div className="min-h-screen flex flex-col items-center justify-center bg-background p-6 text-center">
+        <div className="w-16 h-16 rounded-2xl bg-danger/10 text-danger flex items-center justify-center mb-4 ring-8 ring-danger/5 shadow-xs">
           <ShieldAlert size={32} />
         </div>
-        <h2 style={{ fontFamily: "'Outfit', sans-serif", fontSize: '1.8rem', fontWeight: 700, marginBottom: 8, color: 'var(--color-danger, #ef4444)' }}>
+        <h2 className="font-heading text-2xl font-bold mb-2 text-danger">
           Exam Terminated by Invigilator
         </h2>
-        <p style={{ color: 'var(--color-text-secondary)', fontSize: '1rem', maxWidth: 480, marginBottom: 24, lineHeight: 1.6 }}>
+        <p className="text-text-secondary text-sm sm:text-base max-w-md mb-6 leading-relaxed">
           {responseData.session.terminatedReason || 'This exam was forcibly terminated by the proctor for integrity non-compliance or repeated unauthorized tab switching.'}
         </p>
         <Button variant="primary" onClick={() => navigate({ to: '/dashboard' })}>
@@ -559,10 +531,12 @@ function ExamSessionRoute() {
 
   if (responseData.session.status === 'PENDING_GRADING') {
     return (
-      <div style={{ height: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: 'var(--color-background)' }}>
-        <Loader2 className="animate-spin" size={48} color="var(--color-primary)" style={{ marginBottom: 24 }} />
-        <h2 style={{ fontFamily: "'Outfit', sans-serif", fontSize: '1.8rem', fontWeight: 700, marginBottom: 8, color: 'var(--color-text-primary)' }}>Grading your exam...</h2>
-        <p style={{ color: 'var(--color-text-secondary)', fontSize: '1.1rem' }}>Please wait while we evaluate your submission and update your mastery.</p>
+      <div className="min-h-screen flex flex-col items-center justify-center bg-background p-6 text-center">
+        <div className="w-16 h-16 rounded-2xl bg-primary-light flex items-center justify-center mb-5 ring-8 ring-primary/5">
+          <Loader2 className="animate-spin text-primary" size={32} />
+        </div>
+        <h2 className="font-heading text-2xl font-bold mb-2 text-text-primary">Grading your exam...</h2>
+        <p className="text-text-secondary text-sm sm:text-base max-w-md">Please wait while we evaluate your submission and compute your adaptive mastery.</p>
       </div>
     );
   }
@@ -588,9 +562,9 @@ function ExamSessionRoute() {
     };
 
     return (
-      <div style={{ height: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: 'var(--color-background)' }}>
+      <div className="min-h-screen flex flex-col items-center justify-center bg-background p-6 text-center">
         <ErrorState message="An error occurred while grading your exam. Your answers have been saved." />
-        <Button variant="primary" onClick={handleRetryGrading} isLoading={isSubmitting} style={{ marginTop: 24 }}>
+        <Button variant="primary" onClick={handleRetryGrading} isLoading={isSubmitting} className="mt-6">
           Retry Grading
         </Button>
       </div>
@@ -796,21 +770,11 @@ function ExamSessionRoute() {
           {responseData?.session?.proctorWarning && (
             <div
               role="alert"
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '12px',
-                padding: '12px 16px',
-                marginBottom: '20px',
-                borderRadius: 'var(--radius-lg)',
-                backgroundColor: 'rgba(245, 158, 11, 0.15)',
-                border: '2px solid rgba(245, 158, 11, 0.5)',
-                color: 'var(--color-warning, #d97706)',
-              }}
+              className="flex items-center gap-3 p-3.5 mb-5 rounded-xl bg-amber-500/15 border-2 border-amber-500/50 text-amber-800 dark:text-amber-300 text-xs sm:text-sm shadow-xs"
             >
-              <AlertTriangle size={22} style={{ flexShrink: 0 }} />
-              <div style={{ flex: 1, fontSize: '0.875rem' }}>
-                <strong style={{ display: 'block', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 800 }}>
+              <AlertTriangle size={20} className="shrink-0 text-amber-600 dark:text-amber-400" />
+              <div className="flex-1">
+                <strong className="block text-[10px] uppercase font-bold tracking-wider mb-0.5">
                   ⚠️ Official Invigilator Warning
                 </strong>
                 <span>{responseData.session.proctorWarning}</span>
@@ -822,30 +786,19 @@ function ExamSessionRoute() {
           {isMonitoring && !isFullscreen && (
             <div
               role="alert"
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: 12,
-                padding: '12px 16px',
-                marginBottom: 20,
-                borderRadius: 'var(--radius-lg)',
-                backgroundColor: 'var(--color-danger-light)',
-                border: '1px solid var(--color-danger)',
-                color: 'var(--color-danger)',
-              }}
+              className="flex items-center justify-between gap-3 p-3.5 mb-5 rounded-xl bg-danger/10 border border-danger/30 text-danger text-xs sm:text-sm shadow-xs"
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <ShieldAlert size={20} style={{ flexShrink: 0 }} />
+              <div className="flex items-center gap-2.5">
+                <ShieldAlert size={20} className="shrink-0" />
                 <div>
-                  <strong style={{ display: 'block', fontSize: '0.875rem' }}>Anti-Cheat Proctoring Active</strong>
-                  <span style={{ fontSize: '0.8rem', opacity: 0.9 }}>
+                  <strong className="block text-xs font-bold">Anti-Cheat Proctoring Active</strong>
+                  <span className="text-[11px] opacity-90">
                     This exam requires full screen mode. Leaving fullscreen or switching windows is logged.
                   </span>
                 </div>
               </div>
-              <Button variant="danger" size="sm" onClick={requestFullscreen}>
-                <Maximize2 size={14} style={{ marginRight: 6 }} /> Full Screen
+              <Button variant="danger" size="sm" onClick={requestFullscreen} className="text-xs shrink-0">
+                <Maximize2 size={13} className="mr-1.5" /> Full Screen
               </Button>
             </div>
           )}
@@ -861,20 +814,9 @@ function ExamSessionRoute() {
           {clampedMessage && (
             <div
               role="alert"
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 10,
-                padding: '12px 16px',
-                marginBottom: 20,
-                borderRadius: 'var(--radius-md)',
-                background: 'var(--color-warning-light)',
-                border: '1px solid var(--color-warning)',
-                color: 'var(--color-text)',
-                fontSize: '0.9rem',
-              }}
+              className="flex items-center gap-2.5 p-3.5 mb-5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs sm:text-sm shadow-xs"
             >
-              <AlertTriangle size={18} style={{ flexShrink: 0, color: 'var(--color-warning)' }} />
+              <AlertTriangle size={18} className="shrink-0 text-amber-600 dark:text-amber-400" />
               <span>{clampedMessage}</span>
             </div>
           )}
@@ -928,35 +870,38 @@ function ExamSessionRoute() {
           )}
 
           {/* Bottom Question Controls */}
-          <div className="flex items-center justify-between pt-6 border-t border-[var(--color-border)] mt-8">
-            <Button variant="outline" disabled={currentIndex === 0} onClick={handlePrev}>
-              <ChevronLeft size={16} style={{ marginRight: 6 }} /> Previous
+          <div className="flex items-center justify-between pt-5 border-t border-border mt-8 flex-wrap gap-3">
+            <Button variant="outline" size="sm" disabled={currentIndex === 0} onClick={handlePrev} className="text-xs">
+              <ChevronLeft size={15} className="mr-1" /> Previous
             </Button>
 
             <div className="flex items-center gap-3">
-              <span className="text-sm font-semibold text-[var(--color-text-secondary)]">
+              <span className="text-xs sm:text-sm font-semibold text-text-secondary font-mono">
                 Question {currentIndex + 1} of {questionsList.length} ({answeredCount} answered)
               </span>
               <button
                 type="button"
                 onClick={() => toggleFlag(activeQuestionId)}
                 title={flaggedIds.has(activeQuestionId) ? "Remove flag" : "Flag question for review"}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold border transition-colors cursor-pointer ${flaggedIds.has(activeQuestionId)
-                    ? "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30"
-                    : "bg-[var(--color-surface-0)] text-[var(--color-text-secondary)] border-[var(--color-border)] hover:bg-[var(--color-surface-hover)]"
-                  }`}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                  flaggedIds.has(activeQuestionId)
+                    ? "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30 shadow-xs"
+                    : "bg-surface-0 text-text-secondary border-border hover:bg-surface-1"
+                }`}
               >
-                <Flag size={13} className={flaggedIds.has(activeQuestionId) ? "fill-amber-500 text-amber-500" : ""} />
+                <Flag size={12} className={flaggedIds.has(activeQuestionId) ? "fill-amber-500 text-amber-500" : ""} />
                 <span>{flaggedIds.has(activeQuestionId) ? "Flagged" : "Flag"}</span>
               </button>
             </div>
 
             <Button
               variant="primary"
+              size="sm"
               disabled={currentIndex === questionsList.length - 1}
               onClick={handleNext}
+              className="text-xs"
             >
-              Next <ChevronRight size={16} style={{ marginLeft: 6 }} />
+              Next <ChevronRight size={15} className="ml-1" />
             </Button>
           </div>
 

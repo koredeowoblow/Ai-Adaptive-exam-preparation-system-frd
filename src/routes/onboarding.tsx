@@ -24,12 +24,10 @@ export const Route = createFileRoute('/onboarding')({
   pendingComponent: () => (
     <div className="page-shell focused-task-layout">
       <div className="focused-task-container">
-        <div style={{ width: '100%', maxWidth: '440px', margin: '0 auto' }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', width: '100%' }}>
-            <div style={{ height: '40px', background: 'var(--color-surface-raised)', borderRadius: '8px' }} className="animate-pulse" />
-            <div style={{ height: '100px', background: 'var(--color-surface-raised)', borderRadius: '12px' }} className="animate-pulse" />
-            <div style={{ height: '48px', background: 'var(--color-surface-raised)', borderRadius: '8px' }} className="animate-pulse" />
-          </div>
+        <div className="w-full max-w-md mx-auto space-y-4">
+          <div className="h-10 bg-surface-raised rounded-lg animate-pulse" />
+          <div className="h-28 bg-surface-raised rounded-xl animate-pulse" />
+          <div className="h-12 bg-surface-raised rounded-lg animate-pulse" />
         </div>
       </div>
     </div>

@@ -83,7 +83,7 @@ function ReviewDeckRoute() {
 
   return (
     <AppLayout userName={user?.name || 'Student'}>
-      <div className="w-full max-w-[1440px] mx-auto space-y-6">
+      <div className="w-full space-y-6">
         {mode === 'overview' ? (
           <>
             <PageHeader

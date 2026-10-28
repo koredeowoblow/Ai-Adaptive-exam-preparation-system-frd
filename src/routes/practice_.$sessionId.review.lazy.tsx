@@ -8,21 +8,23 @@ import { ErrorState } from "../shared/components/ErrorState";
 import { EmptyState } from "../shared/components/EmptyState";
 import { Badge } from "../shared/components/Badge";
 import { Button } from "../shared/components/Button";
+import { Card } from "../shared/components/Card";
+import { SegmentedControl } from "../shared/components/SegmentedControl";
 import { useTopbar } from "../shared/context/TopbarContext";
 import { FormattedMathText } from "../shared/components/FormattedMathText";
 import { DiagramViewer } from "../shared/components/DiagramViewer";
-import { 
-  Trophy, 
-  ArrowRight, 
-  Sparkles, 
-  Loader2, 
-  ClockAlert, 
-  Timer, 
-  Target, 
-  TrendingUp, 
-  ShieldCheck, 
-  HelpCircle, 
-  AlertCircle, 
+import {
+  Trophy,
+  ArrowRight,
+  Sparkles,
+  Loader2,
+  ClockAlert,
+  Timer,
+  Target,
+  TrendingUp,
+  ShieldCheck,
+  HelpCircle,
+  AlertCircle,
   Award,
   CheckCircle2,
   XCircle,
@@ -31,7 +33,7 @@ import {
   ChevronDown,
   X,
   Bot,
-  Brain
+  Brain,
 } from "lucide-react";
 import type { Question } from "../types/question.types";
 import { SocraticTutorDrawer } from "../features/practice-session/components/SocraticTutorDrawer";
@@ -80,10 +82,10 @@ function SessionReviewRoute() {
           (typeof q?.topicId === 'object' && q?.topicId?.name)
             ? q.topicId.name
             : (typeof ans.topicId === 'object' && ans.topicId?.name)
-            ? ans.topicId.name
-            : typeof (q as any)?.topicName === 'string'
-            ? (q as any).topicName
-            : null;
+              ? ans.topicId.name
+              : typeof (q as any)?.topicName === 'string'
+                ? (q as any).topicName
+                : null;
         if (topicName && typeof topicName === 'string' && topicName.trim()) {
           const trimmed = topicName.trim();
           missesByTopic[trimmed] = (missesByTopic[trimmed] || 0) + 1;
@@ -201,12 +203,12 @@ function SessionReviewRoute() {
   if (isLoading) {
     return (
       <AppLayout>
-        <div className="page-container" style={{ padding: 'var(--space-32) var(--space-16)' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 'var(--space-20)', marginBottom: 'var(--space-24)' }}>
-            <Skeleton style={{ height: 200, borderRadius: 'var(--radius-xl)' }} />
-            <Skeleton style={{ height: 200, borderRadius: 'var(--radius-xl)' }} />
+        <div className="w-full py-8 space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <Skeleton className="h-48 rounded-2xl" />
+            <Skeleton className="h-48 rounded-2xl" />
           </div>
-          <Skeleton style={{ height: 400, borderRadius: 'var(--radius-xl)' }} />
+          <Skeleton className="h-96 rounded-2xl" />
         </div>
       </AppLayout>
     );
@@ -215,16 +217,16 @@ function SessionReviewRoute() {
   if (error || !responseData) {
     return (
       <AppLayout>
-        <div className="page-container" style={{ padding: 'var(--space-48) var(--space-16)', textAlign: 'center' }}>
-          <div className="card" style={{ maxWidth: 480, margin: '0 auto', padding: 'var(--space-32)' }}>
-            <ErrorState 
-              message="We could not load your session review. Please verify your connection." 
-              onRetry={() => window.location.reload()} 
+        <div className="w-full py-16 text-center">
+          <Card className="max-w-md mx-auto p-8 space-y-4">
+            <ErrorState
+              message="We could not load your session review. Please verify your connection."
+              onRetry={() => window.location.reload()}
             />
-            <Button variant="outline" onClick={() => navigate({ to: '/dashboard' })} style={{ marginTop: 'var(--space-16)' }}>
+            <Button variant="outline" onClick={() => navigate({ to: '/dashboard' })}>
               Return to Dashboard
             </Button>
-          </div>
+          </Card>
         </div>
       </AppLayout>
     );
@@ -235,30 +237,18 @@ function SessionReviewRoute() {
   if (sessionData?.status === 'PENDING_GRADING') {
     return (
       <AppLayout>
-        <div className="page-container" style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 'var(--space-32) var(--space-16)' }}>
-          <div className="card" style={{ maxWidth: 460, width: '100%', padding: 'var(--space-32)', textAlign: 'center' }}>
-            <div 
-              style={{ 
-                width: 56, 
-                height: 56, 
-                margin: '0 auto var(--space-16)', 
-                borderRadius: 'var(--radius-xl)', 
-                background: 'var(--color-primary-light, rgba(14, 107, 168, 0.1))', 
-                color: 'var(--color-primary)',
-                display: 'flex', 
-                alignItems: 'center', 
-                justifyContent: 'center' 
-              }}
-            >
+        <div className="w-full min-h-[60vh] flex items-center justify-center p-6">
+          <Card className="max-w-md w-full p-8 text-center space-y-4">
+            <div className="w-14 h-14 mx-auto rounded-2xl bg-primary-light text-primary flex items-center justify-center">
               <Loader2 className="animate-spin" size={28} />
             </div>
-            <h2 style={{ fontSize: '1.25rem', fontWeight: 700, margin: '0 0 var(--space-8)', color: 'var(--color-text-primary)' }}>
+            <h2 className="text-xl font-bold text-text-primary">
               Grading in Progress
             </h2>
-            <p style={{ fontSize: '0.875rem', color: 'var(--color-text-muted)', lineHeight: 1.6, margin: 0 }}>
+            <p className="text-xs text-text-muted leading-relaxed">
               Your exam has been submitted and is currently being evaluated by the AI grader. Your results and detailed feedback will appear here shortly.
             </p>
-          </div>
+          </Card>
         </div>
       </AppLayout>
     );
@@ -271,15 +261,16 @@ function SessionReviewRoute() {
   const accuracy = answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : 0;
   const integrityScore = sessionData.trustScore ?? 100;
 
-  const durationMs = sessionData.endedAt 
+  const durationMs = sessionData.endedAt
     ? new Date(sessionData.endedAt).getTime() - new Date(sessionData.startedAt).getTime()
     : 0;
 
   const total = questions.length || responseData.totalServed || 0;
 
-  const handleFilterChange = (mode: 'incorrect' | 'all') => {
-    setFilterMode(mode);
-    if (mode === 'incorrect') {
+  const handleFilterChange = (mode: string) => {
+    const typedMode = mode as 'incorrect' | 'all';
+    setFilterMode(typedMode);
+    if (typedMode === 'incorrect') {
       if (incorrectIndices.length > 0 && !incorrectIndices.includes(currentPage)) {
         setSelectedPage(incorrectIndices[0]);
       }
@@ -294,29 +285,29 @@ function SessionReviewRoute() {
   const getPerformanceTier = (score: number) => {
     if (score >= 85) {
       return {
-        label: "Excellent Performance",
+        label: "Mastery Level",
         icon: TrendingUp,
-        variant: "success" as const,
+        badgeClass: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30",
       };
     }
     if (score >= 70) {
       return {
-        label: "Good Performance",
+        label: "Proficient",
         icon: TrendingUp,
-        variant: "primary" as const,
+        badgeClass: "bg-sky-500/15 text-sky-600 dark:text-sky-400 border-sky-500/30",
       };
     }
     if (score >= 50) {
       return {
-        label: "Passing Score",
+        label: "Developing",
         icon: Award,
-        variant: "warning" as const,
+        badgeClass: "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30",
       };
     }
     return {
-      label: "Needs Improvement",
+      label: "Needs Focus",
       icon: AlertCircle,
-      variant: "danger" as const,
+      badgeClass: "bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30",
     };
   };
 
@@ -325,203 +316,143 @@ function SessionReviewRoute() {
 
   return (
     <AppLayout>
-      <div className="page-container" style={{ paddingBottom: 'calc(var(--space-48) + 80px)' }}>
-        
-        {/* Top: Score, Performance Tier, Late Badge, and ONE Takeaway Line */}
-        <div 
-          className="card" 
-          style={{ 
-            background: 'linear-gradient(135deg, var(--color-primary) 0%, #094770 100%)', 
-            color: '#ffffff', 
-            padding: 'var(--space-24) var(--space-28)',
-            position: 'relative',
-            overflow: 'hidden',
-            marginBottom: 'var(--space-24)'
-          }}
-        >
-          <div style={{ position: 'relative', zIndex: 2, display: 'flex', flexDirection: 'column', gap: 'var(--space-12)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 'var(--space-8)' }}>
-              <span style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', opacity: 0.85 }}>
-                Final Score
+      <div className="w-full space-y-6 pb-28">
+
+        {/* ── Top Hero: Score, Performance Tier, Late Badge, & Takeaway ── */}
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-primary-dark to-slate-900 text-white p-6 sm:p-8 shadow-xl border border-white/10">
+          <div className="absolute top-0 right-0 -mt-10 -mr-10 w-80 h-80 rounded-full bg-primary/20 blur-3xl pointer-events-none" />
+          <div className="absolute bottom-0 right-12 opacity-10 pointer-events-none">
+            <Trophy size={180} />
+          </div>
+
+          <div className="relative z-10 flex flex-col gap-4">
+            {/* Top Eyebrow row */}
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-300">
+                Performance Evaluation · {sessionData.mode === 'mock' ? 'Timed Exam Simulation' : 'Adaptive Practice Drill'}
               </span>
               {sessionData.lateSubmission && (
-                <Badge variant="warning" style={{ background: 'rgba(245, 158, 11, 0.25)', color: '#fbbf24', border: '1px solid rgba(245, 158, 11, 0.4)' }}>
-                  <ClockAlert size={14} style={{ marginRight: 4 }} /> Late Submission
-                </Badge>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                  <ClockAlert size={13} /> Late Submission
+                </span>
               )}
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: 'var(--space-16)', flexWrap: 'wrap' }}>
-              <div style={{ fontSize: '3.5rem', fontWeight: 900, lineHeight: 1.1 }}>
-                {Math.round(finalScore)}<span style={{ fontSize: '2rem', opacity: 0.8 }}>%</span>
+            {/* Score & Tier presentation */}
+            <div className="flex items-baseline gap-4 sm:gap-6 flex-wrap">
+              <div className="font-extrabold text-5xl sm:text-6xl tracking-tight leading-none text-white drop-shadow-sm font-sans">
+                {Math.round(finalScore)}<span className="text-2xl sm:text-3xl font-medium opacity-80">%</span>
               </div>
-              <div 
-                style={{ 
-                  display: 'inline-flex', 
-                  alignItems: 'center', 
-                  gap: 6, 
-                  background: 'rgba(255, 255, 255, 0.18)', 
-                  padding: '6px 14px', 
-                  borderRadius: 'var(--radius-full)', 
-                  fontSize: '0.85rem', 
-                  fontWeight: 600,
-                }}
-              >
-                <TierIcon size={16} />
+
+              <div className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold border backdrop-blur-md ${tier.badgeClass}`}>
+                <TierIcon size={15} />
                 <span>{tier.label}</span>
+              </div>
+
+              <div className="hidden sm:flex items-center gap-4 text-xs text-slate-300 pl-2 font-mono">
+                <span>Accuracy: <strong className="text-white">{accuracy}%</strong></span>
+                <span>•</span>
+                <span>Questions: <strong className="text-white">{answeredCount}/{sessionData.totalQuestions || total}</strong></span>
+                <span>•</span>
+                <span>Trust Score: <strong className="text-white">{integrityScore}/100</strong></span>
               </div>
             </div>
 
+            {/* One-Line Diagnostic Takeaway */}
             {takeaway && (
-              <div 
-                style={{ 
-                  display: 'inline-flex', 
-                  alignItems: 'center', 
-                  gap: 8, 
-                  background: 'rgba(0, 0, 0, 0.22)', 
-                  padding: '8px 14px', 
-                  borderRadius: 'var(--radius-md)', 
-                  fontSize: '0.875rem', 
-                  fontWeight: 500, 
-                  color: '#f8fafc',
-                  border: '1px solid rgba(255, 255, 255, 0.15)',
-                  maxWidth: 'fit-content'
-                }}
-              >
-                <Sparkles size={16} style={{ color: '#38bdf8', flexShrink: 0 }} />
+              <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-black/30 border border-white/15 text-slate-100 max-w-fit backdrop-blur-sm">
+                <Sparkles size={15} className="text-sky-400 shrink-0" />
                 <span>{takeaway}</span>
               </div>
             )}
           </div>
-          <div style={{ position: 'absolute', right: -20, bottom: -20, opacity: 0.12, pointerEvents: 'none' }}>
-            <Trophy size={160} />
-          </div>
         </div>
 
-        {/* Main: Question Breakdown Area */}
-        <div style={{ position: 'relative' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 'var(--space-16)', flexWrap: 'wrap', gap: 'var(--space-12)' }}>
-            <h2 style={{ fontSize: '1.25rem', fontWeight: 700, margin: 0, color: 'var(--color-text-primary)' }}>
-              Question Breakdown
-            </h2>
+        {/* ── Main Breakdown & Question View ── */}
+        <div className="space-y-4 relative">
+
+          {/* Header & Filter Controls */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 flex-wrap">
+            <div className="flex items-center gap-2">
+              <h2 className="text-lg sm:text-xl font-bold text-text-primary m-0">
+                Question Breakdown
+              </h2>
+              <span className="text-xs text-text-muted font-mono font-medium">
+                ({currentPage + 1} of {total})
+              </span>
+            </div>
 
             {/* Filter Toggle */}
-            <div
-              role="radiogroup"
-              aria-label="Filter questions"
-              style={{
-                display: 'inline-flex',
-                padding: 3,
-                borderRadius: 'var(--radius-lg)',
-                background: 'var(--color-surface-hover, rgba(0, 0, 0, 0.05))',
-                border: '1px solid var(--color-border)',
-                gap: 2
-              }}
-            >
-              <button
-                type="button"
-                role="radio"
-                aria-checked={filterMode === 'incorrect'}
-                onClick={() => handleFilterChange('incorrect')}
-                style={{
-                  padding: '6px 14px',
-                  borderRadius: 'var(--radius-md)',
-                  fontSize: '0.85rem',
-                  fontWeight: 600,
-                  minHeight: 36,
-                  border: 'none',
-                  cursor: 'pointer',
-                  background: filterMode === 'incorrect' ? 'var(--color-surface)' : 'transparent',
-                  color: filterMode === 'incorrect' ? 'var(--color-danger, #ef4444)' : 'var(--color-text-muted)',
-                  boxShadow: filterMode === 'incorrect' ? 'var(--shadow-sm)' : 'none',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 6,
-                  transition: 'all 0.15s ease'
-                }}
-              >
-                <XCircle size={14} />
-                <span>Incorrect only ({incorrectIndices.length})</span>
-              </button>
-              <button
-                type="button"
-                role="radio"
-                aria-checked={filterMode === 'all'}
-                onClick={() => handleFilterChange('all')}
-                style={{
-                  padding: '6px 14px',
-                  borderRadius: 'var(--radius-md)',
-                  fontSize: '0.85rem',
-                  fontWeight: 600,
-                  minHeight: 36,
-                  border: 'none',
-                  cursor: 'pointer',
-                  background: filterMode === 'all' ? 'var(--color-surface)' : 'transparent',
-                  color: filterMode === 'all' ? 'var(--color-text-primary)' : 'var(--color-text-muted)',
-                  boxShadow: filterMode === 'all' ? 'var(--shadow-sm)' : 'none',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 6,
-                  transition: 'all 0.15s ease'
-                }}
-              >
-                <span>All questions ({questions.length})</span>
-              </button>
+            <div className="flex items-center gap-2">
+              <SegmentedControl
+                options={[
+                  { value: 'incorrect', label: `Incorrect only (${incorrectIndices.length})` },
+                  { value: 'all', label: `All questions (${questions.length})` },
+                ]}
+                value={filterMode}
+                onChange={handleFilterChange}
+                size="sm"
+              />
             </div>
           </div>
 
+          {/* Leitner Spaced Repetition Alert Banner */}
           {incorrectIndices.length > 0 && (
-            <div className="card p-4 mb-5 rounded-2xl border border-primary/30 bg-gradient-to-r from-primary/10 via-card to-accent/10 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-sm">
+            <Card className="p-4 rounded-xl border-primary/30 bg-gradient-to-r from-primary/10 via-surface to-primary/5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-primary/15 border border-primary/25 text-primary flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-primary-light border border-primary/25 text-primary flex items-center justify-center shrink-0">
                   <Brain size={20} />
                 </div>
                 <div>
-                  <p className="text-sm font-bold text-text">
+                  <p className="text-xs sm:text-sm font-bold text-text-primary mb-0.5">
                     {incorrectIndices.length} missed question{incorrectIndices.length === 1 ? '' : 's'} added to your Spaced Repetition Deck
                   </p>
-                  <p className="text-xs text-text-secondary">
+                  <p className="text-[11px] sm:text-xs text-text-secondary leading-snug">
                     Queued into Box 1 (Leitner system) for daily reinforcement and long-term retention.
                   </p>
                 </div>
               </div>
-              <Button size="sm" variant="primary" onClick={() => navigate({ to: '/review-deck' })} className="shrink-0">
+              <Button size="sm" variant="primary" onClick={() => navigate({ to: '/review-deck' })} className="shrink-0 text-xs">
                 Practice in Review Deck
               </Button>
-            </div>
+            </Card>
           )}
 
+          {/* Filter Empty State */}
           {filterMode === 'incorrect' && incorrectIndices.length === 0 && (
-            <div className="card" style={{ padding: 'var(--space-32)', textAlign: 'center', marginBottom: 'var(--space-20)' }}>
-              <CheckCircle2 size={40} color="var(--color-success)" style={{ margin: '0 auto 12px' }} />
-              <h3 style={{ fontSize: '1.1rem', fontWeight: 700, margin: '0 0 8px', color: 'var(--color-text-primary)' }}>
-                No incorrect questions!
+            <Card className="text-center py-12 px-6 space-y-3">
+              <CheckCircle2 size={40} className="text-success mx-auto" />
+              <h3 className="text-base font-bold text-text-primary m-0">
+                Flawless Run! No incorrect questions
               </h3>
-              <p style={{ fontSize: '0.875rem', color: 'var(--color-text-muted)', margin: '0 0 16px' }}>
+              <p className="text-xs text-text-muted max-w-sm mx-auto">
                 You answered every question correctly in this session.
               </p>
-              <Button variant="outline" onClick={() => handleFilterChange('all')}>
+              <Button variant="outline" size="sm" onClick={() => handleFilterChange('all')}>
                 View all questions
               </Button>
-            </div>
+            </Card>
           )}
+
+          {/* Loading Indicator Overlay */}
           {isFetching && !isLoading && (
-            <div style={{ position: 'absolute', inset: 0, zIndex: 10, background: 'rgba(255, 255, 255, 0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 'var(--radius-xl)' }}>
-              <Loader2 className="animate-spin" size={32} color="var(--color-primary)" />
+            <div className="absolute inset-0 z-10 bg-surface/70 backdrop-blur-xs flex items-center justify-center rounded-2xl">
+              <Loader2 className="animate-spin text-primary" size={32} />
             </div>
           )}
 
           {total === 0 && (
-            <div className="card" style={{ padding: 'var(--space-32)', textAlign: 'center' }}>
+            <Card className="p-8 text-center">
               <EmptyState
                 title="No Review Data Available"
                 description="There are no answered questions recorded for this session."
                 actionLabel="Back to Dashboard"
                 onAction={() => navigate({ to: '/dashboard' })}
               />
-            </div>
+            </Card>
           )}
 
+          {/* ── Active Question Card ── */}
           {currentAns && currentQ && (() => {
             const ans = currentAns;
             const q = currentQ;
@@ -529,40 +460,39 @@ function SessionReviewRoute() {
             const answerId = (ans as any)._id || (ans.questionId as any)?._id || (typeof ans.questionId === 'string' ? ans.questionId : '') || (ans as any).submissionId;
 
             return (
-              <div 
-                ref={questionCardRef} 
-                className="card" 
-                style={{ 
-                  padding: 'var(--space-24)', 
-                  marginBottom: 'var(--space-20)',
-                  opacity: isFetching ? 0.6 : 1,
-                  transition: 'opacity 0.2s'
-                }}
+              <Card
+                ref={questionCardRef}
+                className="p-5 sm:p-6 space-y-5 transition-all shadow-sm"
               >
-                {/* Header */}
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 'var(--space-16)', flexWrap: 'wrap', gap: 'var(--space-8)' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-8)' }}>
-                    <Badge variant="neutral">
+                {/* Header row: Question index, type, status badges, action buttons */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <Badge variant="neutral" size="md">
                       Question {currentPage + 1} of {total}
                     </Badge>
                     {isTheory && (
-                      <Badge variant="primary">
-                        <Sparkles size={12} style={{ marginRight: 4 }} /> AI Graded
+                      <Badge variant="primary" size="md">
+                        <Sparkles size={12} className="mr-1" /> AI Graded
                       </Badge>
+                    )}
+                    {q.topicId && typeof q.topicId === 'object' && (q.topicId as any).name && (
+                      <span className="text-[11px] font-semibold text-text-muted px-2 py-0.5 rounded bg-surface-raised border border-border">
+                        {(q.topicId as any).name}
+                      </span>
                     )}
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-8)' }}>
+                  <div className="flex items-center gap-2 flex-wrap">
                     {!isTheory ? (
-                      <Badge variant={ans.correct ? "success" : !ans.selectedAnswer ? "warning" : "danger"}>
+                      <Badge variant={ans.correct ? "success" : !ans.selectedAnswer ? "warning" : "danger"} size="md">
                         {ans.correct ? "Correct" : !ans.selectedAnswer ? "Unanswered" : "Incorrect"}
                       </Badge>
                     ) : ans.gradingStatus === 'GRADED' ? (
-                      <Badge variant={(ans.score ?? 0) >= 0.7 ? "success" : (ans.score ?? 0) >= 0.4 ? "warning" : "danger"}>
+                      <Badge variant={(ans.score ?? 0) >= 0.7 ? "success" : (ans.score ?? 0) >= 0.4 ? "warning" : "danger"} size="md">
                         Grade: {Math.round((ans.score ?? 0) * 100)}%
                       </Badge>
                     ) : (
-                      <Badge variant="warning">
+                      <Badge variant="warning" size="md">
                         Grading Pending
                       </Badge>
                     )}
@@ -571,9 +501,9 @@ function SessionReviewRoute() {
                       variant={isHelpOpen ? "primary" : "outline"}
                       size="sm"
                       onClick={() => setIsHelpOpen(prev => !prev)}
-                      style={{ fontSize: '0.8rem', padding: '4px 10px', height: 'auto', display: 'flex', alignItems: 'center', gap: 6 }}
+                      className="text-xs gap-1.5 h-8"
                     >
-                      <Sparkles size={14} className={isHelpOpen ? "text-white" : "text-primary"} />
+                      <Sparkles size={13} className={isHelpOpen ? "text-white" : "text-primary"} />
                       <span>Get help</span>
                     </Button>
 
@@ -582,121 +512,81 @@ function SessionReviewRoute() {
                         variant="outline"
                         size="sm"
                         onClick={() => openAutopsyForQuestion(q, ans)}
-                        style={{
-                          fontSize: '0.8rem',
-                          padding: '4px 10px',
-                          height: 'auto',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: 6,
-                          color: 'var(--color-danger)',
-                          borderColor: 'rgba(239, 68, 68, 0.4)',
-                          background: 'rgba(239, 68, 68, 0.06)'
-                        }}
+                        className="text-xs gap-1.5 h-8 text-danger border-danger/30 bg-danger/5 hover:bg-danger/10"
                       >
-                        <Brain size={14} />
+                        <Brain size={13} />
                         <span>Why Did I Miss This?</span>
                       </Button>
                     )}
                   </div>
                 </div>
 
+                {/* Unanswered Notice for MCQ */}
                 {!isTheory && !ans.selectedAnswer && (
-                  <div 
-                    style={{ 
-                      padding: 'var(--space-12) var(--space-16)', 
-                      borderRadius: 'var(--radius-md)', 
-                      background: 'rgba(245, 158, 11, 0.1)', 
-                      border: '1px solid rgba(245, 158, 11, 0.3)', 
-                      color: 'var(--color-warning)',
-                      fontSize: '0.8rem', 
-                      display: 'flex', 
-                      alignItems: 'center', 
-                      gap: 'var(--space-8)',
-                      marginBottom: 'var(--space-16)'
-                    }}
-                  >
-                    <HelpCircle size={16} style={{ flexShrink: 0 }} />
+                  <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/25 text-amber-600 dark:text-amber-400 text-xs flex items-center gap-2">
+                    <HelpCircle size={15} className="shrink-0" />
                     <span>This question was left unanswered. The correct answer is highlighted below.</span>
                   </div>
                 )}
 
                 {/* Question Prompt */}
-                <div style={{ fontSize: '1.05rem', fontWeight: 600, color: 'var(--color-text-primary)', lineHeight: 1.6, marginBottom: 'var(--space-16)' }}>
+                <div className="text-sm sm:text-base font-medium text-text-primary leading-relaxed">
                   <FormattedMathText text={q.questionText ? q.questionText.replace(/\s*\[Variant\s+\d+\]\s*$/i, '').trim() : ''} />
                 </div>
 
                 {/* Main Question Diagram */}
                 {q.diagramUrl && (
-                  <div style={{ marginBottom: 'var(--space-20)' }}>
+                  <div className="my-3">
                     <DiagramViewer src={q.diagramUrl} caption={q.diagramCaption} alt="Question Diagram" />
                   </div>
                 )}
 
-                {/* MCQ Options */}
+                {/* MCQ Options Grid */}
                 {!isTheory && q.options && (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3" style={{ marginBottom: 'var(--space-20)' }}>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
                     {q.options.map((option: any) => {
                       const isChosen = option.id === ans.selectedAnswer;
                       const isCorrectOpt = option.id === q.correctAnswer;
-                      
-                      let borderStyle = '1px solid var(--color-border)';
-                      let bgStyle = 'var(--color-surface)';
-                      let iconColor = 'var(--color-text-muted)';
+
+                      let cardBorder = 'border-border bg-surface text-text-primary';
+                      let iconColor = 'text-text-muted';
 
                       if (isCorrectOpt) {
-                        borderStyle = '1px solid var(--color-success)';
-                        bgStyle = 'rgba(16, 185, 129, 0.08)';
-                        iconColor = 'var(--color-success)';
+                        cardBorder = 'border-emerald-500/60 bg-emerald-500/10 text-text-primary font-semibold shadow-xs';
+                        iconColor = 'text-emerald-500';
                       } else if (isChosen && !isCorrectOpt) {
-                        borderStyle = '1px solid var(--color-danger)';
-                        bgStyle = 'rgba(239, 68, 68, 0.08)';
-                        iconColor = 'var(--color-danger)';
+                        cardBorder = 'border-rose-500/60 bg-rose-500/10 text-text-primary shadow-xs';
+                        iconColor = 'text-rose-500';
                       }
 
                       return (
                         <div
                           key={option.id}
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 'var(--space-12)',
-                            padding: 'var(--space-12) var(--space-16)',
-                            borderRadius: 'var(--radius-lg)',
-                            border: borderStyle,
-                            background: bgStyle,
-                            fontSize: '0.9rem',
-                            fontWeight: 500
-                          }}
+                          className={`flex items-center gap-3 p-3.5 rounded-xl border text-xs sm:text-sm transition-colors ${cardBorder}`}
                         >
-                          <div 
-                            style={{ 
-                              width: 22, 
-                              height: 22, 
-                              borderRadius: '50%', 
-                              display: 'flex', 
-                              alignItems: 'center', 
-                              justifyContent: 'center',
-                              flexShrink: 0,
-                              color: iconColor 
-                            }}
-                          >
+                          <div className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 ${iconColor}`}>
                             {isCorrectOpt ? (
                               <CheckCircle2 size={18} />
                             ) : isChosen ? (
                               <XCircle size={18} />
                             ) : (
-                              <div style={{ width: 14, height: 14, borderRadius: '50%', border: '1.5px solid var(--color-border)' }} />
+                              <div className="w-3.5 h-3.5 rounded-full border border-border" />
                             )}
                           </div>
-                          <span style={{ flex: 1, color: 'var(--color-text-primary)' }}>
+
+                          <span className="flex-1 leading-snug">
                             <FormattedMathText text={option.text} />
                           </span>
+
                           {isChosen && (
-                            <Badge variant={isCorrectOpt ? "success" : "danger"}>Your Answer</Badge>
+                            <Badge variant={isCorrectOpt ? "success" : "danger"} size="sm">
+                              Your Answer
+                            </Badge>
                           )}
                           {isCorrectOpt && !isChosen && (
-                            <Badge variant="success">Correct Answer</Badge>
+                            <Badge variant="success" size="sm">
+                              Correct Answer
+                            </Badge>
                           )}
                         </div>
                       );
@@ -711,67 +601,60 @@ function SessionReviewRoute() {
                   if (hasSubParts) {
                     const subPartsList = (q.subParts && q.subParts.length > 0)
                       ? q.subParts.map((sp: any) => {
-                          const subAns = ans.subPartAnswers?.find((a: any) => a.partId === sp.id || a.label === sp.label);
-                          return {
-                            id: sp.id,
-                            label: sp.label,
-                            prompt: sp.prompt,
-                            maxMarks: sp.maxMarks,
-                            diagramUrl: sp.diagramUrl,
-                            diagramCaption: sp.diagramCaption,
-                            modelAnswer: sp.modelAnswer,
-                            rubricCriteria: sp.rubricCriteria,
-                            writtenAnswer: subAns?.writtenAnswer ?? '',
-                            marksAwarded: subAns?.marksAwarded,
-                            score: subAns?.score,
-                            feedback: subAns?.feedback,
-                            rubricCriteriaMet: subAns?.rubricCriteriaMet,
-                          };
-                        })
+                        const subAns = ans.subPartAnswers?.find((a: any) => a.partId === sp.id || a.label === sp.label);
+                        return {
+                          id: sp.id,
+                          label: sp.label,
+                          prompt: sp.prompt,
+                          maxMarks: sp.maxMarks,
+                          diagramUrl: sp.diagramUrl,
+                          diagramCaption: sp.diagramCaption,
+                          modelAnswer: sp.modelAnswer,
+                          rubricCriteria: sp.rubricCriteria,
+                          writtenAnswer: subAns?.writtenAnswer ?? '',
+                          marksAwarded: subAns?.marksAwarded,
+                          score: subAns?.score,
+                          feedback: subAns?.feedback,
+                          rubricCriteriaMet: subAns?.rubricCriteriaMet,
+                        };
+                      })
                       : (ans.subPartAnswers || []).map((sa: any) => ({
-                          id: sa.partId,
-                          label: sa.label || 'Part',
-                          prompt: '',
-                          maxMarks: sa.maxMarks || 0,
-                          diagramUrl: undefined,
-                          diagramCaption: undefined,
-                          modelAnswer: undefined,
-                          rubricCriteria: undefined,
-                          writtenAnswer: sa.writtenAnswer || '',
-                          marksAwarded: sa.marksAwarded,
-                          score: sa.score,
-                          feedback: sa.feedback,
-                          rubricCriteriaMet: sa.rubricCriteriaMet,
-                        }));
+                        id: sa.partId,
+                        label: sa.label || 'Part',
+                        prompt: '',
+                        maxMarks: sa.maxMarks || 0,
+                        diagramUrl: undefined,
+                        diagramCaption: undefined,
+                        modelAnswer: undefined,
+                        rubricCriteria: undefined,
+                        writtenAnswer: sa.writtenAnswer || '',
+                        marksAwarded: sa.marksAwarded,
+                        score: sa.score,
+                        feedback: sa.feedback,
+                        rubricCriteriaMet: sa.rubricCriteriaMet,
+                      }));
 
                     const totalMax = subPartsList.reduce((sum: number, p: any) => sum + (p.maxMarks || 0), 0);
                     const totalAwarded = subPartsList.reduce((sum: number, p: any) => sum + (p.marksAwarded ?? 0), 0);
 
                     return (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-16)', marginBottom: 'var(--space-20)' }}>
+                      <div className="space-y-4 pt-2">
                         {/* Overall Multi-part Performance Banner */}
-                        <div
-                          style={{
-                            padding: 'var(--space-14) var(--space-18)',
-                            borderRadius: 'var(--radius-lg)',
-                            border: `1px solid ${(ans.score ?? 0) >= 0.7 ? 'rgba(16, 185, 129, 0.3)' : (ans.score ?? 0) >= 0.4 ? 'rgba(245, 158, 11, 0.3)' : 'rgba(239, 68, 68, 0.3)'}`,
-                            background: (ans.score ?? 0) >= 0.7 ? 'rgba(16, 185, 129, 0.05)' : (ans.score ?? 0) >= 0.4 ? 'rgba(245, 158, 11, 0.05)' : 'rgba(239, 68, 68, 0.05)',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            flexWrap: 'wrap',
-                            gap: 'var(--space-8)'
-                          }}
-                        >
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-8)' }}>
-                            <Sparkles size={18} color="var(--color-primary)" />
-                            <span style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--color-text-primary)' }}>
-                              Question Breakdown &amp; Scoring
+                        <div className={`p-4 rounded-xl border flex items-center justify-between flex-wrap gap-2 ${(ans.score ?? 0) >= 0.7
+                          ? 'bg-emerald-500/10 border-emerald-500/30'
+                          : (ans.score ?? 0) >= 0.4
+                            ? 'bg-amber-500/10 border-amber-500/30'
+                            : 'bg-rose-500/10 border-rose-500/30'
+                          }`}>
+                          <div className="flex items-center gap-2">
+                            <Sparkles size={17} className="text-primary" />
+                            <span className="font-bold text-xs sm:text-sm text-text-primary">
+                              Multi-Part Breakdown &amp; Rubric Scoring
                             </span>
                           </div>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-10)' }}>
+                          <div className="flex items-center gap-2.5">
                             {totalMax > 0 && (
-                              <span style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--color-text-primary)' }}>
+                              <span className="font-bold font-mono text-xs sm:text-sm text-text-primary">
                                 {totalAwarded} / {totalMax} Marks
                               </span>
                             )}
@@ -783,24 +666,14 @@ function SessionReviewRoute() {
 
                         {/* Overall Feedback if present */}
                         {(ans.theoryFeedback || (ans as any).feedback) && (
-                          <div
-                            style={{
-                              padding: 'var(--space-12) var(--space-16)',
-                              borderRadius: 'var(--radius-md)',
-                              background: 'var(--color-surface)',
-                              border: '1px solid var(--color-border)',
-                              fontSize: '0.85rem',
-                              color: 'var(--color-text-muted)',
-                              lineHeight: 1.5
-                            }}
-                          >
-                            <strong style={{ color: 'var(--color-text-primary)' }}>Overall Feedback: </strong>
+                          <div className="p-3.5 rounded-lg bg-surface-raised border border-border text-xs text-text-secondary leading-relaxed">
+                            <strong className="text-text-primary">Overall Feedback: </strong>
                             <FormattedMathText text={ans.theoryFeedback || (ans as any).feedback} />
                           </div>
                         )}
 
                         {/* Sub-Parts Breakdown */}
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-14)' }}>
+                        <div className="space-y-3">
                           {subPartsList.map((sp: any, idx: number) => {
                             const hasMarks = typeof sp.marksAwarded === 'number';
                             const scorePct = hasMarks && sp.maxMarks > 0 ? (sp.marksAwarded! / sp.maxMarks) : 0;
@@ -809,68 +682,36 @@ function SessionReviewRoute() {
                             return (
                               <div
                                 key={sp.id || idx}
-                                style={{
-                                  border: '1px solid var(--color-border)',
-                                  borderRadius: 'var(--radius-lg)',
-                                  background: 'var(--color-surface)',
-                                  padding: 'var(--space-16)',
-                                  display: 'flex',
-                                  flexDirection: 'column',
-                                  gap: 'var(--space-12)'
-                                }}
+                                className="border border-border rounded-xl bg-surface p-4 space-y-3"
                               >
                                 {/* Sub-Part Header */}
-                                <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 'var(--space-12)' }}>
-                                  <div style={{ display: 'flex', alignItems: 'baseline', gap: 'var(--space-8)', flex: 1 }}>
-                                    <span
-                                      style={{
-                                        display: 'inline-flex',
-                                        alignItems: 'center',
-                                        justifyContent: 'center',
-                                        minWidth: 28,
-                                        height: 24,
-                                        padding: '0 8px',
-                                        borderRadius: 'var(--radius-sm)',
-                                        background: 'var(--color-primary-light, rgba(14, 107, 168, 0.12))',
-                                        color: 'var(--color-primary)',
-                                        fontWeight: 800,
-                                        fontSize: '0.8rem',
-                                        flexShrink: 0
-                                      }}
-                                    >
+                                <div className="flex items-start justify-between gap-3">
+                                  <div className="flex items-baseline gap-2 flex-1 min-w-0">
+                                    <span className="inline-flex items-center justify-center min-w-6 h-5 px-1.5 rounded bg-primary-light text-primary font-bold text-xs shrink-0">
                                       {sp.label}
                                     </span>
                                     {sp.prompt && (
-                                      <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--color-text-primary)', lineHeight: 1.5 }}>
+                                      <div className="font-semibold text-xs sm:text-sm text-text-primary leading-snug">
                                         <FormattedMathText text={sp.prompt} />
                                       </div>
                                     )}
                                   </div>
-                                  <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-6)', flexShrink: 0 }}>
+                                  <div className="flex items-center gap-2 shrink-0">
                                     {hasMarks ? (
-                                      <Badge variant={badgeVariant}>
+                                      <Badge variant={badgeVariant} size="sm">
                                         {sp.marksAwarded} / {sp.maxMarks} marks
                                       </Badge>
                                     ) : (
-                                      <Badge variant="neutral">{sp.maxMarks} marks</Badge>
+                                      <Badge variant="neutral" size="sm">{sp.maxMarks} marks</Badge>
                                     )}
                                     {scorePct < 1 && (
                                       <Button
                                         variant="outline"
                                         size="sm"
                                         onClick={() => openAutopsyForQuestion(q, ans, sp)}
-                                        style={{
-                                          fontSize: '0.75rem',
-                                          padding: '2px 8px',
-                                          height: 'auto',
-                                          display: 'flex',
-                                          alignItems: 'center',
-                                          gap: 4,
-                                          color: 'var(--color-danger)',
-                                          borderColor: 'rgba(239, 68, 68, 0.3)'
-                                        }}
+                                        className="text-[11px] h-6 px-2 text-danger border-danger/30 hover:bg-danger/10"
                                       >
-                                        <Brain size={12} />
+                                        <Brain size={11} className="mr-1" />
                                         <span>Check Mistake</span>
                                       </Button>
                                     )}
@@ -879,30 +720,22 @@ function SessionReviewRoute() {
 
                                 {/* Sub-Part Diagram if any */}
                                 {sp.diagramUrl && (
-                                  <div style={{ maxWidth: 450, margin: 'var(--space-4) 0' }}>
+                                  <div className="max-w-md my-2">
                                     <DiagramViewer src={sp.diagramUrl} caption={sp.diagramCaption} alt={`Diagram for part ${sp.label}`} />
                                   </div>
                                 )}
 
                                 {/* Submitted Answer */}
-                                <div
-                                  style={{
-                                    padding: 'var(--space-12) var(--space-14)',
-                                    borderRadius: 'var(--radius-md)',
-                                    background: 'var(--color-surface-hover, rgba(0, 0, 0, 0.02))',
-                                    border: '1px solid var(--color-border)',
-                                    fontSize: '0.875rem'
-                                  }}
-                                >
-                                  <div style={{ fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--color-text-muted)', marginBottom: 4 }}>
-                                    Your Answer:
-                                  </div>
+                                <div className="p-3 rounded-lg bg-surface-raised border border-border text-xs">
+                                  <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted block mb-1">
+                                    Your Response:
+                                  </span>
                                   {sp.writtenAnswer ? (
-                                    <div style={{ color: 'var(--color-text-primary)', lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>
+                                    <div className="text-text-primary leading-relaxed whitespace-pre-wrap">
                                       <FormattedMathText text={sp.writtenAnswer} />
                                     </div>
                                   ) : (
-                                    <span style={{ color: 'var(--color-warning)', fontStyle: 'italic' }}>
+                                    <span className="text-warning italic">
                                       No response submitted for this part.
                                     </span>
                                   )}
@@ -910,30 +743,24 @@ function SessionReviewRoute() {
 
                                 {/* Granular Feedback & Criteria */}
                                 {sp.feedback && (
-                                  <div
-                                    style={{
-                                      padding: 'var(--space-12) var(--space-14)',
-                                      borderRadius: 'var(--radius-md)',
-                                      background: scorePct >= 0.7 ? 'rgba(16, 185, 129, 0.06)' : 'rgba(239, 68, 68, 0.06)',
-                                      border: `1px solid ${scorePct >= 0.7 ? 'rgba(16, 185, 129, 0.25)' : 'rgba(239, 68, 68, 0.25)'}`,
-                                      fontSize: '0.85rem'
-                                    }}
-                                  >
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700, fontSize: '0.75rem', textTransform: 'uppercase', color: scorePct >= 0.7 ? 'var(--color-success)' : 'var(--color-danger)', marginBottom: 4 }}>
-                                      <Sparkles size={14} /> Part Feedback
+                                  <div className={`p-3 rounded-lg border text-xs leading-relaxed ${scorePct >= 0.7 ? 'bg-emerald-500/5 border-emerald-500/20' : 'bg-rose-500/5 border-rose-500/20'
+                                    }`}>
+                                    <div className={`flex items-center gap-1.5 font-bold text-[11px] uppercase tracking-wider mb-1 ${scorePct >= 0.7 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
+                                      }`}>
+                                      <Sparkles size={12} /> Part Evaluation
                                     </div>
-                                    <div style={{ color: 'var(--color-text-primary)', lineHeight: 1.5 }}>
+                                    <div className="text-text-primary">
                                       <FormattedMathText text={sp.feedback} />
                                     </div>
 
                                     {sp.rubricCriteriaMet && sp.rubricCriteriaMet.length > 0 && (
-                                      <div style={{ marginTop: 'var(--space-8)', display: 'flex', flexDirection: 'column', gap: 4 }}>
-                                        <span style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--color-text-muted)', textTransform: 'uppercase' }}>
-                                          What You Got Right:
+                                      <div className="mt-2 space-y-1">
+                                        <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider block">
+                                          Criteria Credited:
                                         </span>
                                         {sp.rubricCriteriaMet.map((crit: string, cIdx: number) => (
-                                          <div key={cIdx} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.8rem', color: 'var(--color-text-primary)' }}>
-                                            <CheckCircle2 size={13} color="var(--color-success)" style={{ flexShrink: 0 }} />
+                                          <div key={cIdx} className="flex items-center gap-1.5 text-xs text-text-primary">
+                                            <CheckCircle2 size={12} className="text-success shrink-0" />
                                             <span>{crit}</span>
                                           </div>
                                         ))}
@@ -944,21 +771,11 @@ function SessionReviewRoute() {
 
                                 {/* Model Answer Accordion */}
                                 {sp.modelAnswer && (
-                                  <details style={{ fontSize: '0.825rem' }}>
-                                    <summary style={{ cursor: 'pointer', fontWeight: 600, color: 'var(--color-primary)', userSelect: 'none' }}>
+                                  <details className="text-xs group">
+                                    <summary className="cursor-pointer font-semibold text-primary hover:underline select-none inline-flex items-center gap-1">
                                       View Model Answer
                                     </summary>
-                                    <div
-                                      style={{
-                                        marginTop: 'var(--space-8)',
-                                        padding: 'var(--space-12)',
-                                        borderRadius: 'var(--radius-md)',
-                                        background: 'rgba(14, 107, 168, 0.05)',
-                                        border: '1px solid rgba(14, 107, 168, 0.15)',
-                                        color: 'var(--color-text-primary)',
-                                        lineHeight: 1.6
-                                      }}
-                                    >
+                                    <div className="mt-2 p-3 rounded-lg bg-primary-light/50 border border-primary/20 text-text-primary leading-relaxed">
                                       <FormattedMathText text={sp.modelAnswer} />
                                     </div>
                                   </details>
@@ -971,38 +788,35 @@ function SessionReviewRoute() {
                     );
                   }
 
-                  // Single-part theory question fallback
+                  // Single-part theory question
                   return (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-12)', marginBottom: 'var(--space-20)' }}>
+                    <div className="space-y-3 pt-2">
                       {ans.writtenAnswer ? (
-                        <div style={{ padding: 'var(--space-16)', borderRadius: 'var(--radius-lg)', background: 'var(--color-surface)', border: '1px solid var(--color-border)' }}>
-                          <span style={{ fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--color-text-muted)', letterSpacing: '0.04em', display: 'block', marginBottom: 6 }}>
-                            Your Submitted Answer
+                        <div className="p-4 rounded-xl bg-surface-raised border border-border">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted block mb-1">
+                            Your Submitted Response
                           </span>
-                          <div style={{ fontSize: '0.9rem', color: 'var(--color-text-primary)', lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>
+                          <div className="text-xs sm:text-sm text-text-primary leading-relaxed whitespace-pre-wrap">
                             <FormattedMathText text={ans.writtenAnswer} />
                           </div>
                         </div>
                       ) : (
-                        <div style={{ padding: 'var(--space-14)', borderRadius: 'var(--radius-lg)', background: 'rgba(245, 158, 11, 0.08)', border: '1px solid rgba(245, 158, 11, 0.3)', color: 'var(--color-warning)', fontSize: '0.85rem' }}>
+                        <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-600 dark:text-amber-400 text-xs">
                           No answer was submitted for this question.
                         </div>
                       )}
 
                       {ans.gradingStatus === 'GRADED' && (
-                        <div 
-                          style={{ 
-                            padding: 'var(--space-16)', 
-                            borderRadius: 'var(--radius-lg)', 
-                            border: `1px solid ${(ans.score ?? 0) >= 0.7 ? 'rgba(16, 185, 129, 0.3)' : 'rgba(239, 68, 68, 0.3)'}`,
-                            background: (ans.score ?? 0) >= 0.7 ? 'rgba(16, 185, 129, 0.05)' : 'rgba(239, 68, 68, 0.05)'
-                          }}
-                        >
-                          <div style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', color: (ans.score ?? 0) >= 0.7 ? 'var(--color-success)' : 'var(--color-danger)', marginBottom: 6 }}>
+                        <div className={`p-4 rounded-xl border ${(ans.score ?? 0) >= 0.7
+                          ? 'bg-emerald-500/5 border-emerald-500/25'
+                          : 'bg-rose-500/5 border-rose-500/25'
+                          }`}>
+                          <div className={`text-xs font-bold uppercase tracking-wider mb-1.5 ${(ans.score ?? 0) >= 0.7 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
+                            }`}>
                             AI Evaluation Grade: {Math.round((ans.score ?? 0) * 100)}%
                           </div>
                           {(ans.theoryFeedback || (ans as any).feedback) && (
-                            <div style={{ fontSize: '0.875rem', lineHeight: 1.6, color: 'var(--color-text-primary)' }}>
+                            <div className="text-xs sm:text-sm leading-relaxed text-text-primary">
                               <FormattedMathText text={ans.theoryFeedback || (ans as any).feedback} />
                             </div>
                           )}
@@ -1010,68 +824,50 @@ function SessionReviewRoute() {
                       )}
 
                       {q.modelAnswer && (
-                        <details style={{ fontSize: '0.825rem' }}>
-                          <summary style={{ cursor: 'pointer', fontWeight: 600, color: 'var(--color-primary)', userSelect: 'none' }}>
+                        <details className="text-xs">
+                          <summary className="cursor-pointer font-semibold text-primary hover:underline select-none">
                             View Model Answer
                           </summary>
-                          <div
-                            style={{
-                              marginTop: 'var(--space-8)',
-                              padding: 'var(--space-12)',
-                              borderRadius: 'var(--radius-md)',
-                              background: 'rgba(14, 107, 168, 0.05)',
-                              border: '1px solid rgba(14, 107, 168, 0.15)',
-                              color: 'var(--color-text-primary)',
-                              lineHeight: 1.6
-                            }}
-                          >
+                          <div className="mt-2 p-3 rounded-lg bg-primary-light/50 border border-primary/20 text-text-primary leading-relaxed">
                             <FormattedMathText text={q.modelAnswer} />
                           </div>
                         </details>
                       )}
-
-                      {/* Single-part theory question fallback */}
                     </div>
                   );
                 })()}
 
                 {/* AI Explanation for MCQ */}
                 {!isTheory && (
-                  <div style={{ borderTop: '1px solid var(--color-border)', paddingTop: 'var(--space-16)' }}>
+                  <div className="border-t border-border pt-4">
                     {ans.explanationStatus === 'READY' && ans.aiExplanation ? (
-                      <div 
-                        style={{ 
-                          padding: 'var(--space-16)', 
-                          borderRadius: 'var(--radius-lg)', 
-                          background: 'var(--color-primary-light, rgba(14, 107, 168, 0.08))', 
-                          border: '1px solid rgba(14, 107, 168, 0.2)' 
-                        }}
-                      >
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--color-primary)', fontWeight: 700, fontSize: '0.85rem', marginBottom: 8 }}>
-                          <Sparkles size={16} />
+                      <div className="p-4 rounded-xl bg-primary-light/50 border border-primary/25 space-y-1.5">
+                        <div className="flex items-center gap-1.5 text-primary font-bold text-xs uppercase tracking-wider">
+                          <Sparkles size={15} />
                           <span>AI Tutor Explanation</span>
                         </div>
-                        <div style={{ fontSize: '0.875rem', lineHeight: 1.6, color: 'var(--color-text-primary)' }}>
+                        <div className="text-xs sm:text-sm leading-relaxed text-text-primary">
                           <FormattedMathText text={ans.aiExplanation} />
                         </div>
                       </div>
                     ) : ans.explanationStatus === 'PENDING' || pendingExplanations.has(answerId) ? (
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--color-text-muted)', fontSize: '0.85rem', padding: 'var(--space-12)' }}>
-                        <Loader2 className="animate-spin" size={16} color="var(--color-primary)" />
-                        Generating detailed AI explanation...
+                      <div className="flex items-center gap-2 text-text-muted text-xs p-3 bg-surface-raised rounded-lg border border-border">
+                        <Loader2 className="animate-spin text-primary" size={16} />
+                        <span>Generating detailed AI explanation...</span>
                       </div>
                     ) : (
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-12)' }}>
+                      <div className="flex items-center gap-3">
                         <Button
                           variant="outline"
                           size="sm"
                           onClick={() => handleRequestExplanation(answerId)}
+                          className="text-xs"
                         >
-                          <Sparkles size={14} style={{ marginRight: 6 }} />
+                          <Sparkles size={13} className="mr-1.5 text-primary" />
                           {ans.explanationStatus === 'FAILED' ? 'Retry AI Explanation' : 'Ask AI Tutor for Explanation'}
                         </Button>
                         {ans.explanationStatus === 'FAILED' && (
-                          <span style={{ fontSize: '0.8rem', color: 'var(--color-danger)' }}>Generation failed. Please retry.</span>
+                          <span className="text-xs text-danger">Generation failed. Please retry.</span>
                         )}
                       </div>
                     )}
@@ -1080,66 +876,36 @@ function SessionReviewRoute() {
 
                 {/* Single Help Panel */}
                 {isHelpOpen && (
-                  <div
-                    style={{
-                      marginTop: 'var(--space-20)',
-                      padding: 'var(--space-16)',
-                      borderRadius: 'var(--radius-lg)',
-                      background: 'var(--color-surface)',
-                      border: '1px solid rgba(14, 107, 168, 0.3)',
-                      boxShadow: 'var(--shadow-sm)',
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 'var(--space-12)', flexWrap: 'wrap', gap: 'var(--space-8)' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <Sparkles size={16} color="var(--color-primary)" />
-                        <span style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--color-text-primary)' }}>
-                          Question Help
+                  <div className="mt-4 p-4 rounded-xl bg-surface border border-primary/30 shadow-md space-y-3">
+                    <div className="flex items-center justify-between flex-wrap gap-2">
+                      <div className="flex items-center gap-2">
+                        <Sparkles size={16} className="text-primary" />
+                        <span className="font-bold text-xs sm:text-sm text-text-primary">
+                          AI Question Walkthrough &amp; Explanation
                         </span>
                       </div>
 
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-8)' }}>
+                      <div className="flex items-center gap-2">
                         <Button
                           variant="outline"
                           size="sm"
                           onClick={() => openTutorForQuestion(q, ans)}
-                          style={{
-                            fontSize: '0.8rem',
-                            padding: '4px 12px',
-                            height: 'auto',
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 6,
-                            borderColor: 'var(--color-primary)',
-                            color: 'var(--color-primary)',
-                            background: 'var(--color-primary-light, rgba(14, 107, 168, 0.08))',
-                          }}
+                          className="text-xs gap-1.5 h-7 border-primary text-primary bg-primary-light/40"
                         >
-                          <Bot size={14} />
+                          <Bot size={13} />
                           <span>Walk me through it</span>
                         </Button>
                         <button
                           type="button"
                           onClick={() => setIsHelpOpen(false)}
                           aria-label="Close help panel"
-                          style={{
-                            background: 'transparent',
-                            border: 'none',
-                            color: 'var(--color-text-muted)',
-                            cursor: 'pointer',
-                            padding: 4,
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            borderRadius: 'var(--radius-sm)'
-                          }}
+                          className="p-1 rounded text-text-muted hover:text-text-primary hover:bg-surface-raised"
                         >
-                          <X size={16} />
+                          <X size={15} />
                         </button>
                       </div>
                     </div>
 
-                    {/* Defaults to Explain Better content */}
                     <ExplainBetterWidget
                       questionText={q.questionText ? q.questionText.replace(/\s*\[Variant\s+\d+\]\s*$/i, '').trim() : ''}
                       studentAnswer={
@@ -1154,35 +920,40 @@ function SessionReviewRoute() {
                     />
                   </div>
                 )}
-              </div>
+              </Card>
             );
           })()}
 
-          {/* Pagination Controls */}
+          {/* ── Question Pagination Track & Buttons ── */}
           {filteredIndices.length > 1 && (
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--space-12)', flexWrap: 'wrap' }}>
+            <div className="flex items-center justify-between gap-3 flex-wrap pt-2">
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => goToPage(filteredIndices[activeFilteredIdx - 1])}
                 disabled={activeFilteredIdx <= 0}
+                className="text-xs"
               >
-                <ChevronLeft size={16} style={{ marginRight: 4 }} /> Previous
+                <ChevronLeft size={15} className="mr-1" /> Previous
               </Button>
 
-              {/* Dot Indicators */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', justifyContent: 'center' }}>
+              {/* Numbered Dots / Pills Track */}
+              <div className="flex items-center gap-1.5 flex-wrap justify-center max-w-lg">
                 {filteredIndices.map((origIdx, fIdx) => {
                   const isCur = origIdx === currentPage;
                   const item = questionsSummary[origIdx];
                   const ans = questions[origIdx];
                   const isCorrect = item?.correct ?? ans?.correct;
                   const isUnans = (item?.answered === false) || (!ans?.selectedAnswer && !ans?.writtenAnswer);
-                  
-                  let dotColor = 'var(--color-border)';
-                  if (isCur) dotColor = 'var(--color-primary)';
-                  else if (isCorrect) dotColor = 'var(--color-success, #10b981)';
-                  else if (!isUnans) dotColor = 'var(--color-danger)';
+
+                  let dotBg = 'bg-surface-raised border-border text-text-muted hover:border-primary';
+                  if (isCur) {
+                    dotBg = 'bg-primary text-white border-primary shadow-xs font-bold';
+                  } else if (isCorrect) {
+                    dotBg = 'bg-emerald-500/15 border-emerald-500/40 text-emerald-600 dark:text-emerald-400 font-semibold';
+                  } else if (!isUnans) {
+                    dotBg = 'bg-rose-500/15 border-rose-500/40 text-rose-600 dark:text-rose-400 font-semibold';
+                  }
 
                   return (
                     <button
@@ -1190,28 +961,9 @@ function SessionReviewRoute() {
                       key={origIdx}
                       onClick={() => goToPage(origIdx)}
                       aria-label={`Jump to question ${origIdx + 1} (${fIdx + 1} of ${filteredIndices.length})`}
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        minWidth: 36,
-                        minHeight: 36,
-                        padding: 0,
-                        background: 'transparent',
-                        border: 'none',
-                        cursor: 'pointer',
-                      }}
+                      className={`w-7 h-7 rounded-lg border text-xs flex items-center justify-center transition-all ${dotBg}`}
                     >
-                      <span
-                        style={{
-                          width: isCur ? 20 : 10,
-                          height: 10,
-                          borderRadius: 'var(--radius-full)',
-                          background: dotColor,
-                          display: 'block',
-                          transition: 'all 0.2s',
-                        }}
-                      />
+                      <span>{origIdx + 1}</span>
                     </button>
                   );
                 })}
@@ -1222,101 +974,81 @@ function SessionReviewRoute() {
                 size="sm"
                 onClick={() => goToPage(filteredIndices[activeFilteredIdx + 1])}
                 disabled={activeFilteredIdx >= filteredIndices.length - 1}
+                className="text-xs"
               >
-                Next <ChevronRight size={16} style={{ marginLeft: 4 }} />
+                Next <ChevronRight size={15} className="ml-1" />
               </Button>
             </div>
           )}
         </div>
 
-        {/* Secondary: Collapsible Detailed Breakdown Section */}
-        <div style={{ marginTop: 'var(--space-32)' }}>
+        {/* ── Collapsible Detailed Analytics & Cohort Radar ── */}
+        <div className="pt-4 border-t border-border">
           <button
             type="button"
             aria-expanded={isBreakdownOpen}
             aria-controls="detailed-breakdown-content"
             onClick={() => setIsBreakdownOpen(prev => !prev)}
-            style={{
-              width: '100%',
-              minHeight: 44,
-              padding: 'var(--space-12) var(--space-16)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              borderRadius: 'var(--radius-lg)',
-              background: 'var(--color-surface)',
-              border: '1px solid var(--color-border)',
-              color: 'var(--color-text-primary)',
-              fontSize: '0.95rem',
-              fontWeight: 700,
-              cursor: 'pointer',
-              transition: 'background 0.15s ease',
-            }}
+            className="w-full min-h-12 px-4 py-3 rounded-xl bg-surface border border-border text-text-primary flex items-center justify-between text-sm font-bold hover:bg-surface-raised transition-colors shadow-xs"
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-10)' }}>
-              <TrendingUp size={18} color="var(--color-primary)" />
-              <span>Detailed breakdown</span>
-              <span style={{ fontSize: '0.8rem', fontWeight: 500, color: 'var(--color-text-muted)' }}>
-                (Metrics &amp; Cohort Radar)
+            <div className="flex items-center gap-2.5">
+              <TrendingUp size={17} className="text-primary" />
+              <span>Detailed Session Metrics &amp; Departmental Radar</span>
+              <span className="text-xs font-normal text-text-muted hidden sm:inline">
+                (Inspect speed, accuracy, and peer benchmarking)
               </span>
             </div>
             <ChevronDown
-              size={18}
-              style={{
-                transform: isBreakdownOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-                transition: 'transform 0.2s ease',
-                color: 'var(--color-text-muted)'
-              }}
+              size={17}
+              className={`text-text-muted transition-transform duration-200 ${isBreakdownOpen ? 'rotate-180' : ''}`}
             />
           </button>
 
           {isBreakdownOpen && (
-            <div id="detailed-breakdown-content" style={{ marginTop: 'var(--space-16)', display: 'flex', flexDirection: 'column', gap: 'var(--space-20)' }}>
-              {/* Summary Metric Tiles */}
-              <div className="card" style={{ padding: 'var(--space-20)' }}>
-                <h3 style={{ fontSize: '1rem', fontWeight: 700, margin: '0 0 var(--space-16)', color: 'var(--color-text-primary)' }}>
-                  Session Performance Metrics
+            <div id="detailed-breakdown-content" className="mt-4 space-y-4">
+              <Card className="p-5">
+                <h3 className="text-sm font-bold text-text-primary mb-3">
+                  Summary Performance Indicators
                 </h3>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 'var(--space-12)' }}>
-                  <div style={{ padding: 'var(--space-12)', borderRadius: 'var(--radius-md)', background: 'var(--color-surface-hover, rgba(0, 0, 0, 0.03))', border: '1px solid var(--color-border)' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: 'var(--color-text-muted)', fontSize: '0.7rem', fontWeight: 600, textTransform: 'uppercase', marginBottom: 4 }}>
-                      <Target size={14} /> Accuracy
-                    </div>
-                    <div style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--color-text-primary)' }}>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div className="p-3 rounded-xl bg-surface-raised border border-border">
+                    <span className="flex items-center gap-1.5 text-[10px] font-bold text-text-muted uppercase tracking-wider mb-1">
+                      <Target size={13} /> Accuracy
+                    </span>
+                    <p className="text-lg font-bold font-mono text-text-primary">
                       {accuracy}%
-                    </div>
+                    </p>
                   </div>
 
-                  <div style={{ padding: 'var(--space-12)', borderRadius: 'var(--radius-md)', background: 'var(--color-surface-hover, rgba(0, 0, 0, 0.03))', border: '1px solid var(--color-border)' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: 'var(--color-text-muted)', fontSize: '0.7rem', fontWeight: 600, textTransform: 'uppercase', marginBottom: 4 }}>
-                      <HelpCircle size={14} /> Answered
-                    </div>
-                    <div style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--color-text-primary)' }}>
-                      {answeredCount} <span style={{ fontSize: '0.75rem', fontWeight: 500, color: 'var(--color-text-muted)' }}>/ {sessionData.totalQuestions || total}</span>
-                    </div>
+                  <div className="p-3 rounded-xl bg-surface-raised border border-border">
+                    <span className="flex items-center gap-1.5 text-[10px] font-bold text-text-muted uppercase tracking-wider mb-1">
+                      <HelpCircle size={13} /> Answered
+                    </span>
+                    <p className="text-lg font-bold font-mono text-text-primary">
+                      {answeredCount} <span className="text-xs font-normal text-text-muted">/ {sessionData.totalQuestions || total}</span>
+                    </p>
                   </div>
 
-                  <div style={{ padding: 'var(--space-12)', borderRadius: 'var(--radius-md)', background: 'var(--color-surface-hover, rgba(0, 0, 0, 0.03))', border: '1px solid var(--color-border)' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: 'var(--color-text-muted)', fontSize: '0.7rem', fontWeight: 600, textTransform: 'uppercase', marginBottom: 4 }}>
-                      <Timer size={14} /> Avg Speed
-                    </div>
-                    <div style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--color-text-primary)' }}>
-                      {Math.max(1, Math.round(durationMs / 1000 / (answeredCount || 1)))}s <span style={{ fontSize: '0.75rem', fontWeight: 500, color: 'var(--color-text-muted)' }}>/ q</span>
-                    </div>
+                  <div className="p-3 rounded-xl bg-surface-raised border border-border">
+                    <span className="flex items-center gap-1.5 text-[10px] font-bold text-text-muted uppercase tracking-wider mb-1">
+                      <Timer size={13} /> Avg Speed
+                    </span>
+                    <p className="text-lg font-bold font-mono text-text-primary">
+                      {Math.max(1, Math.round(durationMs / 1000 / (answeredCount || 1)))}s <span className="text-xs font-normal text-text-muted">/ q</span>
+                    </p>
                   </div>
 
-                  <div style={{ padding: 'var(--space-12)', borderRadius: 'var(--radius-md)', background: 'var(--color-surface-hover, rgba(0, 0, 0, 0.03))', border: '1px solid var(--color-border)' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: integrityScore >= 80 ? 'var(--color-success)' : 'var(--color-danger)', fontSize: '0.7rem', fontWeight: 600, textTransform: 'uppercase', marginBottom: 4 }}>
-                      <ShieldCheck size={14} /> Integrity
-                    </div>
-                    <div style={{ fontSize: '1.25rem', fontWeight: 800, color: integrityScore >= 80 ? 'var(--color-success)' : 'var(--color-danger)' }}>
-                      {integrityScore}
-                    </div>
+                  <div className="p-3 rounded-xl bg-surface-raised border border-border">
+                    <span className="flex items-center gap-1.5 text-[10px] font-bold text-text-muted uppercase tracking-wider mb-1">
+                      <ShieldCheck size={13} className={integrityScore >= 80 ? "text-success" : "text-danger"} /> Integrity
+                    </span>
+                    <p className={`text-lg font-bold font-mono ${integrityScore >= 80 ? "text-success" : "text-danger"}`}>
+                      {integrityScore}/100
+                    </p>
                   </div>
                 </div>
-              </div>
+              </Card>
 
-              {/* Departmental Cohort Percentile & Competency Radar Benchmark */}
               <div>
                 <CohortCompetencyRadar />
               </div>
@@ -1324,23 +1056,15 @@ function SessionReviewRoute() {
           )}
         </div>
 
-        {/* Floating Return Button */}
-        <div 
-          style={{ 
-            position: 'fixed', 
-            bottom: 24, 
-            left: '50%', 
-            transform: 'translateX(-50%)', 
-            zIndex: 40,
-            boxShadow: 'var(--shadow-lg)' 
-          }}
-        >
+        {/* ── Fixed Floating Return to Dashboard Dock ── */}
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 shadow-xl">
           <Button
             variant="primary"
             onClick={() => navigate({ to: '/dashboard' })}
-            style={{ borderRadius: 'var(--radius-full)', padding: '12px 28px', fontSize: '0.9rem' }}
+            className="rounded-full px-6 py-2.5 text-xs sm:text-sm font-semibold shadow-lg gap-2"
           >
-            Back to Dashboard <ArrowRight size={16} style={{ marginLeft: 8 }} />
+            <span>Back to Dashboard</span>
+            <ArrowRight size={15} />
           </Button>
         </div>
 
@@ -1351,7 +1075,7 @@ function SessionReviewRoute() {
           questionContext={tutorContext}
         />
 
-        {/* Option C: AI Cognitive Autopsy (Mental Model Diagnostic) */}
+        {/* Option C: AI Cognitive Autopsy Modal */}
         {autopsyContext && (
           <CognitiveAutopsyModal
             isOpen={isAutopsyOpen}
@@ -1370,4 +1094,3 @@ function SessionReviewRoute() {
     </AppLayout>
   );
 }
-

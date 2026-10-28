@@ -220,75 +220,34 @@ export const QuestionCard: React.FC<QuestionCardProps> = React.memo(({
       : !selectedOptionId);
 
   return (
-    <div style={{ width: '100%', marginBottom: 'var(--space-32)' }}>
+    <div className="w-full mb-8">
       {/* Question Text & Header */}
-      <div style={{ marginBottom: 'var(--space-24, 24px)' }}>
-        <div style={{ display: 'flex', gap: 'var(--space-12)', alignItems: 'flex-start' }}>
+      <div className="mb-6">
+        <div className="flex gap-3.5 items-start">
           <div
             aria-label="Question"
             role="img"
-            style={{
-              width: 32,
-              height: 32,
-              borderRadius: '50%',
-              flexShrink: 0,
-              marginTop: 4,
-              background: 'var(--color-primary)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              boxShadow: 'var(--shadow-sm)',
-            }}
+            className="w-8 h-8 rounded-xl shrink-0 mt-0.5 bg-primary text-white flex items-center justify-center shadow-xs"
           >
-            <HelpCircle size={16} color="var(--color-surface)" aria-hidden="true" />
+            <HelpCircle size={16} aria-hidden="true" />
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-8)', flex: 1 }}>
+
+          <div className="flex flex-col gap-2 flex-1 min-w-0">
             {difficulty && (
-              <div
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  padding: '4px 12px',
-                  borderRadius: '9999px',
-                  fontSize: '0.75rem',
-                  fontWeight: 700,
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.05em',
-                  alignSelf: 'flex-start',
-                  background:
-                    difficulty.toUpperCase() === 'HARD'
-                      ? 'var(--color-danger-light)'
-                      : difficulty.toUpperCase() === 'MEDIUM'
-                      ? 'var(--color-warning-light)'
-                      : 'var(--color-success-light)',
-                  color:
-                    difficulty.toUpperCase() === 'HARD'
-                      ? 'var(--color-danger)'
-                      : difficulty.toUpperCase() === 'MEDIUM'
-                      ? 'var(--color-warning)'
-                      : 'var(--color-success)',
-                  border: `1px solid ${
-                    difficulty.toUpperCase() === 'HARD'
-                      ? 'var(--color-danger)'
-                      : difficulty.toUpperCase() === 'MEDIUM'
-                      ? 'var(--color-warning)'
-                      : 'var(--color-success)'
-                  }`,
-                }}
+              <span
+                className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider self-start border ${
+                  difficulty.toUpperCase() === 'HARD'
+                    ? 'bg-danger/10 text-danger border-danger/30'
+                    : difficulty.toUpperCase() === 'MEDIUM'
+                    ? 'bg-warning/10 text-warning border-warning/30'
+                    : 'bg-success/10 text-success border-success/30'
+                }`}
               >
                 {difficulty}
-              </div>
+              </span>
             )}
-            <h2
-              style={{
-                lineHeight: '1.6',
-                color: 'var(--color-text)',
-                fontWeight: 600,
-                fontSize: '1.4rem',
-                fontFamily: "'Outfit', sans-serif",
-                margin: 0,
-              }}
-            >
+
+            <h2 className="font-heading text-lg sm:text-xl md:text-2xl font-bold text-text-primary leading-relaxed m-0">
               <FormattedMathText
                 text={question.questionText ? question.questionText.replace(/\s*\[Variant\s+\d+\]\s*$/i, '').trim() : ''}
               />
@@ -325,22 +284,12 @@ export const QuestionCard: React.FC<QuestionCardProps> = React.memo(({
       {isTheory ? (
         isMultiPart ? (
           /* Multi-Part University Exam Layout */
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-24, 24px)' }}>
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                padding: '10px 16px',
-                borderRadius: '8px',
-                background: 'rgba(139, 92, 246, 0.08)',
-                border: '1px solid rgba(139, 92, 246, 0.25)',
-              }}
-            >
-              <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--color-primary, #8b5cf6)' }}>
+          <div className="flex flex-col gap-6">
+            <div className="flex items-center justify-between p-3 rounded-xl bg-primary-light/30 border border-primary/20 text-xs sm:text-sm">
+              <div className="font-semibold text-primary">
                 Multi-Part Theory Question ({question.subParts?.length} sub-parts)
               </div>
-              <div style={{ fontSize: '12px', color: 'var(--color-text-secondary)' }}>
+              <div className="text-text-secondary font-medium">
                 {Object.values(localSubPartMap).filter((txt) => txt && txt.trim().length > 0).length} of{' '}
                 {question.subParts?.length} answered
               </div>
@@ -353,59 +302,25 @@ export const QuestionCard: React.FC<QuestionCardProps> = React.memo(({
               return (
                 <div
                   key={sp.id || idx}
-                  style={{
-                    border: '1px solid var(--color-border)',
-                    borderRadius: 'var(--radius-xl, 14px)',
-                    background: 'var(--color-surface-0)',
-                    padding: 'var(--space-20, 20px)',
-                    boxShadow: 'var(--shadow-xs, 0 1px 3px rgba(0,0,0,0.04))',
-                  }}
+                  className="rounded-2xl border border-border bg-surface p-4 sm:p-5 shadow-xs space-y-3.5"
                 >
                   {/* Sub-Part Header */}
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      marginBottom: 'var(--space-12, 12px)',
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <span
-                        style={{
-                          fontSize: '13px',
-                          fontWeight: 700,
-                          padding: '3px 10px',
-                          borderRadius: '6px',
-                          background: 'rgba(139, 92, 246, 0.15)',
-                          color: 'var(--color-primary, #8b5cf6)',
-                        }}
-                      >
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-bold px-2.5 py-0.5 rounded-lg bg-primary-light text-primary border border-primary/20">
                         {sp.label || `Part ${idx + 1}`}
                       </span>
-                      <span
-                        style={{
-                          fontSize: '12px',
-                          fontWeight: 600,
-                          color: 'var(--color-text-secondary)',
-                        }}
-                      >
+                      <span className="text-xs font-semibold text-text-secondary">
                         [{sp.maxMarks || 1} Marks]
                       </span>
                     </div>
 
                     <span
-                      style={{
-                        fontSize: '11px',
-                        fontWeight: 600,
-                        padding: '2px 8px',
-                        borderRadius: '12px',
-                        background: isPartAnswered ? 'rgba(34, 197, 94, 0.12)' : 'rgba(0,0,0,0.05)',
-                        color: isPartAnswered ? 'var(--color-success, #22c55e)' : 'var(--color-text-muted)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '4px',
-                      }}
+                      className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1.5 border ${
+                        isPartAnswered
+                          ? 'bg-success-light text-success border-success/20'
+                          : 'bg-surface-raised text-text-muted border-border'
+                      }`}
                     >
                       {isPartAnswered && <CheckCircle2 size={12} />}
                       {isPartAnswered ? 'Draft Saved' : 'Not Answered'}
@@ -413,15 +328,7 @@ export const QuestionCard: React.FC<QuestionCardProps> = React.memo(({
                   </div>
 
                   {/* Sub-Part Prompt */}
-                  <div
-                    style={{
-                      fontSize: '1.05rem',
-                      fontWeight: 500,
-                      lineHeight: 1.6,
-                      color: 'var(--color-text)',
-                      marginBottom: 'var(--space-14, 14px)',
-                    }}
-                  >
+                  <div className="text-sm sm:text-base font-medium leading-relaxed text-text-primary">
                     <FormattedMathText text={sp.prompt} />
                   </div>
 
@@ -431,7 +338,7 @@ export const QuestionCard: React.FC<QuestionCardProps> = React.memo(({
                   )}
 
                   {/* Sub-Part Math Toolbar & Voice Dictation */}
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap', marginBottom: '8px' }}>
+                  <div className="flex items-center justify-between gap-2 flex-wrap pt-1">
                     <MathToolbar
                       onInsertSymbol={(sym) => handleInsertSubPartSymbol(sp.id, sym)}
                       onInsertTemplate={() => handleInsertSubPartTemplate(sp.id)}
@@ -465,52 +372,20 @@ export const QuestionCard: React.FC<QuestionCardProps> = React.memo(({
                     onPaste={handlePasteBlock}
                     disabled={disabled || isSubmitting}
                     placeholder={`Type your solution for ${sp.label || `Part ${idx + 1}`} here...`}
-                    style={{
-                      width: '100%',
-                      minHeight: '130px',
-                      padding: 'var(--space-16, 16px)',
-                      borderRadius: 'var(--radius-lg, 10px)',
-                      background: 'var(--color-surface-1, #fafafa)',
-                      border: '1px solid var(--color-border)',
-                      color: 'var(--color-text)',
-                      fontSize: '1rem',
-                      lineHeight: 1.6,
-                      fontFamily: 'inherit',
-                      resize: 'vertical',
-                      outline: 'none',
-                    }}
-                    onFocus={(e) => (e.target.style.border = '1px solid var(--color-primary)')}
-                    onBlur={(e) => (e.target.style.border = '1px solid var(--color-border)')}
+                    rows={4}
+                    className="w-full min-h-[120px] p-3.5 rounded-xl bg-surface-raised border border-border text-text-primary text-sm leading-relaxed resize-y focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 transition-all font-sans disabled:opacity-60"
                   />
 
                   {/* Live Math Preview */}
                   {(subPartPreviewState[sp.id] ?? true) && currentVal.trim().length > 0 && (
-                    <div
-                      style={{
-                        marginTop: '8px',
-                        padding: '12px 14px',
-                        borderRadius: '8px',
-                        background: 'var(--color-surface-0)',
-                        border: '1px solid var(--color-border)',
-                        fontSize: '14px',
-                      }}
-                    >
-                      <div
-                        style={{
-                          fontSize: '10px',
-                          fontWeight: 700,
-                          textTransform: 'uppercase',
-                          color: 'var(--color-text-muted)',
-                          marginBottom: '6px',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '4px',
-                        }}
-                      >
-                        <Eye size={12} />
-                        Preview {sp.label}:
+                    <div className="p-3.5 rounded-xl bg-surface-raised/60 border border-border text-xs sm:text-sm">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-text-muted mb-1.5 flex items-center gap-1.5">
+                        <Eye size={12} className="text-primary" />
+                        <span>Preview {sp.label}:</span>
                       </div>
-                      <FormattedMathText text={deferredSubPartMap[sp.id] || ''} />
+                      <div className="text-text-primary whitespace-pre-wrap leading-relaxed">
+                        <FormattedMathText text={deferredSubPartMap[sp.id] || ''} />
+                      </div>
                     </div>
                   )}
                 </div>
@@ -519,8 +394,8 @@ export const QuestionCard: React.FC<QuestionCardProps> = React.memo(({
           </div>
         ) : (
           /* Single-Part Theory Question Layout */
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-12)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
+          <div className="flex flex-col gap-3">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
               <MathToolbar
                 onInsertSymbol={handleInsertSymbol}
                 onInsertTemplate={insertTemplate}
@@ -545,63 +420,38 @@ export const QuestionCard: React.FC<QuestionCardProps> = React.memo(({
               onPaste={handlePasteBlock}
               disabled={disabled || isSubmitting}
               placeholder="Type your explanation, formula steps, or calculations here..."
-              style={{
-                width: '100%',
-                minHeight: '180px',
-                padding: 'var(--space-20)',
-                borderRadius: 'var(--radius-xl)',
-                background: 'var(--color-surface-0)',
-                border: '1px solid var(--color-border)',
-                color: 'var(--color-text)',
-                fontSize: '1.05rem',
-                lineHeight: 1.6,
-                fontFamily: 'inherit',
-                resize: 'vertical',
-                transition: 'all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1)',
-                outline: 'none',
-                opacity: disabled ? 0.6 : 1,
-              }}
-              onFocus={(e) => (e.target.style.border = '1px solid var(--color-primary)')}
+              rows={6}
+              className="w-full min-h-[160px] p-4 sm:p-5 rounded-2xl bg-surface border border-border text-text-primary text-base leading-relaxed resize-y focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 transition-all font-sans disabled:opacity-60 shadow-xs"
               onBlur={(e) => {
-                e.target.style.border = '1px solid var(--color-border)';
                 onWrittenAnswerChange?.(e.target.value);
               }}
             />
 
             {showPreview && localText.trim().length > 0 && (
-              <div className="p-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-0)]/60 text-sm">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-muted)] mb-2 flex items-center gap-1.5">
+              <div className="p-4 rounded-xl border border-border bg-surface-raised/60 text-sm">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-text-muted mb-2 flex items-center gap-1.5">
                   <Eye size={12} className="text-primary" />
                   <span>Live Formatted Math Preview</span>
                 </div>
-                <div className="text-[var(--color-text)] whitespace-pre-wrap leading-relaxed">
+                <div className="text-text-primary whitespace-pre-wrap leading-relaxed">
                   <FormattedMathText text={deferredLocalText} />
                 </div>
               </div>
             )}
 
-            <div
-              style={{
-                fontSize: '0.85rem',
-                color: 'var(--color-text-muted)',
-                display: 'flex',
-                justifyContent: 'space-between',
-                paddingRight: 'var(--space-8)',
-              }}
-            >
+            <div className="flex justify-between items-center text-xs text-text-muted px-1">
               <span>
-                Tip: Click symbols above or type{' '}
-                <code className="text-xs bg-black/10 dark:bg-white/10 px-1 py-0.5 rounded">x^2</code>,{' '}
-                <code className="text-xs bg-black/10 dark:bg-white/10 px-1 py-0.5 rounded">\frac&#123;a&#125;&#123;b&#125;</code>, or{' '}
-                <code className="text-xs bg-black/10 dark:bg-white/10 px-1 py-0.5 rounded">\sqrt&#123;x&#125;</code>
+                Tip: Click symbols above or type <code className="bg-surface-raised px-1 py-0.5 rounded border border-border">x^2</code>,{' '}
+                <code className="bg-surface-raised px-1 py-0.5 rounded border border-border">\frac&#123;a&#125;&#123;b&#125;</code>, or{' '}
+                <code className="bg-surface-raised px-1 py-0.5 rounded border border-border">\sqrt&#123;x&#125;</code>
               </span>
-              <span>{localText.length} characters</span>
+              <span className="font-mono">{localText.length} characters</span>
             </div>
           </div>
         )
       ) : (
         /* Options - fieldset/legend gives native radio grouping without ARIA hacks */
-        <fieldset style={{ border: 'none', padding: 0, margin: 0 }}>
+        <fieldset className="border-0 p-0 m-0">
           <legend className="sr-only">Select your answer</legend>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
             {question.options?.map((option) => {
@@ -609,15 +459,13 @@ export const QuestionCard: React.FC<QuestionCardProps> = React.memo(({
               return (
                 <label
                   key={option.id}
-                  className={`group relative flex items-center p-4 sm:p-5 rounded-2xl cursor-pointer transition-all duration-200 ${
+                  className={`group relative flex items-center p-4 sm:p-5 rounded-2xl cursor-pointer transition-all duration-150 border ${
                     disabled ? 'cursor-not-allowed opacity-60' : ''
+                  } ${
+                    isSelected
+                      ? 'bg-primary-light/20 border-primary ring-2 ring-primary/20 shadow-xs'
+                      : 'bg-surface border-border hover:border-border-hover hover:bg-surface-raised/40'
                   }`}
-                  style={{
-                    backgroundColor: isSelected ? 'var(--color-surface-1)' : 'var(--color-surface-0)',
-                    border: isSelected ? '2px solid var(--color-primary)' : '1px solid var(--color-border)',
-                    boxShadow: isSelected ? 'var(--shadow-sm)' : 'none',
-                    minHeight: 56,
-                  }}
                 >
                   <input
                     type="radio"
@@ -631,36 +479,20 @@ export const QuestionCard: React.FC<QuestionCardProps> = React.memo(({
 
                   {/* Option Letter Indicator */}
                   <div
-                    style={{
-                      width: 36,
-                      height: 36,
-                      borderRadius: 'var(--radius-lg)',
-                      flexShrink: 0,
-                      marginRight: 'var(--space-16)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontWeight: 700,
-                      fontSize: '0.9375rem',
-                      backgroundColor: isSelected ? 'var(--color-primary)' : 'var(--color-surface-2)',
-                      color: isSelected ? '#ffffff' : 'var(--color-text-secondary)',
-                      border: `1px solid ${isSelected ? 'var(--color-primary)' : 'var(--color-border)'}`,
-                      transition: 'all 0.2s ease',
-                    }}
+                    className={`w-9 h-9 rounded-xl shrink-0 mr-3.5 flex items-center justify-center font-bold text-sm transition-all border ${
+                      isSelected
+                        ? 'bg-primary text-white border-primary shadow-xs'
+                        : 'bg-surface-raised text-text-secondary border-border group-hover:border-primary/40'
+                    }`}
                   >
                     {option.id}
                   </div>
 
                   {/* Option Text with Mathematical Formatting */}
                   <span
-                    style={{
-                      flex: 1,
-                      fontSize: '1.05rem',
-                      lineHeight: '1.5',
-                      fontWeight: isSelected ? 600 : 400,
-                      color: isSelected ? 'var(--color-text-primary)' : 'var(--color-text)',
-                      transition: 'color 0.2s ease',
-                    }}
+                    className={`flex-1 text-base leading-relaxed break-words ${
+                      isSelected ? 'font-semibold text-text-primary' : 'text-text-primary'
+                    }`}
                   >
                     <FormattedMathText text={option.text} />
                   </span>
@@ -673,7 +505,7 @@ export const QuestionCard: React.FC<QuestionCardProps> = React.memo(({
 
       {/* Optional In-Card Submit Button */}
       {!hideSubmit && (
-        <div style={{ marginTop: 'var(--space-32)', display: 'flex', justifyContent: 'flex-end' }}>
+        <div className="mt-8 flex justify-end">
           <Button
             variant="primary"
             size="lg"
@@ -687,19 +519,12 @@ export const QuestionCard: React.FC<QuestionCardProps> = React.memo(({
       )}
 
       {error && (
-        <div style={{ marginTop: 'var(--space-16)', color: 'var(--color-danger)', fontSize: '0.9rem' }}>
-          {error}
+        <div className="mt-4 text-xs font-semibold text-danger flex items-center gap-2">
+          <span>{error}</span>
           {onRetry && (
             <button
               onClick={onRetry}
-              style={{
-                marginLeft: '8px',
-                color: 'var(--color-primary)',
-                background: 'none',
-                border: 'none',
-                textDecoration: 'underline',
-                cursor: 'pointer',
-              }}
+              className="text-primary hover:underline bg-transparent border-none cursor-pointer"
             >
               Retry
             </button>

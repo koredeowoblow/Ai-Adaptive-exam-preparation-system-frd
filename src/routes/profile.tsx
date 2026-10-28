@@ -185,7 +185,7 @@ function ProfileRoute() {
 
   return (
     <AppLayout userName={displayName}>
-      <div className="w-full max-w-[1440px] mx-auto space-y-6">
+      <div className="w-full space-y-6">
         
         {/* SLIM BANNER WITH OVERLAPPING AVATAR */}
         <div className="relative mb-6">

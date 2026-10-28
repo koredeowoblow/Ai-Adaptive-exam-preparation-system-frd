@@ -8,18 +8,29 @@ import { useStudentProfile, useEnrollCourse } from '../../features/profile/hooks
 import { useDocumentTitle } from '../../shared/hooks/useDocumentTitle';
 import { Button } from '../../shared/components/Button';
 import { Badge } from '../../shared/components/Badge';
+import { Card } from '../../shared/components/Card';
 import { Skeleton } from '../../shared/components/Skeleton';
 import { ErrorState } from '../../shared/components/ErrorState';
 import { ConfirmDialog } from '../../shared/components/ConfirmDialog';
 import { ProgressBar } from '../../shared/components/ProgressBar';
-import { CheckCircle2, ChevronRight, BookOpen, Layers, ArrowLeft, SlidersHorizontal } from 'lucide-react';
+import { 
+  CheckCircle2, 
+  ChevronRight, 
+  BookOpen, 
+  Layers, 
+  ArrowLeft, 
+  SlidersHorizontal,
+  Zap,
+  Timer,
+  Search
+} from 'lucide-react';
 import type { Topic } from '../../types/topic.types';
 import type { BadgeVariant } from '../../shared/components/Badge';
 import type { QuestionTypeMix } from '../../types/practice.types';
 import { PracticeConfigModal } from '../../features/practice-session/components/PracticeConfigModal';
 import { requireAuth } from '../../features/auth/utils/authGuard';
 
-// Helper to determine Elo tier (Restrained palette, strictly NO orange)
+// Helper to determine Elo tier
 const getMasteryBadge = (elo: number = 0): { label: string; variant: BadgeVariant } => {
   if (elo < 1000) return { label: 'Beginner', variant: 'neutral' };
   if (elo < 1200) return { label: 'Developing', variant: 'info' };
@@ -67,6 +78,7 @@ function CourseDetails() {
   const { data: profile } = useStudentProfile();
   const { mutate: enrollCourse, isPending: isEnrolling } = useEnrollCourse();
   const [isEnrollModalOpen, setIsEnrollModalOpen] = React.useState(false);
+  const [topicSearch, setTopicSearch] = React.useState('');
 
   const isEnrolled = React.useMemo(() => {
     if (!profile?.enrolledCourses) return false;
@@ -75,9 +87,15 @@ function CourseDetails() {
     );
   }, [profile, courseId]);
 
-  const allTopics = React.useMemo(() => {
+  const allTopics: Topic[] = React.useMemo(() => {
     return topicsData?.pages.flatMap((page) => page.items) || [];
   }, [topicsData]);
+
+  const filteredTopics = React.useMemo(() => {
+    if (!topicSearch.trim()) return allTopics;
+    const q = topicSearch.toLowerCase();
+    return allTopics.filter((t) => t.name.toLowerCase().includes(q));
+  }, [allTopics, topicSearch]);
 
   const { mutate: startSession, isPending: isStarting } = useStartSession();
   const isStartingRef = React.useRef(false);
@@ -155,31 +173,12 @@ function CourseDetails() {
   if (isLoading) {
     return (
       <AppLayout>
-        <div className="page-container page-catalog">
-          <div className="flex flex-col gap-8 pb-16">
-            {/* Header Skeleton */}
-            <div className="flex flex-col md:flex-row md:items-start justify-between gap-6 pb-6 border-b border-border">
-              <div className="flex flex-col gap-3">
-                <div className="flex items-center gap-2">
-                  <Skeleton className="h-6 w-20 rounded-md" />
-                  <Skeleton className="h-6 w-24 rounded-md" />
-                  <Skeleton className="h-6 w-24 rounded-md" />
-                </div>
-                <Skeleton className="h-9 w-80 rounded-lg" />
-                <Skeleton className="h-5 w-64 rounded-md" />
-              </div>
-              <div className="flex items-center gap-3">
-                <Skeleton className="h-10 w-36 rounded-lg" />
-                <Skeleton className="h-10 w-44 rounded-lg" />
-              </div>
-            </div>
-
-            {/* Topics Skeleton */}
-            <div className="flex flex-col gap-3">
-              {[1, 2, 3, 4, 5, 6].map((i) => (
-                <Skeleton key={i} className="h-20 rounded-xl" />
-              ))}
-            </div>
+        <div className="w-full space-y-6 pb-16">
+          <Skeleton className="h-56 rounded-2xl" />
+          <div className="space-y-3">
+            {[1, 2, 3, 4, 5].map((i) => (
+              <Skeleton key={i} className="h-20 rounded-xl" />
+            ))}
           </div>
         </div>
       </AppLayout>
@@ -189,7 +188,7 @@ function CourseDetails() {
   if (error || !course) {
     return (
       <AppLayout>
-        <div className="page-container page-catalog">
+        <div className="w-full py-12">
           <ErrorState message="Failed to load course details. Please verify your connection." />
         </div>
       </AppLayout>
@@ -204,44 +203,48 @@ function CourseDetails() {
 
   return (
     <AppLayout>
-      <div className="page-container page-catalog">
-        <div className="flex flex-col gap-8 pb-16">
+      <div className="w-full space-y-6 pb-16">
 
-          {/* ── Header: Course Code, Title, Level, Topic Count & Enrollment State ── */}
-          <header className="bg-surface-0 border border-border rounded-xl p-6 sm:p-8 flex flex-col md:flex-row md:items-start justify-between gap-6 shadow-xs">
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 flex-wrap mb-3">
-                <Badge variant="primary" size="md">
+        {/* ── Modern Course Hero Card ── */}
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-surface to-surface-raised border border-border p-6 sm:p-8 shadow-sm">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            
+            <div className="flex-1 min-w-0 space-y-3">
+              {/* Badges strip */}
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-primary text-white shadow-xs">
                   {course.code}
-                </Badge>
-                <Badge variant="neutral" size="md">
+                </span>
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-surface-raised border border-border text-text-secondary">
                   {derivedLevel}
-                </Badge>
-                <Badge variant="neutral" size="md">
-                  <Layers size={13} className="mr-1" />
+                </span>
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-surface-raised border border-border text-text-secondary inline-flex items-center gap-1">
+                  <Layers size={12} />
                   {allTopics.length} {allTopics.length === 1 ? 'Topic' : 'Topics'}
-                </Badge>
+                </span>
                 {isEnrolled ? (
-                  <Badge variant="success" size="md">
-                    <CheckCircle2 size={13} className="mr-1" /> Enrolled
-                  </Badge>
+                  <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 inline-flex items-center gap-1">
+                    <CheckCircle2 size={12} /> Enrolled
+                  </span>
                 ) : (
-                  <Badge variant="neutral" size="md">
+                  <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-surface-raised border border-border text-text-muted">
                     Not Enrolled
-                  </Badge>
+                  </span>
                 )}
               </div>
 
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-text-primary m-0 mb-2">
-                {course.title}
-              </h1>
-
-              <p className="text-sm sm:text-base text-text-secondary m-0 leading-relaxed max-w-2xl">
-                {course.description || 'Master all curriculum topics through adaptive question calibration and exam simulations.'}
-              </p>
+              {/* Title & Description */}
+              <div>
+                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-text-primary m-0 mb-1 font-sans">
+                  {course.title}
+                </h1>
+                <p className="text-xs sm:text-sm text-text-secondary m-0 leading-relaxed max-w-3xl">
+                  {course.description || 'Master all curriculum topics through adaptive question calibration and exam simulations.'}
+                </p>
+              </div>
             </div>
 
-            {/* Actions: Primary is Customize / Start practice. Secondary is Quick practice & Full mock */}
+            {/* Quick Action Buttons */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0 flex-wrap">
               {!isEnrolled ? (
                 <>
@@ -249,6 +252,7 @@ function CourseDetails() {
                     variant="primary"
                     size="md"
                     onClick={() => setIsEnrollModalOpen(true)}
+                    className="shadow-xs"
                   >
                     Enroll in Course
                   </Button>
@@ -258,8 +262,9 @@ function CourseDetails() {
                     onClick={() => setIsConfigModalOpen(true)}
                     isLoading={isStarting || isImmediateStarting}
                     disabled={isStarting || isImmediateStarting}
+                    className="text-xs"
                   >
-                    <SlidersHorizontal size={15} className="mr-1.5" /> Customize Practice...
+                    <SlidersHorizontal size={14} className="mr-1.5" /> Customize Practice...
                   </Button>
                   <Button
                     variant="ghost"
@@ -267,8 +272,9 @@ function CourseDetails() {
                     onClick={handleStartPractice}
                     isLoading={isStarting || isImmediateStarting}
                     disabled={isStarting || isImmediateStarting}
+                    className="text-xs"
                   >
-                    Quick Practice (10 Qs)
+                    Quick Drill (10 Qs)
                   </Button>
                 </>
               ) : (
@@ -279,8 +285,9 @@ function CourseDetails() {
                     onClick={() => setIsConfigModalOpen(true)}
                     isLoading={isStarting || isImmediateStarting}
                     disabled={isStarting || isImmediateStarting}
+                    className="text-xs shadow-xs"
                   >
-                    <SlidersHorizontal size={15} className="mr-1.5" /> Choose Question Count...
+                    <SlidersHorizontal size={14} className="mr-1.5" /> Choose Question Count...
                   </Button>
                   <Button
                     variant="outline"
@@ -288,151 +295,172 @@ function CourseDetails() {
                     onClick={handleStartPractice}
                     isLoading={isStarting || isImmediateStarting}
                     disabled={isStarting || isImmediateStarting}
+                    className="text-xs"
                   >
-                    Quick (10 Qs)
+                    <Zap size={14} className="mr-1 text-primary" /> Quick (10 Qs)
                   </Button>
-                  <div className="flex flex-col items-center">
-                    <Button
-                      variant="outline"
-                      size="md"
-                      onClick={handleStartExam}
-                      isLoading={isStarting || isImmediateStarting}
-                      disabled={isStarting || isImmediateStarting}
-                      className="w-full"
-                    >
-                      Full Mock Exam (40 Qs)
-                    </Button>
-                    <span className="text-[11px] text-text-muted mt-1 font-medium">
-                      Timed, exam conditions
-                    </span>
-                  </div>
+                  <Button
+                    variant="outline"
+                    size="md"
+                    onClick={handleStartExam}
+                    isLoading={isStarting || isImmediateStarting}
+                    disabled={isStarting || isImmediateStarting}
+                    className="text-xs"
+                  >
+                    <Timer size={14} className="mr-1 text-warning" /> Mock Exam (40 Qs)
+                  </Button>
                 </>
               )}
             </div>
-          </header>
+          </div>
+        </div>
 
-          {/* ── Curriculum Topics List ── */}
-          <section>
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg sm:text-xl font-bold text-text-primary m-0 flex items-center gap-2">
+        {/* ── Curriculum Topics Section ── */}
+        <section className="space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 flex-wrap">
+            <div className="flex items-center gap-2">
+              <h2 className="text-base sm:text-lg font-bold text-text-primary m-0 flex items-center gap-2">
                 <BookOpen size={18} className="text-primary" /> Curriculum Topics
               </h2>
-              <span className="text-xs text-text-muted font-medium">
-                Click any topic to practice
+              <span className="text-xs font-mono font-medium text-text-muted">
+                ({filteredTopics.length} available)
               </span>
             </div>
 
-            {allTopics.length === 0 ? (
-              <div className="bg-surface-0 border border-dashed border-border rounded-xl p-10 text-center">
-                <p className="text-base font-semibold text-text-primary m-0 mb-1">
-                  No topics available for this course yet
-                </p>
-                <p className="text-sm text-text-secondary m-0 mb-4">
-                  The curriculum for this course is being curated. Check back soon or explore other courses.
-                </p>
+            {/* Topic Search Bar */}
+            <div className="relative w-full sm:w-64">
+              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
+              <input
+                type="text"
+                placeholder="Filter topics..."
+                value={topicSearch}
+                onChange={(e) => setTopicSearch(e.target.value)}
+                className="w-full h-8 pl-8 pr-3 text-xs rounded-lg border border-border bg-surface text-text-primary placeholder:text-text-muted focus:outline-none focus:ring-1 focus:ring-primary"
+              />
+            </div>
+          </div>
+
+          {allTopics.length === 0 ? (
+            <Card className="p-10 text-center border-dashed space-y-2">
+              <BookOpen size={32} className="text-text-muted mx-auto mb-1" />
+              <p className="text-sm font-semibold text-text-primary m-0">
+                No topics available for this course yet
+              </p>
+              <p className="text-xs text-text-secondary m-0 max-w-sm mx-auto">
+                The curriculum for this course is being curated. Check back soon or explore other department courses.
+              </p>
+              <div className="pt-2">
                 <Button variant="outline" size="sm" onClick={() => navigate({ to: '/courses' })}>
-                  <ArrowLeft size={14} className="mr-1.5" /> Back to Courses
+                  <ArrowLeft size={13} className="mr-1" /> Back to Courses
                 </Button>
               </div>
-            ) : (
-              <div className="flex flex-col gap-2.5">
-                {allTopics.map((topic: Topic, index: number) => {
-                  const mastery = getMasteryBadge(0);
-                  const topicOrder = topic.order || index + 1;
-                  // Standard question pool estimate per topic
-                  const questionsCount = 15;
+            </Card>
+          ) : filteredTopics.length === 0 ? (
+            <Card className="p-8 text-center space-y-2">
+              <p className="text-xs font-semibold text-text-primary">
+                No topics match "{topicSearch}"
+              </p>
+              <Button variant="ghost" size="sm" onClick={() => setTopicSearch('')} className="text-xs">
+                Clear filter
+              </Button>
+            </Card>
+          ) : (
+            <div className="grid grid-cols-1 gap-2.5">
+              {filteredTopics.map((topic: Topic, index: number) => {
+                const mastery = getMasteryBadge(0);
+                const topicOrder = topic.order || index + 1;
+                const questionsCount = 15;
 
-                  return (
-                    <button
-                      key={topic._id}
-                      type="button"
-                      onClick={handleStartPractice}
-                      disabled={isStarting || isImmediateStarting}
-                      className="bg-surface-0 border border-border rounded-xl p-4 sm:p-5 flex items-center justify-between gap-4 text-left transition-all duration-150 hover:border-text-secondary hover:bg-surface-1 group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
-                    >
-                      {/* Topic index & name */}
-                      <div className="flex items-center gap-3.5 flex-1 min-w-0">
-                        <span className="w-8 h-8 rounded-lg bg-surface-1 border border-border flex items-center justify-center text-xs font-semibold tabular-nums text-text-secondary shrink-0 group-hover:border-primary group-hover:text-primary transition-colors">
-                          {topicOrder}
-                        </span>
-                        <div className="min-w-0 flex-1">
-                          <h3 className="text-sm sm:text-base font-semibold text-text-primary m-0 truncate group-hover:text-primary transition-colors">
-                            {topic.name}
-                          </h3>
-                          <div className="flex items-center gap-2 mt-1">
-                            <span className="text-xs text-text-muted">
-                              Topic {topicOrder}
-                            </span>
-                            <span aria-hidden="true" className="text-border">·</span>
-                            <span className="text-xs text-text-muted tabular-nums">
-                              {questionsCount} questions pool
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Right metadata: difficulty badge, mastery bar & chevron */}
-                      <div className="flex items-center gap-4 sm:gap-6 shrink-0">
-                        <Badge variant={mastery.variant} size="sm">
-                          {mastery.label}
-                        </Badge>
-
-                        {/* Mastery Bar */}
-                        <div className="hidden md:flex flex-col items-end w-28">
-                          <div className="w-full">
-                            <ProgressBar progress={0} size="sm" variant="primary" />
-                          </div>
-                          <span className="text-[10px] text-text-muted mt-1 uppercase font-medium">
-                            0% Mastered
+                return (
+                  <button
+                    key={topic._id}
+                    type="button"
+                    onClick={handleStartPractice}
+                    disabled={isStarting || isImmediateStarting}
+                    className="w-full text-left p-4 rounded-xl border border-border bg-surface hover:bg-surface-raised hover:border-primary/40 transition-all flex items-center justify-between gap-4 group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50 shadow-xs"
+                  >
+                    {/* Left: Index badge & topic name */}
+                    <div className="flex items-center gap-3.5 flex-1 min-w-0">
+                      <span className="w-8 h-8 rounded-lg bg-surface-raised border border-border flex items-center justify-center text-xs font-bold font-mono text-text-secondary shrink-0 group-hover:bg-primary-light group-hover:text-primary group-hover:border-primary/40 transition-colors">
+                        {topicOrder}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <h3 className="text-sm sm:text-base font-semibold text-text-primary m-0 truncate group-hover:text-primary transition-colors">
+                          {topic.name}
+                        </h3>
+                        <div className="flex items-center gap-2 mt-1">
+                          <span className="text-[11px] text-text-muted">
+                            Topic #{topicOrder}
+                          </span>
+                          <span aria-hidden="true" className="text-border">·</span>
+                          <span className="text-[11px] text-text-muted tabular-nums">
+                            ~{questionsCount} question pool
                           </span>
                         </div>
-
-                        <ChevronRight
-                          size={18}
-                          className="text-text-muted group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0"
-                        />
                       </div>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
+                    </div>
 
-            {hasNextPage && (
-              <div className="flex justify-center mt-6">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => fetchNextPage()}
-                  isLoading={isFetchingNextPage}
-                  disabled={isFetchingNextPage}
-                >
-                  Load More Topics
-                </Button>
-              </div>
-            )}
-          </section>
+                    {/* Right: Badge, Mastery bar, and chevron */}
+                    <div className="flex items-center gap-4 sm:gap-6 shrink-0">
+                      <Badge variant={mastery.variant} size="sm">
+                        {mastery.label}
+                      </Badge>
 
-          {/* ── Practice Session Configuration Modal (Allows Choosing Question Count) ── */}
-          <PracticeConfigModal
-            isOpen={isConfigModalOpen}
-            onClose={() => setIsConfigModalOpen(false)}
-            courseTitle={course.title}
-            courseCode={course.code}
-            onStart={handleStartCustomSession}
-            isStarting={isStarting || isImmediateStarting}
-          />
-          <ConfirmDialog
-            isOpen={isEnrollModalOpen}
-            title="Enroll in Course"
-            message={`Would you like to enroll in ${course.code}: ${course.title}? It will be added to your study dashboard and curriculum tracking.`}
-            confirmText="Confirm Enrollment"
-            onConfirm={handleConfirmEnroll}
-            onCancel={() => setIsEnrollModalOpen(false)}
-            isPending={isEnrolling}
-          />
+                      <div className="hidden md:flex flex-col items-end w-24">
+                        <div className="w-full">
+                          <ProgressBar progress={0} size="sm" variant="primary" />
+                        </div>
+                        <span className="text-[10px] text-text-muted mt-1 uppercase font-mono font-medium">
+                          0% Mastered
+                        </span>
+                      </div>
 
-        </div>
+                      <ChevronRight
+                        size={17}
+                        className="text-text-muted group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0"
+                      />
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {hasNextPage && (
+            <div className="flex justify-center pt-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => fetchNextPage()}
+                isLoading={isFetchingNextPage}
+                disabled={isFetchingNextPage}
+                className="text-xs"
+              >
+                Load More Topics
+              </Button>
+            </div>
+          )}
+        </section>
+
+        {/* ── Practice Session Configuration Modal ── */}
+        <PracticeConfigModal
+          isOpen={isConfigModalOpen}
+          onClose={() => setIsConfigModalOpen(false)}
+          courseTitle={course.title}
+          courseCode={course.code}
+          onStart={handleStartCustomSession}
+          isStarting={isStarting || isImmediateStarting}
+        />
+        <ConfirmDialog
+          isOpen={isEnrollModalOpen}
+          title="Enroll in Course"
+          message={`Would you like to enroll in ${course.code}: ${course.title}? It will be added to your study dashboard and curriculum tracking.`}
+          confirmText="Confirm Enrollment"
+          onConfirm={handleConfirmEnroll}
+          onCancel={() => setIsEnrollModalOpen(false)}
+          isPending={isEnrolling}
+        />
+
       </div>
     </AppLayout>
   );

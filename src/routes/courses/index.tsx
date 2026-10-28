@@ -117,7 +117,7 @@ function CoursesIndex() {
   if (deptsLoading || coursesLoading) {
     return (
       <AppLayout userName={user?.name || "Student"}>
-        <div className="w-full max-w-[1440px] mx-auto space-y-6">
+        <div className="w-full space-y-6">
           <div className="space-y-2">
             <Skeleton className="h-4 w-24 rounded" />
             <Skeleton className="h-8 w-48 rounded" />
@@ -137,7 +137,7 @@ function CoursesIndex() {
   if (deptsError || coursesError) {
     return (
       <AppLayout userName={user?.name || "Student"}>
-        <div className="w-full max-w-[1440px] mx-auto py-12">
+        <div className="w-full py-12">
           <ErrorState message="We couldn't load the course catalog. Please check your connection and try again." />
         </div>
       </AppLayout>
@@ -146,7 +146,7 @@ function CoursesIndex() {
 
   return (
     <AppLayout userName={user?.name || "Student"}>
-      <div className="w-full max-w-[1440px] mx-auto space-y-6">
+      <div className="w-full space-y-6">
 
         {/* ── Page Header ── */}
         <PageHeader

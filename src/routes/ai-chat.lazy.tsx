@@ -217,7 +217,7 @@ function AIChatRoute() {
 
   return (
     <AppLayout userName={user?.name || "Student"}>
-      <div className="w-full max-w-[1440px] mx-auto h-[calc(100vh-80px)] flex flex-col pb-4">
+      <div className="w-full h-[calc(100vh-80px)] flex flex-col pb-4">
         
         {/* Two-Pane Workspace Layout */}
         <div className="flex-1 flex gap-5 min-h-0 overflow-hidden">

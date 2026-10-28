@@ -85,7 +85,7 @@ function AnalyticsRoute() {
   if (isLoading) {
     return (
       <AppLayout userName="Student">
-        <div className="w-full max-w-[1440px] mx-auto space-y-6">
+        <div className="w-full space-y-6">
           <div className="space-y-2">
             <Skeleton className="h-4 w-28 rounded" />
             <Skeleton className="h-8 w-56 rounded" />
@@ -108,7 +108,7 @@ function AnalyticsRoute() {
   if (error) {
     return (
       <AppLayout userName="Student">
-        <div className="w-full max-w-[1440px] mx-auto py-12">
+        <div className="w-full py-12">
           <ErrorState message="Failed to load performance analytics. Please verify your connection." />
         </div>
       </AppLayout>
@@ -117,7 +117,7 @@ function AnalyticsRoute() {
 
   return (
     <AppLayout userName="Student">
-      <div className="w-full max-w-[1440px] mx-auto space-y-6">
+      <div className="w-full space-y-6">
 
         {/* ── Page Header ── */}
         <PageHeader
