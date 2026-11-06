@@ -36,6 +36,7 @@ import { Route as CoursesCourseIdRouteImport } from './routes/courses/$courseId'
 import { Route as DevComponentsRouteImport } from './routes/dev.components'
 import { Route as ExamSessionIdRouteImport } from './routes/exam/$sessionId'
 import { Route as PracticeHistoryRouteImport } from './routes/practice/history'
+import { Route as PracticeSessionIdDecisionLogRouteImport } from './routes/practice_.$sessionId.decision-log'
 import { Route as PracticeSessionIdReviewRouteImport } from './routes/practice_.$sessionId.review'
 
 const ForgotPasswordLazyRouteImport = createFileRoute('/forgot-password')()
@@ -254,6 +255,16 @@ const AdminUsersUserIdLazyRoute = AdminUsersUserIdLazyRouteImport.update({
 } as any).lazy(() =>
   import('./routes/admin/users_.$userId.lazy').then((d) => d.Route),
 )
+const PracticeSessionIdDecisionLogRoute =
+  PracticeSessionIdDecisionLogRouteImport.update({
+    id: '/practice_/$sessionId/decision-log',
+    path: '/practice/$sessionId/decision-log',
+    getParentRoute: () => rootRouteImport,
+  } as any).lazy(() =>
+    import('./routes/practice_.$sessionId.decision-log.lazy').then(
+      (d) => d.Route,
+    ),
+  )
 const PracticeSessionIdReviewRoute = PracticeSessionIdReviewRouteImport.update({
   id: '/practice_/$sessionId/review',
   path: '/practice/$sessionId/review',
@@ -293,6 +304,7 @@ export interface FileRoutesByFullPath {
   '/practice/history': typeof PracticeHistoryRoute
   '/courses/': typeof CoursesIndexRoute
   '/admin/': typeof AdminIndexLazyRoute
+  '/practice/$sessionId/decision-log': typeof PracticeSessionIdDecisionLogRoute
   '/practice/$sessionId/review': typeof PracticeSessionIdReviewRoute
   '/admin/courses/$courseId': typeof AdminCoursesCourseIdLazyRoute
   '/admin/departments/$deptId': typeof AdminDepartmentsDeptIdLazyRoute
@@ -329,6 +341,7 @@ export interface FileRoutesByTo {
   '/practice/history': typeof PracticeHistoryRoute
   '/courses': typeof CoursesIndexRoute
   '/admin': typeof AdminIndexLazyRoute
+  '/practice/$sessionId/decision-log': typeof PracticeSessionIdDecisionLogRoute
   '/practice/$sessionId/review': typeof PracticeSessionIdReviewRoute
   '/admin/courses/$courseId': typeof AdminCoursesCourseIdLazyRoute
   '/admin/departments/$deptId': typeof AdminDepartmentsDeptIdLazyRoute
@@ -367,6 +380,7 @@ export interface FileRoutesById {
   '/practice/history': typeof PracticeHistoryRoute
   '/courses/': typeof CoursesIndexRoute
   '/admin/': typeof AdminIndexLazyRoute
+  '/practice_/$sessionId/decision-log': typeof PracticeSessionIdDecisionLogRoute
   '/practice_/$sessionId/review': typeof PracticeSessionIdReviewRoute
   '/admin/courses_/$courseId': typeof AdminCoursesCourseIdLazyRoute
   '/admin/departments_/$deptId': typeof AdminDepartmentsDeptIdLazyRoute
@@ -406,6 +420,7 @@ export interface FileRouteTypes {
     | '/practice/history'
     | '/courses/'
     | '/admin/'
+    | '/practice/$sessionId/decision-log'
     | '/practice/$sessionId/review'
     | '/admin/courses/$courseId'
     | '/admin/departments/$deptId'
@@ -442,6 +457,7 @@ export interface FileRouteTypes {
     | '/practice/history'
     | '/courses'
     | '/admin'
+    | '/practice/$sessionId/decision-log'
     | '/practice/$sessionId/review'
     | '/admin/courses/$courseId'
     | '/admin/departments/$deptId'
@@ -479,6 +495,7 @@ export interface FileRouteTypes {
     | '/practice/history'
     | '/courses/'
     | '/admin/'
+    | '/practice_/$sessionId/decision-log'
     | '/practice_/$sessionId/review'
     | '/admin/courses_/$courseId'
     | '/admin/departments_/$deptId'
@@ -508,6 +525,7 @@ export interface RootRouteChildren {
   ExamSessionIdRoute: typeof ExamSessionIdRoute
   PracticeHistoryRoute: typeof PracticeHistoryRoute
   CoursesIndexRoute: typeof CoursesIndexRoute
+  PracticeSessionIdDecisionLogRoute: typeof PracticeSessionIdDecisionLogRoute
   PracticeSessionIdReviewRoute: typeof PracticeSessionIdReviewRoute
 }
 
@@ -751,6 +769,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminUsersUserIdLazyRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/practice_/$sessionId/decision-log': {
+      id: '/practice_/$sessionId/decision-log'
+      path: '/practice/$sessionId/decision-log'
+      fullPath: '/practice/$sessionId/decision-log'
+      preLoaderRoute: typeof PracticeSessionIdDecisionLogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/practice_/$sessionId/review': {
       id: '/practice_/$sessionId/review'
       path: '/practice/$sessionId/review'
@@ -817,6 +842,7 @@ const rootRouteChildren: RootRouteChildren = {
   ExamSessionIdRoute: ExamSessionIdRoute,
   PracticeHistoryRoute: PracticeHistoryRoute,
   CoursesIndexRoute: CoursesIndexRoute,
+  PracticeSessionIdDecisionLogRoute: PracticeSessionIdDecisionLogRoute,
   PracticeSessionIdReviewRoute: PracticeSessionIdReviewRoute,
 }
 export const routeTree = rootRouteImport

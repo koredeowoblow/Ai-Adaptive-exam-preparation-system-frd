@@ -20,6 +20,8 @@ import {
 } from "lucide-react";
 
 const DashboardMasteryChart = React.lazy(() => import('./DashboardMasteryChart'));
+import { DailyPlanCard } from './DailyPlanCard';
+import { TargetScoreCard } from './TargetScoreCard';
 
 export interface StudentDashboardProps {
   studentId: string;
@@ -238,6 +240,12 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ studentId })
             </Button>
           </div>
         </div>
+      </div>
+
+      {/* ── Daily 20-Min Power Drill & Target Score Goal ── */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <DailyPlanCard />
+        <TargetScoreCard />
       </div>
 
       {/* ── 12-Column Responsive Layout (7 cols Left, 5 cols Right) ── */}

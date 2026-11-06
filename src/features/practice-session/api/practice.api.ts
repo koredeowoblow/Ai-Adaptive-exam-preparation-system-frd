@@ -31,6 +31,35 @@ export const practiceApi = {
     return apiClient.post(`/practice-sessions/${sessionId}/anticheat-event`, payload);
   },
 
+  submitChunkAnswers: async (sessionId: string, payload: { answers: any[] }): Promise<ApiResponse<any>> => {
+    // Resilient 409 conflict retry with backoff
+    let attempts = 0;
+    const maxAttempts = 3;
+    while (attempts < maxAttempts) {
+      try {
+        return await apiClient.post(`/practice-sessions/${sessionId}/submit-chunk`, payload);
+      } catch (err: any) {
+        attempts++;
+        const status = err?.response?.status;
+        if (status === 409 && attempts < maxAttempts) {
+          const delayMs = attempts * 400;
+          await new Promise((resolve) => setTimeout(resolve, delayMs));
+          continue;
+        }
+        throw err;
+      }
+    }
+    return apiClient.post(`/practice-sessions/${sessionId}/submit-chunk`, payload);
+  },
+
+  getSessionSummary: async (sessionId: string): Promise<ApiResponse<any>> => {
+    return apiClient.get(`/practice-sessions/${sessionId}/summary`);
+  },
+
+  getSessionDecisionLog: async (sessionId: string): Promise<ApiResponse<any>> => {
+    return apiClient.get(`/practice-sessions/${sessionId}/decision-log`);
+  },
+
   submitBatchAnswers: async (sessionId: string, payload: any): Promise<ApiResponse<any>> => {
     return apiClient.post(`/practice-sessions/${sessionId}/submit-batch`, payload);
   },

@@ -40,6 +40,9 @@ import { SocraticTutorDrawer } from "../features/practice-session/components/Soc
 import { CognitiveAutopsyModal } from "../features/practice-session/components/CognitiveAutopsyModal";
 import { CohortCompetencyRadar } from "../features/analytics/components/CohortCompetencyRadar";
 import { ExplainBetterWidget } from "../features/practice-session/components/ExplainBetterWidget";
+import { TutorExplanationPanel } from "../features/practice-session/components/TutorExplanationPanel";
+import { practiceApi } from "../features/practice-session/api/practice.api";
+import { Compass } from "lucide-react";
 
 export const Route = createLazyFileRoute("/practice_/$sessionId/review")({
   component: SessionReviewRoute,
@@ -67,6 +70,21 @@ function SessionReviewRoute() {
   const { data: responseData, isLoading, error, isFetching } = usePracticeSession(sessionId);
   const { mutate: requestExplanation } = useRequestMcqExplanation(sessionId);
   const [pendingExplanations, setPendingExplanations] = React.useState<Set<string>>(new Set());
+  const [summaryData, setSummaryData] = React.useState<any>(null);
+
+  React.useEffect(() => {
+    let mounted = true;
+    practiceApi.getSessionSummary(sessionId)
+      .then((res: any) => {
+        if (mounted && res?.data) {
+          setSummaryData(res.data);
+        }
+      })
+      .catch((err) => {
+        console.warn('Could not fetch enhanced session summary:', err);
+      });
+    return () => { mounted = false; };
+  }, [sessionId]);
 
   const rawQuestions = responseData?.session?.questionsServed;
   const questions: any[] = React.useMemo(() => rawQuestions ?? [], [rawQuestions]);
@@ -357,6 +375,57 @@ function SessionReviewRoute() {
                 <span>Trust Score: <strong className="text-white">{integrityScore}/100</strong></span>
               </div>
             </div>
+
+            {/* Enhanced Predicted Score & Grade Band Row */}
+            {summaryData?.predictedScore && (
+              <div className="flex flex-wrap items-center gap-3 pt-1 border-t border-white/10">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs text-slate-300">Predicted Score:</span>
+                  <span className="font-bold text-white font-mono text-sm">{summaryData.predictedScore}%</span>
+                  {summaryData.confidenceRange && (
+                    <span className="text-[11px] text-slate-400 font-mono">
+                      [{summaryData.confidenceRange.min}% - {summaryData.confidenceRange.max}%]
+                    </span>
+                  )}
+                </div>
+
+                {summaryData.gradeBand && (
+                  <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                    Grade {summaryData.gradeBand.letter} ({summaryData.gradeBand.gradePoint} GP) · {summaryData.gradeBand.remark}
+                  </span>
+                )}
+
+                {summaryData.scoreDelta !== null && summaryData.scoreDelta !== undefined && (
+                  <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${
+                    summaryData.scoreDelta >= 0
+                      ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                      : 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
+                  }`}>
+                    {summaryData.scoreDelta >= 0 ? `+${summaryData.scoreDelta}` : summaryData.scoreDelta} marks vs previous
+                  </span>
+                )}
+
+                <div className="ml-auto">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => navigate({ to: `/practice/${sessionId}/decision-log` as any })}
+                    className="text-xs bg-white/10 hover:bg-white/20 text-white border-white/20 flex items-center gap-1.5"
+                  >
+                    <Compass size={14} />
+                    View Decision Log
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {/* Pedagogical Feedback Note */}
+            {summaryData?.feedback && (
+              <div className="p-3 rounded-xl bg-black/40 border border-white/10 text-xs text-slate-200 leading-relaxed backdrop-blur-sm">
+                <strong className="text-primary-light block mb-0.5">Pedagogical Feedback:</strong>
+                <span>{summaryData.feedback}</span>
+              </div>
+            )}
 
             {/* One-Line Diagnostic Takeaway */}
             {takeaway && (
@@ -920,6 +989,20 @@ function SessionReviewRoute() {
                     />
                   </div>
                 )}
+
+                {/* Grounded Adaptive AI Tutor Layer with the 3 Level Buttons */}
+                <div className="pt-3 border-t border-border/60">
+                  <TutorExplanationPanel
+                    questionId={String((q as any)._id || (q as any).questionId || '')}
+                    studentAnswer={
+                      ans.writtenAnswer ||
+                      (ans.selectedAnswer && Array.isArray(q.options)
+                        ? (q.options.find((o: any) => o.id === ans.selectedAnswer)?.text || ans.selectedAnswer)
+                        : String(ans.selectedAnswer || ''))
+                    }
+                    initialExplanation={q.explanation || ans.aiExplanation || ans.theoryFeedback}
+                  />
+                </div>
               </Card>
             );
           })()}
