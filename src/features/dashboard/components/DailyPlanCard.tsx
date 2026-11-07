@@ -86,7 +86,7 @@ export const DailyPlanCard: React.FC = () => {
   const countdown = plan.countdown;
 
   return (
-    <Card className="p-5 border border-primary/20 bg-linear-to-br from-surface-0 to-primary/5 rounded-2xl shadow-xs space-y-4">
+    <Card className="p-5 border border-primary/20 bg-gradient-to-br from-surface-0 to-primary/5 rounded-2xl shadow-xs space-y-4">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
@@ -95,9 +95,9 @@ export const DailyPlanCard: React.FC = () => {
           </div>
           <div>
             <h3 className="font-bold text-text-primary text-base flex items-center gap-2">
-              Today's 20-Min Power Sitting
+              Daily Practice Plan
               <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary/10 text-primary">
-                Daily Drill
+                Daily Focus
               </span>
             </h3>
             <p className="text-xs text-text-secondary">Targeted concept reinforcement & spaced repetition recall</p>
@@ -160,7 +160,7 @@ export const DailyPlanCard: React.FC = () => {
                 onClick={() => toggleTask(task.id)}
                 className={`flex items-start gap-3 p-2.5 rounded-xl border text-xs cursor-pointer transition-all ${
                   isChecked
-                    ? 'bg-emerald-500/5 border-emerald-500/20 text-emerald-800 line-through opacity-80'
+                    ? 'bg-emerald-500/5 border-emerald-500/20 text-emerald-800 dark:text-emerald-300 line-through opacity-80'
                     : 'bg-surface-0 border-border text-text-secondary hover:border-primary/40'
                 }`}
               >

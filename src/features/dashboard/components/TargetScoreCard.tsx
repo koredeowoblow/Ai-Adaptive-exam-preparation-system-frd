@@ -76,7 +76,7 @@ export const TargetScoreCard: React.FC = () => {
           <div>
             <h3 className="font-bold text-text-primary text-base flex items-center gap-2">
               Target Score Goal
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600">
+              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                 Grade {data.targetGrade || 'A'}
               </span>
             </h3>
@@ -155,16 +155,16 @@ export const TargetScoreCard: React.FC = () => {
               <span className="text-xs text-text-tertiary">/ {targetScore}% target</span>
             </div>
             <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${
-              targetReached ? 'bg-emerald-500/10 text-emerald-600' : 'bg-primary/10 text-primary'
+              targetReached ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30' : 'bg-primary/10 text-primary border border-primary/25'
             }`}>
               {targetReached ? 'Goal Achieved!' : `${Math.round(marksRemaining)} marks to goal`}
             </span>
           </div>
 
           {/* Progress Bar */}
-          <div className="w-full bg-surface-2 h-2.5 rounded-full overflow-hidden">
+          <div className="w-full bg-surface-2 h-2.5 rounded-full overflow-hidden border border-border/40">
             <div
-              className="bg-linear-to-r from-primary to-emerald-500 h-full rounded-full transition-all duration-500"
+              className="bg-gradient-to-r from-primary to-emerald-500 h-full rounded-full transition-all duration-500"
               style={{ width: `${progressPercent}%` }}
             />
           </div>

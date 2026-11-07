@@ -220,7 +220,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ studentId })
             <p className="text-xs sm:text-sm text-text-secondary m-0 leading-normal line-clamp-1">
               {focusTopic ? (
                 <>
-                  Recommended focus based on calibration score ({Math.round(focusTopic.elo)} mastery). Reinforce understanding now.
+                  Recommended focus based on your current progress ({Math.round(focusTopic.elo)} mastery). Practice now to boost your score.
                 </>
               ) : (
                 "Reinforce your understanding with personalized questions tailored to your skill level."

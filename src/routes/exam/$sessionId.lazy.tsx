@@ -1049,7 +1049,7 @@ function ExamSessionRoute() {
                     Assessment Submitted!
                   </h3>
                   <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">
-                    Your answers have been securely logged. Score calculation, theory grading, and psychometric Elo calibration are processing in the background.
+                    Great work! Your answers are submitted safely. Your scores, detailed feedback, and mastery updates are being prepared.
                   </p>
                 </div>
 

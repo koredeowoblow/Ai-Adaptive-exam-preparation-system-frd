@@ -266,22 +266,22 @@ function SessionReviewRoute() {
 
             <div className="space-y-2">
               <h2 className="text-xl sm:text-2xl font-black text-text-primary tracking-tight">
-                Grading & Score Calculation in Progress
+                Calculating Your Results...
               </h2>
               <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">
-                Your responses have been securely received. Our psychometric evaluation engine is actively grading answers, updating your Elo ratings, and compiling your diagnostic score snapshot.
+                Your answers have been securely received. We are evaluating your responses, updating your mastery progress, and preparing your personalized review.
               </p>
             </div>
 
             {/* Live Multi-Stage Progress Stepper */}
             <div className="p-4 rounded-2xl bg-surface-1 border border-border/80 text-left space-y-3">
               <div className="flex items-center gap-3">
-                <div className="w-6 h-6 rounded-full bg-emerald-500/15 text-emerald-600 flex items-center justify-center font-bold text-xs shrink-0">
+                <div className="w-6 h-6 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-xs shrink-0">
                   <CheckCircle2 size={14} />
                 </div>
                 <div className="text-xs">
-                  <strong className="text-text-primary block">1. Answers Received & Logged</strong>
-                  <span className="text-text-tertiary">All submissions safely preserved in database</span>
+                  <strong className="text-text-primary block">1. Answers Recorded</strong>
+                  <span className="text-text-tertiary">All submissions safely saved</span>
                 </div>
               </div>
 
@@ -290,8 +290,8 @@ function SessionReviewRoute() {
                   <Loader2 size={13} className="animate-spin text-primary" />
                 </div>
                 <div className="text-xs">
-                  <strong className="text-primary block">2. Scoring & Psychometric Calibration</strong>
-                  <span className="text-text-tertiary">AI evaluation and multi-topic Elo vector updates</span>
+                  <strong className="text-primary block">2. Scoring & Analysis</strong>
+                  <span className="text-text-tertiary">Calculating your topic performance and accuracy</span>
                 </div>
               </div>
 
@@ -300,8 +300,8 @@ function SessionReviewRoute() {
                   3
                 </div>
                 <div className="text-xs">
-                  <strong className="text-text-secondary block">3. Performance Delta & Score Snapshot</strong>
-                  <span className="text-text-tertiary">Compiling percentile ranks and diagnostic feedback</span>
+                  <strong className="text-text-secondary block">3. Personal Recommendations</strong>
+                  <span className="text-text-tertiary">Preparing targeted review and tips</span>
                 </div>
               </div>
             </div>
@@ -491,7 +491,7 @@ function SessionReviewRoute() {
                     className="text-xs bg-white/10 hover:bg-white/20 text-white border-white/20 flex items-center gap-1.5"
                   >
                     <Compass size={14} />
-                    View Decision Log
+                    Why These Questions? (Engine Insights)
                   </Button>
                 </div>
               </div>
@@ -500,7 +500,7 @@ function SessionReviewRoute() {
             {/* Pedagogical Feedback Note */}
             {summaryData?.feedback && (
               <div className="p-3 rounded-xl bg-black/40 border border-white/10 text-xs text-slate-200 leading-relaxed backdrop-blur-sm">
-                <strong className="text-primary-light block mb-0.5">Pedagogical Feedback:</strong>
+                <strong className="text-sky-300 block mb-0.5">Tutor Feedback & Next Steps:</strong>
                 <span>{summaryData.feedback}</span>
               </div>
             )}
@@ -555,7 +555,7 @@ function SessionReviewRoute() {
                     {incorrectIndices.length} missed question{incorrectIndices.length === 1 ? '' : 's'} added to your Spaced Repetition Deck
                   </p>
                   <p className="text-[11px] sm:text-xs text-text-secondary leading-snug">
-                    Queued into Box 1 (Leitner system) for daily reinforcement and long-term retention.
+                    Saved to your review deck so you can quickly practice and master these concepts.
                   </p>
                 </div>
               </div>
@@ -727,7 +727,7 @@ function SessionReviewRoute() {
 
                           {isChosen && (
                             <Badge variant={isCorrectOpt ? "success" : "danger"} size="sm">
-                              Your Answer
+                              {isCorrectOpt ? "Your Answer (Correct)" : "Your Answer"}
                             </Badge>
                           )}
                           {isCorrectOpt && !isChosen && (

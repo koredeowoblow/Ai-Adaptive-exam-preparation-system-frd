@@ -92,17 +92,17 @@ function PracticeDecisionLogRoute() {
   const getBucketColor = (bucket: string) => {
     switch (bucket) {
       case 'optimal':
-        return 'bg-emerald-500/10 text-emerald-700 border-emerald-500/30';
+        return 'bg-emerald-500/10 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border-emerald-500/30';
       case 'above':
-        return 'bg-purple-500/10 text-purple-700 border-purple-500/30';
+        return 'bg-purple-500/10 dark:bg-purple-950/40 text-purple-800 dark:text-purple-300 border-purple-500/30';
       case 'explore':
-        return 'bg-blue-500/10 text-blue-700 border-blue-500/30';
+        return 'bg-blue-500/10 dark:bg-blue-950/40 text-blue-800 dark:text-blue-300 border-blue-500/30';
       case 'confidence_builder':
-        return 'bg-amber-500/10 text-amber-700 border-amber-500/30';
+        return 'bg-amber-500/10 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 border-amber-500/30';
       case 'leitner_review':
-        return 'bg-indigo-500/10 text-indigo-700 border-indigo-500/30';
+        return 'bg-indigo-500/10 dark:bg-indigo-950/40 text-indigo-800 dark:text-indigo-300 border-indigo-500/30';
       default:
-        return 'bg-gray-500/10 text-gray-700 border-gray-500/30';
+        return 'bg-slate-500/10 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border-slate-500/30';
     }
   };
 
@@ -124,21 +124,21 @@ function PracticeDecisionLogRoute() {
               </Button>
               <span className="text-xs text-text-tertiary">•</span>
               <span className="text-xs font-mono text-primary uppercase font-bold tracking-wider">
-                Audit Trail
+                Adaptive Journey
               </span>
             </div>
             <h1 className="text-2xl font-black text-text-primary flex items-center gap-2">
-              Adaptive Selection Decision Log
+              Adaptive Question Selection Rationale
             </h1>
-            <p className="text-xs text-text-secondary">
-              Algorithmic rationale for every question served in session{' '}
-              <span className="font-mono">{sessionId.slice(-8)}</span>
+            <p className="text-xs sm:text-sm text-text-secondary">
+              See exactly why each question was chosen to match your current mastery level and optimize retention in session{' '}
+              <span className="font-mono font-medium">{sessionId.slice(-8)}</span>
             </p>
           </div>
 
           <div className="flex items-center gap-2">
             <span className="text-xs font-semibold px-3 py-1 rounded-full bg-surface-2 text-text-secondary border border-border">
-              Strategy: <strong className="text-text-primary uppercase">{strategy}</strong>
+              Engine Mode: <strong className="text-text-primary uppercase">{strategy}</strong>
             </span>
           </div>
         </div>
@@ -147,34 +147,34 @@ function PracticeDecisionLogRoute() {
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <Card className="p-4 border border-border rounded-2xl">
             <span className="text-[10px] font-bold text-text-tertiary uppercase tracking-wider block mb-1">
-              Decisions Logged
+              Total Questions
             </span>
             <span className="text-2xl font-black text-text-primary">{totalDecisions}</span>
           </Card>
 
           <Card className="p-4 border border-border rounded-2xl">
             <span className="text-[10px] font-bold text-text-tertiary uppercase tracking-wider block mb-1">
-              Optimal 70% Target
+              Target Challenge (70% Target)
             </span>
-            <span className="text-2xl font-black text-emerald-600">
+            <span className="text-2xl font-black text-emerald-600 dark:text-emerald-400">
               {bucketBreakdown?.optimal || 0}
             </span>
           </Card>
 
           <Card className="p-4 border border-border rounded-2xl">
             <span className="text-[10px] font-bold text-text-tertiary uppercase tracking-wider block mb-1">
-              Confidence Builders
+              Confidence Boosters
             </span>
-            <span className="text-2xl font-black text-amber-600">
+            <span className="text-2xl font-black text-amber-600 dark:text-amber-400">
               {auditHighlights?.confidenceBuildersTriggered || 0}
             </span>
           </Card>
 
           <Card className="p-4 border border-border rounded-2xl">
             <span className="text-[10px] font-bold text-text-tertiary uppercase tracking-wider block mb-1">
-              Rotation Interventions
+              Topic Rotations (Anti-Fatigue)
             </span>
-            <span className="text-2xl font-black text-blue-600">
+            <span className="text-2xl font-black text-blue-600 dark:text-blue-400">
               {auditHighlights?.rotationGuardInterventions || 0}
             </span>
           </Card>
@@ -231,15 +231,15 @@ function PracticeDecisionLogRoute() {
                 {/* Metrics & Rationale */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 text-xs">
                   <div className="p-2 bg-surface-1 rounded-lg">
-                    <span className="text-[10px] text-text-tertiary uppercase block">Student Elo</span>
+                    <span className="text-[10px] text-text-tertiary uppercase block">Your Mastery Level</span>
                     <strong className="font-mono text-text-primary">{Math.round(d.studentElo)}</strong>
                   </div>
                   <div className="p-2 bg-surface-1 rounded-lg">
-                    <span className="text-[10px] text-text-tertiary uppercase block">Target Engine Elo</span>
+                    <span className="text-[10px] text-text-tertiary uppercase block">Target Challenge</span>
                     <strong className="font-mono text-primary">{Math.round(d.targetElo)}</strong>
                   </div>
                   <div className="p-2 bg-surface-1 rounded-lg">
-                    <span className="text-[10px] text-text-tertiary uppercase block">Question Difficulty</span>
+                    <span className="text-[10px] text-text-tertiary uppercase block">Question Challenge</span>
                     <strong className="font-mono text-text-primary">{Math.round(d.questionElo)}</strong>
                   </div>
                 </div>
@@ -247,7 +247,7 @@ function PracticeDecisionLogRoute() {
                 {/* Selection Rationale */}
                 <div className="p-2.5 bg-primary/5 border-l-2 border-primary rounded-r-lg text-xs text-text-secondary">
                   <strong className="text-[10px] text-primary uppercase block font-bold mb-0.5">
-                    Engine Selection Rationale:
+                    Why you received this question:
                   </strong>
                   <span>{d.reason}</span>
                 </div>
