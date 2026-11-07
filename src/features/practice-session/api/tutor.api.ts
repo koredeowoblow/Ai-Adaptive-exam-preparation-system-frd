@@ -13,6 +13,12 @@ export interface TutorExplanationData {
   explanation: string;
   keyTakeaway?: string;
   steps?: string[];
+  similarQuestion?: {
+    questionText: string;
+    options: Array<{ id: string; text: string }>;
+    correctAnswer: string;
+    explanation: string;
+  };
   mistakePatternTip?: string;
   remainingDailyQuota: number;
 }
