@@ -9,7 +9,22 @@ import { Skeleton } from "../../shared/components/Skeleton";
 import { ErrorState } from "../../shared/components/ErrorState";
 import { EmptyState } from "../../shared/components/EmptyState";
 import { Button } from "../../shared/components/Button";
-import { ChevronLeft, ChevronRight, Loader2, AlertTriangle, ShieldAlert, Maximize2, Check, Flag, Timer, WifiOff } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Loader2,
+  AlertTriangle,
+  ShieldAlert,
+  Maximize2,
+  Check,
+  CheckCircle2,
+  Flag,
+  Timer,
+  WifiOff,
+  Sparkles,
+  Home,
+  History,
+} from "lucide-react";
 import { useAntiCheat } from "../../features/practice-session/hooks/useAntiCheat";
 import { IntegrityWarningBanner } from "../../features/practice-session/components/IntegrityWarningBanner";
 import { ExamNoticeModal } from "../../features/practice-session/components/ExamNoticeModal";
@@ -110,6 +125,9 @@ function ExamSessionRoute() {
     return {};
   });
   const [confirmState, setConfirmState] = React.useState({ isOpen: false, message: '' });
+  const [showSubmittedModal, setShowSubmittedModal] = React.useState(false);
+  const [isSubmittingLocal, setIsSubmittingLocal] = React.useState(false);
+  const isSubmittingRef = React.useRef(false);
   const [flaggedIds, setFlaggedIds] = React.useState<Set<string>>(() => {
     try {
       if (typeof window !== 'undefined') {
@@ -395,7 +413,53 @@ function ExamSessionRoute() {
     setCurrentIndex(index);
   }, [saveCurrentTime, flushCurrentDraft]);
 
+  // Keyboard navigation & quick option selection (1-4 or A-D)
+  React.useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement;
+      if (target && (target.tagName === 'TEXTAREA' || target.tagName === 'INPUT' || target.isContentEditable)) {
+        return;
+      }
+      if (isSubmitting || isSubmittingLocal) return;
+
+      const key = e.key.toUpperCase();
+      if (activeQuestionObj?.type === 'MULTIPLE_CHOICE' && Array.isArray(activeQuestionObj.options)) {
+        let optionLetter = key;
+        if (key === '1') optionLetter = 'A';
+        else if (key === '2') optionLetter = 'B';
+        else if (key === '3') optionLetter = 'C';
+        else if (key === '4') optionLetter = 'D';
+
+        const matchedOption = activeQuestionObj.options.find(
+          (opt: any) => opt.id?.toUpperCase() === optionLetter
+        );
+        if (matchedOption) {
+          e.preventDefault();
+          handleOptionSelect(matchedOption.id);
+        }
+      }
+
+      if (e.key === 'ArrowRight' && currentIndex < questionsList.length - 1) {
+        e.preventDefault();
+        handleNext();
+      } else if (e.key === 'ArrowLeft' && currentIndex > 0) {
+        e.preventDefault();
+        handlePrev();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [activeQuestionObj, handleOptionSelect, handleNext, handlePrev, currentIndex, questionsList.length, isSubmitting, isSubmittingLocal]);
+
   const processSubmission = React.useCallback((answersToSubmit: Record<string, AnswerState>) => {
+    // Strict Double-Click Prevention Guard
+    if (isSubmittingRef.current || isSubmitting || isSubmittingLocal) {
+      return;
+    }
+    isSubmittingRef.current = true;
+    setIsSubmittingLocal(true);
+
     const payload = {
       answers: questionsList.map((q: any) => {
         const qId = typeof q.questionId === 'object' ? q.questionId?._id : q.questionId;
@@ -419,6 +483,8 @@ function ExamSessionRoute() {
       } catch {
         // ignore
       }
+      setIsSubmittingLocal(false);
+      isSubmittingRef.current = false;
       toast.warning("You are currently offline. Your exam has been safely preserved locally and will automatically submit as soon as internet reconnects.");
       return;
     }
@@ -432,15 +498,19 @@ function ExamSessionRoute() {
         } catch {
           // Ignore storage cleanup failure
         }
-        toast.success("Exam submitted successfully");
-        navigate({ to: `/practice/$sessionId/review`, params: { sessionId } });
+        setIsSubmittingLocal(false);
+        isSubmittingRef.current = false;
+        toast.success("Exam submitted successfully!");
+        setShowSubmittedModal(true);
       },
       onError: (err: any) => {
+        setIsSubmittingLocal(false);
+        isSubmittingRef.current = false;
         const message = err?.response?.data?.message || err?.message || "Failed to submit exam. Please try again.";
         toast.error(message);
       }
     });
-  }, [questionsList, submitBatchAnswers, navigate, sessionId, flushAntiCheatEvents]);
+  }, [questionsList, submitBatchAnswers, sessionId, flushAntiCheatEvents, isSubmitting, isSubmittingLocal]);
 
   const handleSubmit = React.useCallback(() => {
     flushCurrentDraft();
@@ -719,7 +789,14 @@ function ExamSessionRoute() {
             {/* Mobile-only timer and submit button in top row */}
             <div className="flex md:hidden items-center gap-2 shrink-0">
               <ExamTimer ref={timerRef} />
-              <Button variant="accent" size="sm" onClick={handleSubmit} isLoading={isSubmitting}>
+              <Button
+                variant="accent"
+                size="sm"
+                onClick={handleSubmit}
+                disabled={isSubmitting || isSubmittingLocal}
+                isLoading={isSubmitting || isSubmittingLocal}
+                className="font-bold bg-emerald-600 hover:bg-emerald-700 text-white"
+              >
                 Submit
               </Button>
             </div>
@@ -739,11 +816,26 @@ function ExamSessionRoute() {
           {/* Right: Timer and Submit on md and up */}
           <div className="hidden md:flex items-center gap-3 shrink-0">
             <ExamTimer ref={timerRef} />
-            <Button variant="accent" size="sm" onClick={handleSubmit} isLoading={isSubmitting}>
+            <Button
+              variant="accent"
+              size="sm"
+              onClick={handleSubmit}
+              disabled={isSubmitting || isSubmittingLocal}
+              isLoading={isSubmitting || isSubmittingLocal}
+              className="font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs"
+            >
               Submit
             </Button>
           </div>
 
+        </div>
+
+        {/* Dynamic Assessment Completion Progress Bar */}
+        <div className="w-full h-1 bg-border/40 overflow-hidden">
+          <div
+            className="h-full bg-primary transition-all duration-300 ease-out"
+            style={{ width: `${Math.round(((currentIndex + 1) / Math.max(1, questionsList.length)) * 100)}%` }}
+          />
         </div>
       </header>
 
@@ -869,18 +961,28 @@ function ExamSessionRoute() {
             />
           )}
 
-          {/* Bottom Question Controls */}
-          <div className="flex items-center justify-between pt-5 border-t border-border mt-8 flex-wrap gap-3">
-            <Button variant="outline" size="sm" disabled={currentIndex === 0} onClick={handlePrev} className="text-xs">
+          {/* Bottom Question Controls & Modern Floating Action Dock */}
+          <div className="sticky bottom-4 z-20 mt-8 rounded-2xl bg-surface-0/95 backdrop-blur-md border border-border/80 p-3 sm:p-4 shadow-lg flex items-center justify-between gap-3 flex-wrap">
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={currentIndex === 0 || isSubmitting || isSubmittingLocal}
+              onClick={handlePrev}
+              className="text-xs font-medium px-3.5"
+            >
               <ChevronLeft size={15} className="mr-1" /> Previous
             </Button>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5">
               <span className="text-xs sm:text-sm font-semibold text-text-secondary font-mono">
-                Question {currentIndex + 1} of {questionsList.length} ({answeredCount} answered)
+                {currentIndex + 1} / {questionsList.length}
+                <span className="hidden sm:inline text-text-tertiary ml-1 font-normal">
+                  ({answeredCount} answered)
+                </span>
               </span>
               <button
                 type="button"
+                disabled={isSubmitting || isSubmittingLocal}
                 onClick={() => toggleFlag(activeQuestionId)}
                 title={flaggedIds.has(activeQuestionId) ? "Remove flag" : "Flag question for review"}
                 className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
@@ -894,30 +996,103 @@ function ExamSessionRoute() {
               </button>
             </div>
 
-            <Button
-              variant="primary"
-              size="sm"
-              disabled={currentIndex === questionsList.length - 1}
-              onClick={handleNext}
-              className="text-xs"
-            >
-              Next <ChevronRight size={15} className="ml-1" />
-            </Button>
+            {currentIndex < questionsList.length - 1 ? (
+              <Button
+                variant="primary"
+                size="sm"
+                disabled={isSubmitting || isSubmittingLocal}
+                onClick={handleNext}
+                className="text-xs font-semibold px-4"
+              >
+                Next <ChevronRight size={15} className="ml-1" />
+              </Button>
+            ) : (
+              <Button
+                variant="accent"
+                size="sm"
+                disabled={isSubmitting || isSubmittingLocal}
+                isLoading={isSubmitting || isSubmittingLocal}
+                onClick={handleSubmit}
+                className="text-xs font-bold px-4 bg-emerald-600 hover:bg-emerald-700 text-white ring-2 ring-emerald-500/30 shadow-md flex items-center gap-1.5"
+              >
+                <CheckCircle2 size={14} />
+                <span>Submit Assessment</span>
+              </Button>
+            )}
           </div>
 
+          {/* Submission Confirmation Dialog */}
           <ConfirmDialog
             isOpen={confirmState.isOpen}
-            title="Submit Exam?"
+            title="Submit Assessment?"
             message={confirmState.message}
-            confirmText="Submit Anyway"
+            confirmText="Submit Now"
             cancelText="Keep Working"
             onCancel={() => setConfirmState(s => ({ ...s, isOpen: false }))}
             onConfirm={() => {
               setConfirmState(s => ({ ...s, isOpen: false }));
               processSubmission(answersMap);
             }}
-            isPending={isSubmitting}
+            isPending={isSubmitting || isSubmittingLocal}
           />
+
+          {/* Post-Submission "Check Score Later" or "View Live" Dialog */}
+          {showSubmittedModal && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+              <div className="bg-surface-0 border border-border rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl text-center space-y-5 animate-in zoom-in-95 duration-200">
+                <div className="w-16 h-16 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 mx-auto flex items-center justify-center ring-8 ring-emerald-500/5 shadow-xs">
+                  <CheckCircle2 size={36} />
+                </div>
+
+                <div className="space-y-2">
+                  <h3 className="text-xl font-bold text-text-primary">
+                    Assessment Submitted!
+                  </h3>
+                  <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">
+                    Your answers have been securely logged. Score calculation, theory grading, and psychometric Elo calibration are processing in the background.
+                  </p>
+                </div>
+
+                <div className="p-3.5 rounded-2xl bg-surface-1 border border-border/80 text-xs text-text-secondary leading-relaxed text-left flex items-start gap-2.5">
+                  <Sparkles size={16} className="text-primary shrink-0 mt-0.5" />
+                  <span>
+                    <strong>Flexible options:</strong> You can view your live score now, or safely return to your dashboard and check back whenever you like!
+                  </span>
+                </div>
+
+                <div className="space-y-2.5 pt-2">
+                  <Button
+                    variant="primary"
+                    size="md"
+                    className="w-full flex items-center justify-center gap-2 font-bold py-2.5"
+                    onClick={() => navigate({ to: `/practice/${sessionId}/review` as any })}
+                  >
+                    <span>View Live Score & Review</span>
+                    <ChevronRight size={16} />
+                  </Button>
+
+                  <Button
+                    variant="outline"
+                    size="md"
+                    className="w-full flex items-center justify-center gap-2 text-xs font-semibold py-2.5"
+                    onClick={() => navigate({ to: '/dashboard' as any })}
+                  >
+                    <Home size={15} />
+                    <span>Check Later — Go to Dashboard</span>
+                  </Button>
+
+                  <button
+                    type="button"
+                    className="text-xs text-text-tertiary hover:text-text-primary transition-colors pt-1 inline-flex items-center gap-1 font-medium cursor-pointer"
+                    onClick={() => navigate({ to: '/practice/history' as any })}
+                  >
+                    <History size={13} />
+                    <span>View in Practice History</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </main>
     </div>

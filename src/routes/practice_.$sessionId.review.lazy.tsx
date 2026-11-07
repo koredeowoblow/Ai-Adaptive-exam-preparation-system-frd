@@ -34,6 +34,9 @@ import {
   X,
   Bot,
   Brain,
+  RotateCcw,
+  Home,
+  History,
 } from "lucide-react";
 import type { Question } from "../types/question.types";
 import { SocraticTutorDrawer } from "../features/practice-session/components/SocraticTutorDrawer";
@@ -67,7 +70,7 @@ function SessionReviewRoute() {
   const [isBreakdownOpen, setIsBreakdownOpen] = React.useState(false);
   const [isHelpOpen, setIsHelpOpen] = React.useState(false);
   const questionCardRef = React.useRef<HTMLDivElement>(null);
-  const { data: responseData, isLoading, error, isFetching } = usePracticeSession(sessionId);
+  const { data: responseData, isLoading, error, isFetching, refetch } = usePracticeSession(sessionId);
   const { mutate: requestExplanation } = useRequestMcqExplanation(sessionId);
   const [pendingExplanations, setPendingExplanations] = React.useState<Set<string>>(new Set());
   const [summaryData, setSummaryData] = React.useState<any>(null);
@@ -255,17 +258,92 @@ function SessionReviewRoute() {
   if (sessionData?.status === 'PENDING_GRADING') {
     return (
       <AppLayout>
-        <div className="w-full min-h-[60vh] flex items-center justify-center p-6">
-          <Card className="max-w-md w-full p-8 text-center space-y-4">
-            <div className="w-14 h-14 mx-auto rounded-2xl bg-primary-light text-primary flex items-center justify-center">
-              <Loader2 className="animate-spin" size={28} />
+        <div className="w-full min-h-[70vh] flex items-center justify-center p-4 sm:p-6">
+          <Card className="max-w-lg w-full p-6 sm:p-8 text-center space-y-6 rounded-3xl border border-border shadow-xl">
+            <div className="w-16 h-16 mx-auto rounded-2xl bg-primary/10 text-primary flex items-center justify-center ring-8 ring-primary/5">
+              <Loader2 className="animate-spin text-primary" size={32} />
             </div>
-            <h2 className="text-xl font-bold text-text-primary">
-              Grading in Progress
-            </h2>
-            <p className="text-xs text-text-muted leading-relaxed">
-              Your exam has been submitted and is currently being evaluated by the AI grader. Your results and detailed feedback will appear here shortly.
-            </p>
+
+            <div className="space-y-2">
+              <h2 className="text-xl sm:text-2xl font-black text-text-primary tracking-tight">
+                Grading & Score Calculation in Progress
+              </h2>
+              <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">
+                Your responses have been securely received. Our psychometric evaluation engine is actively grading answers, updating your Elo ratings, and compiling your diagnostic score snapshot.
+              </p>
+            </div>
+
+            {/* Live Multi-Stage Progress Stepper */}
+            <div className="p-4 rounded-2xl bg-surface-1 border border-border/80 text-left space-y-3">
+              <div className="flex items-center gap-3">
+                <div className="w-6 h-6 rounded-full bg-emerald-500/15 text-emerald-600 flex items-center justify-center font-bold text-xs shrink-0">
+                  <CheckCircle2 size={14} />
+                </div>
+                <div className="text-xs">
+                  <strong className="text-text-primary block">1. Answers Received & Logged</strong>
+                  <span className="text-text-tertiary">All submissions safely preserved in database</span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <div className="w-6 h-6 rounded-full bg-primary/15 text-primary flex items-center justify-center font-bold text-xs shrink-0">
+                  <Loader2 size={13} className="animate-spin text-primary" />
+                </div>
+                <div className="text-xs">
+                  <strong className="text-primary block">2. Scoring & Psychometric Calibration</strong>
+                  <span className="text-text-tertiary">AI evaluation and multi-topic Elo vector updates</span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3 opacity-60">
+                <div className="w-6 h-6 rounded-full bg-surface-2 text-text-tertiary flex items-center justify-center font-bold text-xs shrink-0">
+                  3
+                </div>
+                <div className="text-xs">
+                  <strong className="text-text-secondary block">3. Performance Delta & Score Snapshot</strong>
+                  <span className="text-text-tertiary">Compiling percentile ranks and diagnostic feedback</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-800 dark:text-amber-300 text-left flex items-start gap-2.5">
+              <ClockAlert size={16} className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+              <span>
+                <strong>No need to wait:</strong> This page will automatically update once scoring finishes. You can also safely check your score later from your <strong>Dashboard</strong> or <strong>Practice History</strong>!
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <Button
+                variant="primary"
+                onClick={() => navigate({ to: '/dashboard' as any })}
+                className="w-full flex items-center justify-center gap-2 text-xs font-bold py-2.5"
+              >
+                <Home size={15} />
+                <span>Go to Dashboard</span>
+              </Button>
+
+              <Button
+                variant="outline"
+                onClick={() => navigate({ to: '/practice/history' as any })}
+                className="w-full flex items-center justify-center gap-2 text-xs font-semibold py-2.5"
+              >
+                <History size={15} />
+                <span>View History</span>
+              </Button>
+            </div>
+
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={() => refetch()}
+                disabled={isFetching}
+                className="text-xs text-text-tertiary hover:text-text-primary transition-colors inline-flex items-center gap-1.5 font-medium cursor-pointer"
+              >
+                <RotateCcw size={12} className={isFetching ? 'animate-spin' : ''} />
+                <span>{isFetching ? 'Checking status...' : 'Refresh Score Now'}</span>
+              </button>
+            </div>
           </Card>
         </div>
       </AppLayout>
