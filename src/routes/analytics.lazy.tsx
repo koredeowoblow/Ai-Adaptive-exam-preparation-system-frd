@@ -200,7 +200,7 @@ function AnalyticsRoute() {
                   />
 
                   <p className="text-xs text-text-secondary leading-relaxed m-0">
-                    Adaptive testing calibrates against your Elo rating over sequential attempts. With 3 data points, our algorithmic model reliably estimates:
+                    Adaptive testing calibrates against your mastery rating over sequential attempts. With 3 data points, our algorithmic model reliably estimates:
                   </p>
 
                   <div className="space-y-2.5 pt-1">
@@ -492,7 +492,7 @@ function AnalyticsRoute() {
 
                       <div className="pt-2 border-t border-border/50 flex items-center justify-between">
                         <span className="text-xs font-semibold text-warning tabular-nums">
-                          {Math.round(topic.elo || 0)} Elo
+                          Mastery Rating: {Math.round(topic.elo || 0)}
                         </span>
                         <Button
                           variant="outline"

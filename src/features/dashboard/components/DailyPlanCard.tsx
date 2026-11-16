@@ -120,7 +120,7 @@ export const DailyPlanCard: React.FC = () => {
           <div className="p-3 bg-surface-0 border border-border rounded-xl">
             <div className="flex items-center justify-between text-xs text-text-tertiary mb-1">
               <span className="font-semibold uppercase tracking-wider text-[10px]">Priority Focus Topic</span>
-              <span className="font-mono text-[11px] text-primary">Elo {weakTopic.currentElo}</span>
+              <span className="font-mono text-[11px] text-primary">Mastery {weakTopic.currentElo}</span>
             </div>
             <strong className="text-sm text-text-primary block truncate">{weakTopic.name}</strong>
           </div>

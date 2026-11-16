@@ -24,6 +24,9 @@ import {
   Sparkles,
   Home,
   History,
+  Calculator,
+  Menu,
+  X,
 } from "lucide-react";
 import { useAntiCheat } from "../../features/practice-session/hooks/useAntiCheat";
 import { IntegrityWarningBanner } from "../../features/practice-session/components/IntegrityWarningBanner";
@@ -34,6 +37,8 @@ import { QuestionCard } from "../../features/practice-session/components/Questio
 import { ConfirmDialog } from "../../shared/components/ConfirmDialog";
 import { useAuth } from "../../features/auth/hooks/useAuth";
 import { ExamWatermark } from "../../features/practice-session/components/ExamWatermark";
+import { SimpleCalculator } from "../../features/practice-session/components/SimpleCalculator";
+import { registerPendingExamScore } from "../../features/practice-session/components/ScoreReadyNotifier";
 
 export const Route = createLazyFileRoute("/exam/$sessionId")({
   component: ExamSessionRoute,
@@ -47,57 +52,153 @@ type AnswerState = {
   timeTaken: number;
 };
 
-const QuestionNavigator = React.memo(({ questionsList, currentIndex, answersMap, flaggedIds, onJumpToQuestion }: any) => {
-  return (
-    <nav
-      aria-label="Questions list"
-      className="flex items-center gap-1.5 overflow-x-auto py-1.5 scrollbar-none max-w-full"
-    >
-      {questionsList.map((q: any, i: number) => {
-        const qId = q.questionId?._id || q.questionId;
-        const ans = answersMap[qId];
-        const hasSubPartAns = Array.isArray(ans?.subPartAnswers) && ans.subPartAnswers.some((sp: any) => sp.writtenAnswer?.trim().length > 0);
-        const isAnswered = !!ans?.selectedAnswer || !!ans?.writtenAnswer || hasSubPartAns;
-        const isFlagged = flaggedIds?.has ? flaggedIds.has(qId) : Boolean(ans?.isFlagged);
-        const isCurrent = i === currentIndex;
-        
-        let stateClasses = "bg-surface-0 border-border text-text-secondary hover:border-primary/50";
-        if (isCurrent && isAnswered) {
-          stateClasses = "bg-primary border-primary text-white font-bold ring-2 ring-primary/30 shadow-xs";
-        } else if (isCurrent) {
-          stateClasses = "bg-surface-0 border-primary text-primary font-bold ring-2 ring-primary/30 shadow-xs";
-        } else if (isAnswered) {
-          stateClasses = "bg-primary-light border-primary/40 text-primary font-semibold";
-        }
+interface QuestionPaletteProps {
+  questionsList: any[];
+  currentIndex: number;
+  answersMap: Record<string, AnswerState>;
+  flaggedIds: Set<string>;
+  onJumpToQuestion: (index: number) => void;
+  onSubmit: () => void;
+  isSubmitting: boolean;
+  onCloseMobile?: () => void;
+}
 
-        return (
-          <button
-            key={i}
-            type="button"
-            onClick={() => onJumpToQuestion(i)}
-            aria-label={`Question ${i + 1}${isFlagged ? ', flagged' : ''}, ${isCurrent ? 'current, ' : ''}${isAnswered ? 'answered' : 'unanswered'}`}
-            aria-current={isCurrent ? 'step' : undefined}
-            className={`w-9 h-9 min-w-9 min-h-9 rounded-lg flex flex-col items-center justify-center relative text-xs cursor-pointer border transition-all duration-150 shrink-0 ${stateClasses}`}
-          >
-            <span>{i + 1}</span>
-            {isFlagged ? (
-              <Flag
-                size={9}
-                className="fill-amber-500 text-amber-500 absolute top-1 right-1"
-                aria-hidden="true"
-              />
-            ) : isAnswered ? (
-              <Check
-                size={8}
-                strokeWidth={3.5}
-                className={`absolute bottom-1 ${isCurrent ? 'text-white' : 'text-primary'}`}
-                aria-hidden="true"
-              />
-            ) : null}
-          </button>
-        );
-      })}
-    </nav>
+const QuestionPalette = React.memo(({
+  questionsList,
+  currentIndex,
+  answersMap,
+  flaggedIds,
+  onJumpToQuestion,
+  onSubmit,
+  isSubmitting,
+  onCloseMobile,
+}: QuestionPaletteProps) => {
+  const answeredCount = questionsList.filter((q: any) => {
+    const qId = q.questionId?._id || q.questionId;
+    const ans = answersMap[qId];
+    const hasSubPartAns = Array.isArray(ans?.subPartAnswers) && ans.subPartAnswers.some((sp: any) => sp.writtenAnswer?.trim().length > 0);
+    return !!ans?.selectedAnswer || !!ans?.writtenAnswer || hasSubPartAns;
+  }).length;
+
+  const flaggedCount = flaggedIds.size;
+  const unansweredCount = questionsList.length - answeredCount;
+  const progressPct = Math.round((answeredCount / Math.max(1, questionsList.length)) * 100);
+
+  return (
+    <div className="flex flex-col h-full space-y-4">
+      {/* Header & Stats */}
+      <div className="space-y-3 pb-3 border-b border-border">
+        <div className="flex items-center justify-between">
+          <h3 className="font-heading text-sm font-bold text-text-primary tracking-tight">
+            Question Palette
+          </h3>
+          <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
+            {answeredCount} / {questionsList.length} answered
+          </span>
+        </div>
+
+        {/* Progress bar */}
+        <div className="w-full bg-border/50 h-2 rounded-full overflow-hidden">
+          <div
+            className="bg-emerald-500 h-full rounded-full transition-all duration-300"
+            style={{ width: `${progressPct}%` }}
+          />
+        </div>
+
+        {/* Legend */}
+        <div className="grid grid-cols-2 gap-1.5 text-[11px] text-text-secondary pt-1">
+          <div className="flex items-center gap-1.5">
+            <span className="w-3 h-3 rounded-md bg-emerald-500/20 border border-emerald-500/50 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+              <Check size={8} strokeWidth={3} />
+            </span>
+            <span>Answered ({answeredCount})</span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <span className="w-3 h-3 rounded-md bg-surface-1 border border-border" />
+            <span>Unanswered ({unansweredCount})</span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <span className="w-3 h-3 rounded-md bg-amber-500/20 border border-amber-500/50 flex items-center justify-center text-amber-500">
+              <Flag size={8} className="fill-amber-500" />
+            </span>
+            <span>Flagged ({flaggedCount})</span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <span className="w-3 h-3 rounded-md bg-primary text-white flex items-center justify-center font-bold text-[8px]">
+              •
+            </span>
+            <span>Current</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Number Grid */}
+      <div className="flex-1 overflow-y-auto pr-1">
+        <div className="grid grid-cols-5 gap-2">
+          {questionsList.map((q: any, i: number) => {
+            const qId = q.questionId?._id || q.questionId;
+            const ans = answersMap[qId];
+            const hasSubPartAns = Array.isArray(ans?.subPartAnswers) && ans.subPartAnswers.some((sp: any) => sp.writtenAnswer?.trim().length > 0);
+            const isAnswered = !!ans?.selectedAnswer || !!ans?.writtenAnswer || hasSubPartAns;
+            const isFlagged = flaggedIds?.has(qId);
+            const isCurrent = i === currentIndex;
+
+            let btnClasses = "bg-surface-0 border-border text-text-secondary hover:border-primary/50 hover:bg-surface-1";
+            if (isCurrent && isAnswered) {
+              btnClasses = "bg-primary border-primary text-white font-bold ring-2 ring-primary/40 shadow-sm";
+            } else if (isCurrent) {
+              btnClasses = "bg-surface-0 border-primary text-primary font-bold ring-2 ring-primary/40 shadow-sm";
+            } else if (isAnswered) {
+              btnClasses = "bg-emerald-500/10 border-emerald-500/40 text-emerald-700 dark:text-emerald-400 font-semibold";
+            }
+
+            return (
+              <button
+                key={i}
+                type="button"
+                onClick={() => {
+                  onJumpToQuestion(i);
+                  onCloseMobile?.();
+                }}
+                className={`h-9 sm:h-10 rounded-xl relative flex flex-col items-center justify-center text-xs cursor-pointer border transition-all duration-150 ${btnClasses}`}
+                title={`Question ${i + 1}${isFlagged ? ' (Flagged)' : ''}${isAnswered ? ' (Answered)' : ' (Unanswered)'}`}
+              >
+                <span>{i + 1}</span>
+                {isFlagged ? (
+                  <Flag
+                    size={8}
+                    className="fill-amber-500 text-amber-500 absolute top-1 right-1"
+                    aria-hidden="true"
+                  />
+                ) : isAnswered && !isCurrent ? (
+                  <Check
+                    size={8}
+                    strokeWidth={3}
+                    className="absolute bottom-1 text-emerald-600 dark:text-emerald-400"
+                    aria-hidden="true"
+                  />
+                ) : null}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Quick Action Footer in Sidebar */}
+      <div className="pt-3 border-t border-border space-y-2">
+        <Button
+          variant="accent"
+          size="sm"
+          className="w-full font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs"
+          onClick={onSubmit}
+          disabled={isSubmitting}
+          isLoading={isSubmitting}
+        >
+          <CheckCircle2 size={15} className="mr-1.5" />
+          <span>Submit Exam</span>
+        </Button>
+      </div>
+    </div>
   );
 });
 
@@ -128,6 +229,8 @@ function ExamSessionRoute() {
   const [showSubmittedModal, setShowSubmittedModal] = React.useState(false);
   const [isSubmittingLocal, setIsSubmittingLocal] = React.useState(false);
   const isSubmittingRef = React.useRef(false);
+  const [isCalculatorOpen, setIsCalculatorOpen] = React.useState(false);
+  const [isMobilePaletteOpen, setIsMobilePaletteOpen] = React.useState(false);
   const [flaggedIds, setFlaggedIds] = React.useState<Set<string>>(() => {
     try {
       if (typeof window !== 'undefined') {
@@ -500,7 +603,15 @@ function ExamSessionRoute() {
         }
         setIsSubmittingLocal(false);
         isSubmittingRef.current = false;
-        toast.success("Exam submitted successfully!");
+
+        // Register pending exam score so background notifier in AppLayout can notify the user anywhere
+        registerPendingExamScore({
+          sessionId,
+          courseTitle,
+          submittedAt: Date.now(),
+        });
+
+        toast.success("Exam submitted successfully! Results are being calculated.");
         setShowSubmittedModal(true);
       },
       onError: (err: any) => {
@@ -600,13 +711,29 @@ function ExamSessionRoute() {
   }
 
   if (responseData.session.status === 'PENDING_GRADING') {
+    registerPendingExamScore({
+      sessionId,
+      courseTitle,
+      submittedAt: Date.now(),
+    });
+
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-background p-6 text-center">
-        <div className="w-16 h-16 rounded-2xl bg-primary-light flex items-center justify-center mb-5 ring-8 ring-primary/5">
+        <div className="w-16 h-16 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mb-5 ring-8 ring-primary/5">
           <Loader2 className="animate-spin text-primary" size={32} />
         </div>
-        <h2 className="font-heading text-2xl font-bold mb-2 text-text-primary">Grading your exam...</h2>
-        <p className="text-text-secondary text-sm sm:text-base max-w-md">Please wait while we evaluate your submission and compute your adaptive mastery.</p>
+        <h2 className="font-heading text-2xl font-bold mb-2 text-text-primary">Calculating Your Results...</h2>
+        <p className="text-text-secondary text-sm sm:text-base max-w-md mb-6 leading-relaxed">
+          Your answers have been securely recorded. Grading and adaptive mastery updates are being computed. You do not need to wait on this screen!
+        </p>
+        <div className="flex flex-col sm:flex-row items-center gap-3">
+          <Button variant="primary" onClick={() => navigate({ to: '/dashboard' })}>
+            <Home size={16} className="mr-2" /> Return to Dashboard
+          </Button>
+          <Button variant="outline" onClick={() => navigate({ to: `/practice/${sessionId}/review` })}>
+            Check Live Review
+          </Button>
+        </div>
       </div>
     );
   }
@@ -721,121 +848,111 @@ function ExamSessionRoute() {
         }}
       />
 
-      <header className="sticky top-0 z-30 bg-[var(--color-surface-0)] border-b border-[var(--color-border)] shadow-xs">
-        {/* Unified single-tier header at md and up (64-72px tall); two-row layout below md */}
-        <div className="px-4 md:px-6 flex flex-col md:flex-row md:items-center md:justify-between min-h-[64px] md:h-[68px] py-2.5 md:py-0 gap-2.5 md:gap-4">
+      <header className="sticky top-0 z-30 bg-[var(--color-surface-0)] border-b border-[var(--color-border)] shadow-xs h-[58px] px-4 md:px-6 flex items-center justify-between">
+        {/* Left: Course title and status cluster */}
+        <div className="flex items-center gap-2.5 min-w-0">
+          <h1
+            className="text-sm md:text-base font-bold text-[var(--color-text)] tracking-tight truncate max-w-[150px] sm:max-w-[220px] lg:max-w-xs"
+            title={courseTitle}
+          >
+            {courseTitle}
+          </h1>
 
-          {/* Left: Course title and status cluster (proctored indicator, fullscreen state) */}
-          <div className="flex items-center justify-between md:justify-start gap-2.5 min-w-0 shrink-0">
-            <h1
-              className="text-sm md:text-base font-bold text-[var(--color-text)] tracking-tight truncate max-w-[150px] sm:max-w-[200px] lg:max-w-[240px]"
-              title={courseTitle}
-            >
-              {courseTitle}
-            </h1>
-
-            {/* Small status cluster: proctored indicator & fullscreen state (always visible) */}
-            <div className="flex items-center gap-1.5 shrink-0 flex-wrap">
-              {isMockMode ? (
-                <span
-                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30"
-                  title="Mock Examination Simulation"
-                >
-                  <Timer size={12} />
-                  <span>Mock Exam</span>
-                </span>
-              ) : (
-                <span
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/20"
-                  title="Adaptive Practice Session"
-                >
-                  <span>Practice</span>
-                </span>
-              )}
-
-              {/* Strict No Hints active indicator */}
+          <div className="flex items-center gap-1.5 shrink-0">
+            {isMockMode ? (
               <span
-                className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-[var(--color-surface-raised)] text-[var(--color-text-muted)] border border-[var(--color-border)]"
-                title="Strict Exam Policy: No hints or assists available during assessment"
+                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30"
+                title="Mock Examination Simulation"
               >
-                No Hints
+                <Timer size={12} />
+                <span className="hidden sm:inline">Mock Exam</span>
               </span>
-
-              {isMonitoring && (
-                <span
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
-                  title="Proctored Session"
-                >
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                  <span className="text-[11px]">Proctored</span>
-                </span>
-              )}
-
-              <button
-                type="button"
-                onClick={isFullscreen ? undefined : requestFullscreen}
-                disabled={isFullscreen}
-                title={isFullscreen ? "Fullscreen active" : "Enable full screen"}
-                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold border transition-colors ${isFullscreen
-                    ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 cursor-default"
-                    : "bg-[var(--color-surface)] text-[var(--color-text-secondary)] border-[var(--color-border)] hover:bg-[var(--color-surface-hover)] cursor-pointer"
-                  }`}
+            ) : (
+              <span
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/20"
+                title="Adaptive Practice Session"
               >
-                <Maximize2 size={12} />
-                <span className="text-[11px]">{isFullscreen ? "Fullscreen" : "Full Screen"}</span>
-              </button>
-            </div>
+                <span>Practice</span>
+              </span>
+            )}
 
-            {/* Mobile-only timer and submit button in top row */}
-            <div className="flex md:hidden items-center gap-2 shrink-0">
-              <ExamTimer ref={timerRef} />
-              <Button
-                variant="accent"
-                size="sm"
-                onClick={handleSubmit}
-                disabled={isSubmitting || isSubmittingLocal}
-                isLoading={isSubmitting || isSubmittingLocal}
-                className="font-bold bg-emerald-600 hover:bg-emerald-700 text-white"
+            {isMonitoring && (
+              <span
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
+                title="Proctored Session"
               >
-                Submit
-              </Button>
-            </div>
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="text-[11px] hidden sm:inline">Proctored</span>
+              </span>
+            )}
           </div>
-
-          {/* Middle: Question navigator as a compact strip (scrolls horizontally on small screens) */}
-          <div className="flex-1 min-w-0 w-full md:w-auto overflow-x-auto flex items-center md:justify-center py-1 md:py-0 scrollbar-none">
-            <QuestionNavigator
-              questionsList={questionsList}
-              currentIndex={currentIndex}
-              answersMap={answersMap}
-              flaggedIds={flaggedIds}
-              onJumpToQuestion={handleJumpToQuestion}
-            />
-          </div>
-
-          {/* Right: Timer and Submit on md and up */}
-          <div className="hidden md:flex items-center gap-3 shrink-0">
-            <ExamTimer ref={timerRef} />
-            <Button
-              variant="accent"
-              size="sm"
-              onClick={handleSubmit}
-              disabled={isSubmitting || isSubmittingLocal}
-              isLoading={isSubmitting || isSubmittingLocal}
-              className="font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs"
-            >
-              Submit
-            </Button>
-          </div>
-
         </div>
 
-        {/* Dynamic Assessment Completion Progress Bar */}
-        <div className="w-full h-1 bg-border/40 overflow-hidden">
-          <div
-            className="h-full bg-primary transition-all duration-300 ease-out"
-            style={{ width: `${Math.round(((currentIndex + 1) / Math.max(1, questionsList.length)) * 100)}%` }}
-          />
+        {/* Center: Current question badge & compact progress indicator */}
+        <div className="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full bg-surface-1 border border-border text-xs font-semibold text-text-secondary">
+          <span>Question {currentIndex + 1} of {questionsList.length}</span>
+          <span className="w-1 h-1 rounded-full bg-border" />
+          <span className="text-text-muted">{answeredCount} answered</span>
+        </div>
+
+        {/* Right: Tools & Controls */}
+        <div className="flex items-center gap-2 shrink-0">
+          {/* Simple On-Screen Calculator Toggle */}
+          <button
+            type="button"
+            onClick={() => setIsCalculatorOpen(prev => !prev)}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
+              isCalculatorOpen
+                ? "bg-primary text-white border-primary shadow-xs"
+                : "bg-surface-1 border-border text-text-primary hover:bg-surface-2"
+            }`}
+            title="Toggle On-Screen Calculator"
+          >
+            <Calculator size={14} className={isCalculatorOpen ? "text-white" : "text-primary"} />
+            <span className="hidden md:inline">Calculator</span>
+          </button>
+
+          {/* Fullscreen Button */}
+          <button
+            type="button"
+            onClick={isFullscreen ? undefined : requestFullscreen}
+            disabled={isFullscreen}
+            title={isFullscreen ? "Fullscreen active" : "Enable full screen"}
+            className={`hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+              isFullscreen
+                ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 cursor-default"
+                : "bg-surface-1 text-text-secondary border-border hover:bg-surface-2 cursor-pointer"
+            }`}
+          >
+            <Maximize2 size={13} />
+            <span className="text-[11px] hidden lg:inline">{isFullscreen ? "Fullscreen" : "Full Screen"}</span>
+          </button>
+
+          {/* Exam Timer */}
+          <ExamTimer ref={timerRef} />
+
+          {/* Mobile Palette Drawer Toggle */}
+          <button
+            type="button"
+            onClick={() => setIsMobilePaletteOpen(true)}
+            className="lg:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-surface-1 border border-border text-text-primary hover:bg-surface-2 transition-colors cursor-pointer"
+            title="View Question Palette"
+          >
+            <Menu size={14} />
+            <span className="text-xs font-mono">{currentIndex + 1}/{questionsList.length}</span>
+          </button>
+
+          {/* Direct Submit Button in Header */}
+          <Button
+            variant="accent"
+            size="sm"
+            onClick={handleSubmit}
+            disabled={isSubmitting || isSubmittingLocal}
+            isLoading={isSubmitting || isSubmittingLocal}
+            className="hidden sm:inline-flex font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs text-xs px-3"
+          >
+            Submit
+          </Button>
         </div>
       </header>
 
@@ -856,245 +973,303 @@ function ExamSessionRoute() {
         </div>
       )}
 
-      <main className="flex-1 px-4 sm:px-6 py-6 sm:py-8 pb-32 sm:pb-20 flex justify-center">
-        <div className="w-full max-w-3xl">
-          {/* Live Proctor Warning Banner */}
-          {responseData?.session?.proctorWarning && (
-            <div
-              role="alert"
-              className="flex items-center gap-3 p-3.5 mb-5 rounded-xl bg-amber-500/15 border-2 border-amber-500/50 text-amber-800 dark:text-amber-300 text-xs sm:text-sm shadow-xs"
-            >
-              <AlertTriangle size={20} className="shrink-0 text-amber-600 dark:text-amber-400" />
-              <div className="flex-1">
-                <strong className="block text-[10px] uppercase font-bold tracking-wider mb-0.5">
-                  ⚠️ Official Invigilator Warning
-                </strong>
-                <span>{responseData.session.proctorWarning}</span>
-              </div>
-            </div>
-          )}
-
-          {/* Anti-Cheat Fullscreen Requirement Banner */}
-          {isMonitoring && !isFullscreen && (
-            <div
-              role="alert"
-              className="flex items-center justify-between gap-3 p-3.5 mb-5 rounded-xl bg-danger/10 border border-danger/30 text-danger text-xs sm:text-sm shadow-xs"
-            >
-              <div className="flex items-center gap-2.5">
-                <ShieldAlert size={20} className="shrink-0" />
-                <div>
-                  <strong className="block text-xs font-bold">Anti-Cheat Proctoring Active</strong>
-                  <span className="text-[11px] opacity-90">
-                    This exam requires full screen mode. Leaving fullscreen or switching windows is logged.
-                  </span>
+      {/* 2-Column Workstation Layout */}
+      <div className="flex-1 flex max-w-7xl w-full mx-auto">
+        {/* Main Question Workstation (Left/Center) */}
+        <main className="flex-1 min-w-0 px-4 sm:px-8 py-6 pb-28 flex justify-center">
+          <div className="w-full max-w-3xl space-y-5">
+            {/* Live Proctor Warning Banner */}
+            {responseData?.session?.proctorWarning && (
+              <div
+                role="alert"
+                className="flex items-center gap-3 p-3.5 rounded-xl bg-amber-500/15 border-2 border-amber-500/50 text-amber-800 dark:text-amber-300 text-xs sm:text-sm shadow-xs"
+              >
+                <AlertTriangle size={20} className="shrink-0 text-amber-600 dark:text-amber-400" />
+                <div className="flex-1">
+                  <strong className="block text-[10px] uppercase font-bold tracking-wider mb-0.5">
+                    ⚠️ Official Invigilator Warning
+                  </strong>
+                  <span>{responseData.session.proctorWarning}</span>
                 </div>
               </div>
-              <Button variant="danger" size="sm" onClick={requestFullscreen} className="text-xs shrink-0">
-                <Maximize2 size={13} className="mr-1.5" /> Full Screen
+            )}
+
+            {/* Anti-Cheat Fullscreen Requirement Banner */}
+            {isMonitoring && !isFullscreen && (
+              <div
+                role="alert"
+                className="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-danger/10 border border-danger/30 text-danger text-xs sm:text-sm shadow-xs"
+              >
+                <div className="flex items-center gap-2.5">
+                  <ShieldAlert size={20} className="shrink-0" />
+                  <div>
+                    <strong className="block text-xs font-bold">Anti-Cheat Proctoring Active</strong>
+                    <span className="text-[11px] opacity-90">
+                      This exam requires full screen mode. Leaving fullscreen or switching windows is logged.
+                    </span>
+                  </div>
+                </div>
+                <Button variant="danger" size="sm" onClick={requestFullscreen} className="text-xs shrink-0">
+                  <Maximize2 size={13} className="mr-1.5" /> Full Screen
+                </Button>
+              </div>
+            )}
+
+            {/* Integrity Violation Warning Banner */}
+            {lastViolationType && (
+              <IntegrityWarningBanner
+                violationType={lastViolationType}
+                onDismiss={clearViolation}
+              />
+            )}
+
+            {clampedMessage && (
+              <div
+                role="alert"
+                className="flex items-center gap-2.5 p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs sm:text-sm shadow-xs"
+              >
+                <AlertTriangle size={18} className="shrink-0 text-amber-600 dark:text-amber-400" />
+                <span>{clampedMessage}</span>
+              </div>
+            )}
+
+            {activeQuestionObj && (
+              <QuestionCard
+                question={activeQuestionObj}
+                difficulty={difficultyLabel}
+                selectedOptionId={currentAnswer.selectedAnswer || null}
+                onOptionSelect={handleOptionSelect}
+                writtenAnswer={currentAnswer.writtenAnswer || ""}
+                onWrittenAnswerChange={handleWrittenAnswerChange}
+                subPartAnswers={currentAnswer.subPartAnswers || []}
+                onSubPartAnswersChange={(subParts) => {
+                  setAnswersMap((prev) => {
+                    const updated = {
+                      ...prev,
+                      [activeQuestionId]: {
+                        ...prev[activeQuestionId],
+                        timeTaken: prev[activeQuestionId]?.timeTaken || 0,
+                        subPartAnswers: subParts,
+                        writtenAnswer: subParts.map((sp) => `**${sp.label}:**\n${sp.writtenAnswer}`).join('\n\n'),
+                      },
+                    };
+                    try {
+                      localStorage.setItem(`exam_answers_${sessionId}`, JSON.stringify(updated));
+                    } catch {
+                      // ignore
+                    }
+                    return updated;
+                  });
+                }}
+                theoryTextareaRef={theoryTextareaRef}
+                onSubmit={handleSubmit}
+                hideSubmit={true}
+                onSecurityViolation={(violation) => {
+                  practiceApi.logAntiCheatEvents(sessionId, {
+                    events: [
+                      {
+                        type: (violation.type as any) || 'MULTIPLE_VOICES_DETECTED',
+                        questionId: activeQuestionId,
+                        timestamp: new Date().toISOString(),
+                        metadata: { details: violation.details },
+                      },
+                    ],
+                  }).catch(() => { });
+                }}
+                isSubmitting={isSubmitting}
+                disabled={isSubmitting}
+              />
+            )}
+
+            {/* Bottom Question Controls & Modern Floating Action Dock */}
+            <div className="sticky bottom-4 z-20 mt-8 rounded-2xl bg-surface-0/95 backdrop-blur-md border border-border/80 p-3 sm:p-4 shadow-lg flex items-center justify-between gap-3 flex-wrap">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={currentIndex === 0 || isSubmitting || isSubmittingLocal}
+                onClick={handlePrev}
+                className="text-xs font-medium px-3.5"
+              >
+                <ChevronLeft size={15} className="mr-1" /> Previous
               </Button>
-            </div>
-          )}
 
-          {/* Integrity Violation Warning Banner */}
-          {lastViolationType && (
-            <IntegrityWarningBanner
-              violationType={lastViolationType}
-              onDismiss={clearViolation}
-            />
-          )}
-
-          {clampedMessage && (
-            <div
-              role="alert"
-              className="flex items-center gap-2.5 p-3.5 mb-5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs sm:text-sm shadow-xs"
-            >
-              <AlertTriangle size={18} className="shrink-0 text-amber-600 dark:text-amber-400" />
-              <span>{clampedMessage}</span>
-            </div>
-          )}
-
-          {activeQuestionObj && (
-            <QuestionCard
-              question={activeQuestionObj}
-              difficulty={difficultyLabel}
-              selectedOptionId={currentAnswer.selectedAnswer || null}
-              onOptionSelect={handleOptionSelect}
-              writtenAnswer={currentAnswer.writtenAnswer || ""}
-              onWrittenAnswerChange={handleWrittenAnswerChange}
-              subPartAnswers={currentAnswer.subPartAnswers || []}
-              onSubPartAnswersChange={(subParts) => {
-                setAnswersMap((prev) => {
-                  const updated = {
-                    ...prev,
-                    [activeQuestionId]: {
-                      ...prev[activeQuestionId],
-                      timeTaken: prev[activeQuestionId]?.timeTaken || 0,
-                      subPartAnswers: subParts,
-                      writtenAnswer: subParts.map((sp) => `**${sp.label}:**\n${sp.writtenAnswer}`).join('\n\n'),
-                    },
-                  };
-                  try {
-                    localStorage.setItem(`exam_answers_${sessionId}`, JSON.stringify(updated));
-                  } catch {
-                    // ignore
-                  }
-                  return updated;
-                });
-              }}
-              theoryTextareaRef={theoryTextareaRef}
-              onSubmit={handleSubmit}
-              hideSubmit={true}
-              onSecurityViolation={(violation) => {
-                practiceApi.logAntiCheatEvents(sessionId, {
-                  events: [
-                    {
-                      type: (violation.type as any) || 'MULTIPLE_VOICES_DETECTED',
-                      questionId: activeQuestionId,
-                      timestamp: new Date().toISOString(),
-                      metadata: { details: violation.details },
-                    },
-                  ],
-                }).catch(() => { });
-              }}
-              isSubmitting={isSubmitting}
-              disabled={isSubmitting}
-            />
-          )}
-
-          {/* Bottom Question Controls & Modern Floating Action Dock */}
-          <div className="sticky bottom-4 z-20 mt-8 rounded-2xl bg-surface-0/95 backdrop-blur-md border border-border/80 p-3 sm:p-4 shadow-lg flex items-center justify-between gap-3 flex-wrap">
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={currentIndex === 0 || isSubmitting || isSubmittingLocal}
-              onClick={handlePrev}
-              className="text-xs font-medium px-3.5"
-            >
-              <ChevronLeft size={15} className="mr-1" /> Previous
-            </Button>
-
-            <div className="flex items-center gap-2.5">
-              <span className="text-xs sm:text-sm font-semibold text-text-secondary font-mono">
-                {currentIndex + 1} / {questionsList.length}
-                <span className="hidden sm:inline text-text-tertiary ml-1 font-normal">
-                  ({answeredCount} answered)
+              <div className="flex items-center gap-2.5">
+                <span className="text-xs sm:text-sm font-semibold text-text-secondary font-mono">
+                  {currentIndex + 1} / {questionsList.length}
+                  <span className="hidden sm:inline text-text-tertiary ml-1 font-normal">
+                    ({answeredCount} answered)
+                  </span>
                 </span>
-              </span>
-              <button
-                type="button"
-                disabled={isSubmitting || isSubmittingLocal}
-                onClick={() => toggleFlag(activeQuestionId)}
-                title={flaggedIds.has(activeQuestionId) ? "Remove flag" : "Flag question for review"}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
-                  flaggedIds.has(activeQuestionId)
-                    ? "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30 shadow-xs"
-                    : "bg-surface-0 text-text-secondary border-border hover:bg-surface-1"
-                }`}
-              >
-                <Flag size={12} className={flaggedIds.has(activeQuestionId) ? "fill-amber-500 text-amber-500" : ""} />
-                <span>{flaggedIds.has(activeQuestionId) ? "Flagged" : "Flag"}</span>
-              </button>
+                <button
+                  type="button"
+                  disabled={isSubmitting || isSubmittingLocal}
+                  onClick={() => toggleFlag(activeQuestionId)}
+                  title={flaggedIds.has(activeQuestionId) ? "Remove flag" : "Flag question for review"}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                    flaggedIds.has(activeQuestionId)
+                      ? "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30 shadow-xs"
+                      : "bg-surface-0 text-text-secondary border-border hover:bg-surface-1"
+                  }`}
+                >
+                  <Flag size={12} className={flaggedIds.has(activeQuestionId) ? "fill-amber-500 text-amber-500" : ""} />
+                  <span>{flaggedIds.has(activeQuestionId) ? "Flagged" : "Flag"}</span>
+                </button>
+              </div>
+
+              {currentIndex < questionsList.length - 1 ? (
+                <Button
+                  variant="primary"
+                  size="sm"
+                  disabled={isSubmitting || isSubmittingLocal}
+                  onClick={handleNext}
+                  className="text-xs font-semibold px-4"
+                >
+                  Next <ChevronRight size={15} className="ml-1" />
+                </Button>
+              ) : (
+                <Button
+                  variant="accent"
+                  size="sm"
+                  disabled={isSubmitting || isSubmittingLocal}
+                  isLoading={isSubmitting || isSubmittingLocal}
+                  onClick={handleSubmit}
+                  className="text-xs font-bold px-4 bg-emerald-600 hover:bg-emerald-700 text-white ring-2 ring-emerald-500/30 shadow-md flex items-center gap-1.5"
+                >
+                  <CheckCircle2 size={14} />
+                  <span>Submit Assessment</span>
+                </Button>
+              )}
             </div>
 
-            {currentIndex < questionsList.length - 1 ? (
-              <Button
-                variant="primary"
-                size="sm"
-                disabled={isSubmitting || isSubmittingLocal}
-                onClick={handleNext}
-                className="text-xs font-semibold px-4"
-              >
-                Next <ChevronRight size={15} className="ml-1" />
-              </Button>
-            ) : (
-              <Button
-                variant="accent"
-                size="sm"
-                disabled={isSubmitting || isSubmittingLocal}
-                isLoading={isSubmitting || isSubmittingLocal}
-                onClick={handleSubmit}
-                className="text-xs font-bold px-4 bg-emerald-600 hover:bg-emerald-700 text-white ring-2 ring-emerald-500/30 shadow-md flex items-center gap-1.5"
-              >
-                <CheckCircle2 size={14} />
-                <span>Submit Assessment</span>
-              </Button>
+            {/* Submission Confirmation Dialog */}
+            <ConfirmDialog
+              isOpen={confirmState.isOpen}
+              title="Submit Assessment?"
+              message={confirmState.message}
+              confirmText="Submit Now"
+              cancelText="Keep Working"
+              onCancel={() => setConfirmState(s => ({ ...s, isOpen: false }))}
+              onConfirm={() => {
+                setConfirmState(s => ({ ...s, isOpen: false }));
+                processSubmission(answersMap);
+              }}
+              isPending={isSubmitting || isSubmittingLocal}
+            />
+
+            {/* Post-Submission "Check Score Later" or "View Live" Dialog */}
+            {showSubmittedModal && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+                <div className="bg-surface-0 border border-border rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl text-center space-y-5 animate-in zoom-in-95 duration-200">
+                  <div className="w-16 h-16 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 mx-auto flex items-center justify-center ring-8 ring-emerald-500/5 shadow-xs">
+                    <CheckCircle2 size={36} />
+                  </div>
+
+                  <div className="space-y-2">
+                    <h3 className="text-xl font-bold text-text-primary">
+                      Assessment Submitted!
+                    </h3>
+                    <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">
+                      Great work! Your answers are submitted safely. Your scores, detailed feedback, and mastery updates are being prepared in the background.
+                    </p>
+                  </div>
+
+                  <div className="p-3.5 rounded-2xl bg-surface-1 border border-border/80 text-xs text-text-secondary leading-relaxed text-left flex items-start gap-2.5">
+                    <Sparkles size={16} className="text-primary shrink-0 mt-0.5" />
+                    <span>
+                      <strong>No need to wait:</strong> You can return to your dashboard now. A notification popup will alert you the moment your score is ready!
+                    </span>
+                  </div>
+
+                  <div className="space-y-2.5 pt-2">
+                    <Button
+                      variant="primary"
+                      size="md"
+                      className="w-full flex items-center justify-center gap-2 font-bold py-2.5"
+                      onClick={() => navigate({ to: '/dashboard' as any })}
+                    >
+                      <Home size={16} />
+                      <span>Return to Dashboard (Check Score Later)</span>
+                    </Button>
+
+                    <Button
+                      variant="outline"
+                      size="md"
+                      className="w-full flex items-center justify-center gap-2 text-xs font-semibold py-2.5"
+                      onClick={() => navigate({ to: `/practice/${sessionId}/review` as any })}
+                    >
+                      <span>View Live Score & Review</span>
+                      <ChevronRight size={15} />
+                    </Button>
+
+                    <button
+                      type="button"
+                      className="text-xs text-text-tertiary hover:text-text-primary transition-colors pt-1 inline-flex items-center gap-1 font-medium cursor-pointer"
+                      onClick={() => navigate({ to: '/practice/history' as any })}
+                    >
+                      <History size={13} />
+                      <span>View in Practice History</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
             )}
           </div>
+        </main>
 
-          {/* Submission Confirmation Dialog */}
-          <ConfirmDialog
-            isOpen={confirmState.isOpen}
-            title="Submit Assessment?"
-            message={confirmState.message}
-            confirmText="Submit Now"
-            cancelText="Keep Working"
-            onCancel={() => setConfirmState(s => ({ ...s, isOpen: false }))}
-            onConfirm={() => {
-              setConfirmState(s => ({ ...s, isOpen: false }));
-              processSubmission(answersMap);
-            }}
-            isPending={isSubmitting || isSubmittingLocal}
+        {/* Dedicated Desktop Question Palette Sidebar (Right) */}
+        <aside className="hidden lg:flex flex-col w-72 shrink-0 border-l border-border bg-surface-0/70 backdrop-blur-sm p-4 sticky top-[58px] h-[calc(100vh-58px)] overflow-hidden">
+          <QuestionPalette
+            questionsList={questionsList}
+            currentIndex={currentIndex}
+            answersMap={answersMap}
+            flaggedIds={flaggedIds}
+            onJumpToQuestion={handleJumpToQuestion}
+            onSubmit={handleSubmit}
+            isSubmitting={isSubmitting || isSubmittingLocal}
           />
+        </aside>
+      </div>
 
-          {/* Post-Submission "Check Score Later" or "View Live" Dialog */}
-          {showSubmittedModal && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-              <div className="bg-surface-0 border border-border rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl text-center space-y-5 animate-in zoom-in-95 duration-200">
-                <div className="w-16 h-16 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 mx-auto flex items-center justify-center ring-8 ring-emerald-500/5 shadow-xs">
-                  <CheckCircle2 size={36} />
-                </div>
-
-                <div className="space-y-2">
-                  <h3 className="text-xl font-bold text-text-primary">
-                    Assessment Submitted!
-                  </h3>
-                  <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">
-                    Great work! Your answers are submitted safely. Your scores, detailed feedback, and mastery updates are being prepared.
-                  </p>
-                </div>
-
-                <div className="p-3.5 rounded-2xl bg-surface-1 border border-border/80 text-xs text-text-secondary leading-relaxed text-left flex items-start gap-2.5">
-                  <Sparkles size={16} className="text-primary shrink-0 mt-0.5" />
-                  <span>
-                    <strong>Flexible options:</strong> You can view your live score now, or safely return to your dashboard and check back whenever you like!
-                  </span>
-                </div>
-
-                <div className="space-y-2.5 pt-2">
-                  <Button
-                    variant="primary"
-                    size="md"
-                    className="w-full flex items-center justify-center gap-2 font-bold py-2.5"
-                    onClick={() => navigate({ to: `/practice/${sessionId}/review` as any })}
-                  >
-                    <span>View Live Score & Review</span>
-                    <ChevronRight size={16} />
-                  </Button>
-
-                  <Button
-                    variant="outline"
-                    size="md"
-                    className="w-full flex items-center justify-center gap-2 text-xs font-semibold py-2.5"
-                    onClick={() => navigate({ to: '/dashboard' as any })}
-                  >
-                    <Home size={15} />
-                    <span>Check Later — Go to Dashboard</span>
-                  </Button>
-
-                  <button
-                    type="button"
-                    className="text-xs text-text-tertiary hover:text-text-primary transition-colors pt-1 inline-flex items-center gap-1 font-medium cursor-pointer"
-                    onClick={() => navigate({ to: '/practice/history' as any })}
-                  >
-                    <History size={13} />
-                    <span>View in Practice History</span>
-                  </button>
-                </div>
-              </div>
+      {/* Mobile / Tablet Question Palette Drawer (< lg) */}
+      {isMobilePaletteOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden flex justify-end">
+          <div
+            className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
+            onClick={() => setIsMobilePaletteOpen(false)}
+          />
+          <div className="relative w-80 max-w-full bg-surface-0 border-l border-border shadow-2xl p-4 flex flex-col z-10 h-full animate-in slide-in-from-right duration-200">
+            <div className="flex items-center justify-between pb-3 border-b border-border mb-2">
+              <span className="font-heading font-bold text-sm text-text-primary">Question Navigator</span>
+              <button
+                type="button"
+                onClick={() => setIsMobilePaletteOpen(false)}
+                className="p-1 rounded-lg text-text-muted hover:text-text-primary hover:bg-surface-1"
+                aria-label="Close question palette"
+              >
+                <X size={18} />
+              </button>
             </div>
-          )}
+            <div className="flex-1 overflow-hidden">
+              <QuestionPalette
+                questionsList={questionsList}
+                currentIndex={currentIndex}
+                answersMap={answersMap}
+                flaggedIds={flaggedIds}
+                onJumpToQuestion={handleJumpToQuestion}
+                onSubmit={handleSubmit}
+                isSubmitting={isSubmitting || isSubmittingLocal}
+                onCloseMobile={() => setIsMobilePaletteOpen(false)}
+              />
+            </div>
+          </div>
         </div>
-      </main>
+      )}
+
+      {/* Simple Accessible Built-in Calculator */}
+      <SimpleCalculator
+        isOpen={isCalculatorOpen}
+        onClose={() => setIsCalculatorOpen(false)}
+      />
     </div>
   );
 }

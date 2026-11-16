@@ -288,7 +288,7 @@ function AIChatRoute() {
                 <Sparkles size={13} className="text-primary" /> Adaptive Mode Active
               </div>
               <p className="text-[11px] text-text-muted leading-tight m-0">
-                Responses adapt to your Elo level and enrolled curriculum.
+                Responses adapt to your mastery rating and enrolled curriculum.
               </p>
             </div>
           </aside>

@@ -24,6 +24,7 @@ import { PageContainer } from './PageContainer';
 import { useAuth } from '../../../features/auth/hooks/useAuth';
 
 import { TopbarProvider } from '../../context/TopbarContext';
+import { ScoreReadyNotifier } from '../../../features/practice-session/components/ScoreReadyNotifier';
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -87,6 +88,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children, title }) => {
 
   return (
     <TopbarProvider>
+      <ScoreReadyNotifier />
       <div className="min-h-screen flex flex-col bg-background-soft text-text-primary antialiased relative">
         {/* Skip to Content Accessible Link */}
         <a
