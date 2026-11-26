@@ -83,7 +83,7 @@ export function normalizeChatText(rawText: string): NormalizedChatOutput {
 
   // 5. Tokenize to protect math from markdown processing:
   // Match fenced code, inline code, display math, and inline math.
-  const tokenRegex = /(```[\s\S]*?```|~~~[\s\S]*?~~~|`[^`\n]+`|\$\$[\s\S]+?\$\$|\$(?!\s)[^\$\n]+?(?<!\s)\$)/g;
+  const tokenRegex = /(```[\s\S]*?```|~~~[\s\S]*?~~~|`[^`\n]+`|\$\$[\s\S]+?\$\$|\$(?!\s)[^$\n]+?(?<!\s)\$)/g;
 
   let mathIndex = 0;
   const parts: string[] = [];

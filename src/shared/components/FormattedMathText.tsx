@@ -31,7 +31,7 @@ export function stripMathDelimiters(text: string): string {
     .replace(/\\\[([\s\S]+?)\\\]/g, '$1')
     .replace(/\\\(([\s\S]+?)\\\)/g, '$1')
     .replace(/\$\$[\s\S]+?\$\$/g, (m) => m.slice(2, -2).trim())
-    .replace(/\$[^\$]+?\$/g, (m) => m.slice(1, -1).trim())
+    .replace(/\$[^$]+?\$/g, (m) => m.slice(1, -1).trim())
     .replace(/\\[a-zA-Z]+(\{[^{}]*\})*/g, ' ')
     .replace(/[{}]/g, '')
     .replace(/\s+/g, ' ')
@@ -42,7 +42,7 @@ export function stripMathDelimiters(text: string): string {
  * Helper to transform only the non-math portions of a string while leaving already delimited $...$ and $$...$$ untouched.
  */
 function applyToNonMath(text: string, transform: (plain: string) => string): string {
-  const parts = text.split(/(\$\$[\s\S]+?\$\$|\$[^\$]+?\$)/g);
+  const parts = text.split(/(\$\$[\s\S]+?\$\$|\$[^$]+?\$)/g);
   for (let i = 0; i < parts.length; i += 2) {
     if (parts[i]) {
       parts[i] = transform(parts[i]);
@@ -104,7 +104,7 @@ export function autoFormatBareMath(input: string): string {
 }
 
 // Regex to capture explicit display math $$...$$ and inline math $...$
-const DELIMITER_REGEX = /(\$\$[\s\S]+?\$\$|\$[^\$]+?\$)/g;
+const DELIMITER_REGEX = /(\$\$[\s\S]+?\$\$|\$[^$]+?\$)/g;
 
 // Regex to detect bare LaTeX commands in text without $ delimiters
 const BARE_MATH_REGEX = /(\\ce\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}|\\(?:frac|sqrt)\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}|\\(?:sqrt)\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}|\\[a-zA-Z]+(?:\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\})*|\b[a-zA-Z0-9]\^\{[^{}]+\}|\b[a-zA-Z0-9]\^[0-9a-zA-Z\-+]+\b|\b[a-zA-Z0-9]_\{[^{}]+\}|\b[a-zA-Z0-9]_[0-9a-zA-Z]\b)/g;

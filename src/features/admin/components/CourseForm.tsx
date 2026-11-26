@@ -16,7 +16,7 @@ const schema = z.object({
     .trim()
     .min(2, 'Course code is required (min 2 chars)')
     .max(12, 'Course code must be 12 characters or fewer')
-    .regex(/^[A-Z0-9_\-]+$/, 'Code must be uppercase alphanumeric (e.g. CS101, MAT202)'),
+    .regex(/^[A-Z0-9_-]+$/, 'Code must be uppercase alphanumeric (e.g. CS101, MAT202)'),
   title: z.string().trim().min(3, 'Course title must be at least 3 characters'),
   description: z.string().trim().optional(),
 });

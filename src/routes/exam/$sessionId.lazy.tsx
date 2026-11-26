@@ -621,7 +621,7 @@ function ExamSessionRoute() {
         toast.error(message);
       }
     });
-  }, [questionsList, submitBatchAnswers, sessionId, flushAntiCheatEvents, isSubmitting, isSubmittingLocal]);
+  }, [questionsList, submitBatchAnswers, sessionId, flushAntiCheatEvents, isSubmitting, isSubmittingLocal, courseTitle]);
 
   const handleSubmit = React.useCallback(() => {
     flushCurrentDraft();

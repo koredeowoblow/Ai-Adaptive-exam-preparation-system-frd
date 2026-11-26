@@ -38,5 +38,6 @@ test.describe('401 Response Interceptor Handling', () => {
     // Verify token was purged from localStorage
     const token = await page.evaluate(() => localStorage.getItem('accessToken'));
     expect(token).toBeNull();
+    expect(requestsFired).toBeGreaterThanOrEqual(1);
   });
 });

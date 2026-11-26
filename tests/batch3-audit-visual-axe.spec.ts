@@ -2,7 +2,6 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import * as fs from 'fs';
-import * as path from 'path';
 
 const VIEWPORTS = [
   { width: 375, height: 812, name: '375' },
