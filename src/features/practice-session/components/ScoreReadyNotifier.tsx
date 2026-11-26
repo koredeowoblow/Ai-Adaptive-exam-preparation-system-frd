@@ -27,7 +27,8 @@ export const ScoreReadyNotifier: React.FC = () => {
   const navigate = useNavigate();
 
   React.useEffect(() => {
-    let timerId: any = null;
+    let timeoutId: ReturnType<typeof setTimeout> | null = null;
+    let intervalId: ReturnType<typeof setInterval> | null = null;
     let isCancelled = false;
 
     const checkPendingScores = async () => {
@@ -39,7 +40,14 @@ export const ScoreReadyNotifier: React.FC = () => {
         pending = [];
       }
 
-      if (pending.length === 0) return;
+      if (pending.length === 0) {
+        // If nothing pending, clear active polling interval to save CPU & battery
+        if (intervalId) {
+          clearInterval(intervalId);
+          intervalId = null;
+        }
+        return;
+      }
 
       const remaining: PendingExamScore[] = [];
 
@@ -85,18 +93,27 @@ export const ScoreReadyNotifier: React.FC = () => {
       } catch {
         // ignore
       }
+
+      // If all items resolved, stop polling
+      if (remaining.length === 0 && intervalId) {
+        clearInterval(intervalId);
+        intervalId = null;
+      }
     };
 
     // Initial check after 2 seconds
-    timerId = setTimeout(() => {
+    timeoutId = setTimeout(() => {
       checkPendingScores();
-      // Then check every 4 seconds
-      timerId = setInterval(checkPendingScores, 4000);
+      // Only set interval if not cancelled
+      if (!isCancelled) {
+        intervalId = setInterval(checkPendingScores, 4000);
+      }
     }, 2000);
 
     return () => {
       isCancelled = true;
-      if (timerId) clearInterval(timerId);
+      if (timeoutId) clearTimeout(timeoutId);
+      if (intervalId) clearInterval(intervalId);
     };
   }, [navigate]);
 

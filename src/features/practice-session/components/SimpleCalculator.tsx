@@ -6,7 +6,7 @@ export interface SimpleCalculatorProps {
   onClose: () => void;
 }
 
-export const SimpleCalculator: React.FC<SimpleCalculatorProps> = ({ isOpen, onClose }) => {
+const SimpleCalculatorComponent: React.FC<SimpleCalculatorProps> = ({ isOpen, onClose }) => {
   const [display, setDisplay] = React.useState('0');
   const [expression, setExpression] = React.useState('');
   const [isCalculated, setIsCalculated] = React.useState(false);
@@ -425,3 +425,5 @@ export const SimpleCalculator: React.FC<SimpleCalculatorProps> = ({ isOpen, onCl
     </div>
   );
 };
+
+export const SimpleCalculator = React.memo(SimpleCalculatorComponent);

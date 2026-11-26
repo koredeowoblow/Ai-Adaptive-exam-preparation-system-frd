@@ -1,3 +1,4 @@
+import * as React from 'react';
 import katex from 'katex';
 import 'katex/contrib/mhchem';
 import 'katex/dist/katex.min.css';
@@ -44,10 +45,21 @@ function escapeHtml(str: string): string {
     .replace(/'/g, '&#39;');
 }
 
+// Bounded LRU cache for rendered KaTeX HTML strings to eliminate expensive re-parses
+const KATEX_RENDER_CACHE = new Map<string, string>();
+const MAX_KATEX_CACHE_ENTRIES = 600;
+
 export function renderKatexHtml(rawMath: string, displayMode: boolean): string {
+  const cacheKey = `${displayMode ? 'D' : 'I'}:${rawMath}`;
+  const cached = KATEX_RENDER_CACHE.get(cacheKey);
+  if (cached !== undefined) {
+    return cached;
+  }
+
+  let html: string;
   try {
     const math = normalizeMathAliases(rawMath.trim());
-    return katex.renderToString(math, {
+    html = katex.renderToString(math, {
       displayMode,
       throwOnError: false,
       trust: false,
@@ -55,11 +67,21 @@ export function renderKatexHtml(rawMath: string, displayMode: boolean): string {
       maxExpand: 500,
     });
   } catch {
-    return escapeHtml(rawMath);
+    html = escapeHtml(rawMath);
   }
+
+  if (KATEX_RENDER_CACHE.size >= MAX_KATEX_CACHE_ENTRIES) {
+    const oldestKey = KATEX_RENDER_CACHE.keys().next().value;
+    if (oldestKey !== undefined) {
+      KATEX_RENDER_CACHE.delete(oldestKey);
+    }
+  }
+
+  KATEX_RENDER_CACHE.set(cacheKey, html);
+  return html;
 }
 
-export default function MathRenderer({ formula, isDisplay, className = '' }: MathRendererProps) {
+const MathRendererComponent: React.FC<MathRendererProps> = ({ formula, isDisplay, className = '' }) => {
   const html = renderKatexHtml(formula, isDisplay);
 
   if (isDisplay) {
@@ -77,4 +99,6 @@ export default function MathRenderer({ formula, isDisplay, className = '' }: Mat
       dangerouslySetInnerHTML={{ __html: html }}
     />
   );
-}
+};
+
+export default React.memo(MathRendererComponent);
