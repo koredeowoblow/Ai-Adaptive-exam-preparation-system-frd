@@ -188,7 +188,7 @@ const SimpleCalculatorComponent: React.FC<SimpleCalculatorProps> = ({ isOpen, on
 
   if (isMinimized) {
     return (
-      <div className="fixed bottom-20 right-6 z-50 animate-in fade-in slide-in-from-bottom-2">
+      <div className="fixed bottom-24 sm:bottom-6 right-3 sm:right-6 z-50 animate-in fade-in slide-in-from-bottom-2">
         <button
           type="button"
           onClick={() => setIsMinimized(false)}
@@ -202,7 +202,7 @@ const SimpleCalculatorComponent: React.FC<SimpleCalculatorProps> = ({ isOpen, on
   }
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 w-72 sm:w-80 rounded-2xl bg-surface border border-border shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+    <div className="fixed bottom-24 sm:bottom-6 right-3 sm:right-6 z-50 w-[calc(100vw-24px)] max-w-[320px] sm:w-80 rounded-2xl bg-surface border border-border shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
       {/* Calculator Header Bar */}
       <div className="flex items-center justify-between px-3.5 py-2.5 bg-surface-1 border-b border-border select-none">
         <div className="flex items-center gap-2 text-text-primary text-xs font-bold">
