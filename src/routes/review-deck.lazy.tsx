@@ -20,7 +20,7 @@ export const Route = createLazyFileRoute('/review-deck')({
 });
 
 function ReviewDeckRoute() {
-  useDocumentTitle('Spaced Repetition Review Deck — EduAdapt');
+  useDocumentTitle('Spaced Repetition Review Deck - EduAdapt');
   const { user } = useAuth();
   const navigate = useNavigate();
 
