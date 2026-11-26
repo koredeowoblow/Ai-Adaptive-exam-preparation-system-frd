@@ -23,7 +23,7 @@ import { Topbar } from './Topbar';
 import { PageContainer } from './PageContainer';
 import { useAuth } from '../../../features/auth/hooks/useAuth';
 
-import { TopbarProvider } from '../../context/TopbarContext';
+import { TopbarProvider } from '../../context/TopbarProvider';
 import { ScoreReadyNotifier } from '../../../features/practice-session/components/ScoreReadyNotifier';
 
 interface AppLayoutProps {
@@ -39,11 +39,13 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children, title }) => {
   const location = useLocation();
   const { user, logout } = useAuth();
 
-  // Close overlays on route change
-  React.useEffect(() => {
+  // Close overlays when route changes without cascading effect render
+  const [prevPathname, setPrevPathname] = React.useState(location.pathname);
+  if (prevPathname !== location.pathname) {
+    setPrevPathname(location.pathname);
     setIsDrawerOpen(false);
     setIsMoreSheetOpen(false);
-  }, [location.pathname]);
+  }
 
   // Handle Escape key to close open drawer or bottom sheet
   React.useEffect(() => {

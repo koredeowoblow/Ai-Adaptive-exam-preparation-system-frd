@@ -5,7 +5,8 @@ import { useDocumentTitle } from '../../shared/hooks/useDocumentTitle';
 import { Skeleton } from '../../shared/components/Skeleton';
 import { EmptyState } from '../../shared/components/EmptyState';
 import { Button } from '../../shared/components/Button';
-import { FormattedMathText, stripMathDelimiters } from '../../shared/components/FormattedMathText';
+import { FormattedMathText } from '../../shared/components/FormattedMathText';
+import { stripMathDelimiters } from '../../shared/utils/mathFormatters';
 import {
   BarChart,
   Bar,

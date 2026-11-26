@@ -27,13 +27,14 @@ export const QuestionCountPicker: React.FC<QuestionCountPickerProps> = ({
   });
   const [customInput, setCustomInput] = React.useState<string>(value.toString());
 
-  // Keep customInput synced if value changes externally
-  React.useEffect(() => {
+  const [prevValue, setPrevValue] = React.useState(value);
+  if (prevValue !== value) {
+    setPrevValue(value);
     if (!DEFAULT_PRESETS.includes(value)) {
       setIsCustom(true);
       setCustomInput(value.toString());
     }
-  }, [value]);
+  }
 
   const presets = React.useMemo(() => {
     return DEFAULT_PRESETS.filter((p) => p <= maxCap);

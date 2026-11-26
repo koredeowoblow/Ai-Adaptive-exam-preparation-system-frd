@@ -12,144 +12,105 @@ const SimpleCalculatorComponent: React.FC<SimpleCalculatorProps> = ({ isOpen, on
   const [isCalculated, setIsCalculated] = React.useState(false);
   const [isMinimized, setIsMinimized] = React.useState(false);
 
-  // Keyboard support when calculator is open
-  React.useEffect(() => {
-    if (!isOpen || isMinimized) return;
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      // Don't intercept if user is typing in an input or textarea
-      const target = e.target as HTMLElement;
-      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) {
-        return;
+  const handleDigit = React.useCallback((digit: string) => {
+    setDisplay((prev) => {
+      if (isCalculated) {
+        setExpression('');
+        setIsCalculated(false);
+        return digit;
       }
-
-      if (/^[0-9]$/.test(e.key)) {
-        e.preventDefault();
-        handleDigit(e.key);
-      } else if (['+', '-', '*', '/'].includes(e.key)) {
-        e.preventDefault();
-        handleOperator(e.key);
-      } else if (e.key === '.' || e.key === ',') {
-        e.preventDefault();
-        handleDecimal();
-      } else if (e.key === 'Enter' || e.key === '=') {
-        e.preventDefault();
-        handleEquals();
-      } else if (e.key === 'Backspace') {
-        e.preventDefault();
-        handleBackspace();
-      } else if (e.key === 'Escape') {
-        e.preventDefault();
-        onClose();
+      if (prev === '0') {
+        return digit;
       }
-    };
+      return prev.length < 16 ? prev + digit : prev;
+    });
+  }, [isCalculated]);
 
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, isMinimized, display, expression, isCalculated]);
-
-  const handleDigit = (digit: string) => {
-    if (isCalculated) {
-      setDisplay(digit);
-      setExpression('');
-      setIsCalculated(false);
-      return;
-    }
-    if (display === '0') {
-      setDisplay(digit);
-    } else {
-      if (display.length < 16) {
-        setDisplay(display + digit);
+  const handleDecimal = React.useCallback(() => {
+    setDisplay((prev) => {
+      if (isCalculated) {
+        setExpression('');
+        setIsCalculated(false);
+        return '0.';
       }
-    }
-  };
+      return prev.includes('.') ? prev : prev + '.';
+    });
+  }, [isCalculated]);
 
-  const handleDecimal = () => {
-    if (isCalculated) {
-      setDisplay('0.');
-      setExpression('');
-      setIsCalculated(false);
-      return;
-    }
-    if (!display.includes('.')) {
-      setDisplay(display + '.');
-    }
-  };
-
-  const handleOperator = (op: string) => {
+  const handleOperator = React.useCallback((op: string) => {
     setIsCalculated(false);
     const normalizedOp = op === '*' ? '×' : op === '/' ? '÷' : op === '-' ? '−' : '+';
-    setExpression(`${display} ${normalizedOp} `);
-    setDisplay('0');
-  };
+    setDisplay((currentDisplay) => {
+      setExpression(`${currentDisplay} ${normalizedOp} `);
+      return '0';
+    });
+  }, []);
 
-  const handleClear = () => {
+  const handleClear = React.useCallback(() => {
     setDisplay('0');
     setExpression('');
     setIsCalculated(false);
-  };
+  }, []);
 
-  const handleBackspace = () => {
+  const handleBackspace = React.useCallback(() => {
     if (isCalculated) {
       handleClear();
       return;
     }
-    if (display.length > 1) {
-      setDisplay(display.slice(0, -1));
-    } else {
-      setDisplay('0');
-    }
-  };
+    setDisplay((prev) => (prev.length > 1 ? prev.slice(0, -1) : '0'));
+  }, [isCalculated, handleClear]);
 
-  const handleToggleSign = () => {
-    if (display === '0') return;
-    if (display.startsWith('-')) {
-      setDisplay(display.slice(1));
-    } else {
-      setDisplay('-' + display);
-    }
-  };
+  const handleToggleSign = React.useCallback(() => {
+    setDisplay((prev) => {
+      if (prev === '0') return prev;
+      return prev.startsWith('-') ? prev.slice(1) : '-' + prev;
+    });
+  }, []);
 
-  const handleSqrt = () => {
-    const val = parseFloat(display);
-    if (val < 0) {
-      setDisplay('Error');
+  const handleSqrt = React.useCallback(() => {
+    setDisplay((prev) => {
+      const val = parseFloat(prev);
+      if (val < 0) {
+        setIsCalculated(true);
+        return 'Error';
+      }
+      const res = Math.sqrt(val);
+      setExpression(`√(${prev}) =`);
       setIsCalculated(true);
-      return;
-    }
-    const res = Math.sqrt(val);
-    setExpression(`√(${display}) =`);
-    setDisplay(String(Number(res.toFixed(8))));
-    setIsCalculated(true);
-  };
+      return String(Number(res.toFixed(8)));
+    });
+  }, []);
 
-  const handleSquare = () => {
-    const val = parseFloat(display);
-    const res = val * val;
-    setExpression(`(${display})² =`);
-    setDisplay(String(Number(res.toFixed(8))));
-    setIsCalculated(true);
-  };
-
-  const handleReciprocal = () => {
-    const val = parseFloat(display);
-    if (val === 0) {
-      setDisplay('Error');
+  const handleSquare = React.useCallback(() => {
+    setDisplay((prev) => {
+      const val = parseFloat(prev);
+      const res = val * val;
+      setExpression(`(${prev})² =`);
       setIsCalculated(true);
-      return;
-    }
-    const res = 1 / val;
-    setExpression(`1 / (${display}) =`);
-    setDisplay(String(Number(res.toFixed(8))));
-    setIsCalculated(true);
-  };
+      return String(Number(res.toFixed(8)));
+    });
+  }, []);
 
-  const handlePi = () => {
+  const handleReciprocal = React.useCallback(() => {
+    setDisplay((prev) => {
+      const val = parseFloat(prev);
+      if (val === 0) {
+        setIsCalculated(true);
+        return 'Error';
+      }
+      const res = 1 / val;
+      setExpression(`1 / (${prev}) =`);
+      setIsCalculated(true);
+      return String(Number(res.toFixed(8)));
+    });
+  }, []);
+
+  const handlePi = React.useCallback(() => {
     setDisplay(String(Number(Math.PI.toFixed(8))));
     setIsCalculated(false);
-  };
+  }, []);
 
-  const handleEquals = () => {
+  const handleEquals = React.useCallback(() => {
     if (!expression) return;
     try {
       const parts = expression.trim().split(' ');
@@ -185,7 +146,43 @@ const SimpleCalculatorComponent: React.FC<SimpleCalculatorProps> = ({ isOpen, on
       setExpression('');
       setIsCalculated(true);
     }
-  };
+  }, [display, expression]);
+
+  // Keyboard support when calculator is open
+  React.useEffect(() => {
+    if (!isOpen || isMinimized) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Don't intercept if user is typing in an input or textarea
+      const target = e.target as HTMLElement;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) {
+        return;
+      }
+
+      if (/^[0-9]$/.test(e.key)) {
+        e.preventDefault();
+        handleDigit(e.key);
+      } else if (['+', '-', '*', '/'].includes(e.key)) {
+        e.preventDefault();
+        handleOperator(e.key);
+      } else if (e.key === '.' || e.key === ',') {
+        e.preventDefault();
+        handleDecimal();
+      } else if (e.key === 'Enter' || e.key === '=') {
+        e.preventDefault();
+        handleEquals();
+      } else if (e.key === 'Backspace') {
+        e.preventDefault();
+        handleBackspace();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, isMinimized, handleDigit, handleOperator, handleDecimal, handleEquals, handleBackspace, onClose]);
 
   if (!isOpen) return null;
 

@@ -2,26 +2,7 @@ import * as React from 'react';
 import { toast } from 'sonner';
 import { useNavigate } from '@tanstack/react-router';
 import { practiceApi } from '../api/practice.api';
-
-export interface PendingExamScore {
-  sessionId: string;
-  courseTitle: string;
-  submittedAt: number;
-}
-
-const STORAGE_KEY = 'pending_exam_scores';
-
-export function registerPendingExamScore(session: PendingExamScore) {
-  try {
-    const existingRaw = localStorage.getItem(STORAGE_KEY);
-    const existing: PendingExamScore[] = existingRaw ? JSON.parse(existingRaw) : [];
-    // Filter duplicates and append
-    const updated = [...existing.filter(s => s.sessionId !== session.sessionId), session];
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-  } catch (err) {
-    console.warn('Failed to register pending exam score in localStorage:', err);
-  }
-}
+import { PENDING_EXAM_SCORES_KEY, type PendingExamScore } from '../utils/pendingExamScores';
 
 export const ScoreReadyNotifier: React.FC = () => {
   const navigate = useNavigate();
@@ -34,7 +15,7 @@ export const ScoreReadyNotifier: React.FC = () => {
     const checkPendingScores = async () => {
       let pending: PendingExamScore[] = [];
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(PENDING_EXAM_SCORES_KEY);
         if (raw) pending = JSON.parse(raw);
       } catch {
         pending = [];
@@ -89,7 +70,7 @@ export const ScoreReadyNotifier: React.FC = () => {
       }
 
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(remaining));
+        localStorage.setItem(PENDING_EXAM_SCORES_KEY, JSON.stringify(remaining));
       } catch {
         // ignore
       }

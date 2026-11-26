@@ -50,13 +50,6 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
     });
     const [highlightedIndex, setHighlightedIndex] = React.useState<number>(-1);
 
-    // Sync external controlled value
-    React.useEffect(() => {
-      if (propValue !== undefined) {
-        setInternalValue(String(propValue));
-      }
-    }, [propValue]);
-
     const activeValue = propValue !== undefined ? String(propValue) : internalValue;
 
     // Connect forwarded ref to native hidden select

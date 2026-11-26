@@ -77,6 +77,14 @@ function ProfileRoute() {
   const [deptInput, setDeptInput] = React.useState('');
   const [levelInput, setLevelInput] = React.useState<'100L' | '200L' | '300L' | '400L' | '500L'>('100L');
 
+  const [nowTimestamp] = React.useState(() => Date.now());
+  const nextExamDate = profile?.nextExamDate;
+  const daysLeft = React.useMemo(() => {
+    if (!nextExamDate) return null;
+    const diff = new Date(nextExamDate).getTime() - nowTimestamp;
+    return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
+  }, [nextExamDate, nowTimestamp]);
+
   // Move to next level promotion state
   const [isPromoteOpen, setIsPromoteOpen] = React.useState(false);
   const [promoteLevel, setPromoteLevel] = React.useState<'100L' | '200L' | '300L' | '400L' | '500L'>('200L');
@@ -338,7 +346,7 @@ function ProfileRoute() {
                         <div className="flex items-center gap-2">
                           <span className="font-mono text-xs">{new Date(profile.nextExamDate).toLocaleDateString(undefined, { dateStyle: 'medium' })}</span>
                           <span className="text-[10px] font-semibold font-mono px-2 py-0.2 rounded bg-surface-raised text-text-secondary border border-border">
-                            {Math.max(0, Math.ceil((new Date(profile.nextExamDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24)))}d left
+                            {daysLeft}d left
                           </span>
                         </div>
                       ) : (

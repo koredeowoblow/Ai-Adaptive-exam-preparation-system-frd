@@ -23,6 +23,36 @@ export const CohortCompetencyRadar: React.FC<CohortCompetencyRadarProps> = ({ cl
   const [error, setError] = React.useState<string | null>(null);
   const [activeDimension, setActiveDimension] = React.useState<string | null>(null);
 
+  React.useEffect(() => {
+    let isMounted = true;
+    analyticsApi
+      .getCohortBenchmark()
+      .then((res) => {
+        if (isMounted) {
+          if (res && res.data) {
+            setData(res.data);
+          } else {
+            setError('Invalid cohort benchmark response');
+          }
+        }
+      })
+      .catch((err: any) => {
+        if (isMounted) {
+          console.error('Failed to load cohort benchmark:', err);
+          setError(err?.message || 'Failed to retrieve cohort benchmark');
+        }
+      })
+      .finally(() => {
+        if (isMounted) {
+          setIsLoading(false);
+        }
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
   const fetchBenchmark = React.useCallback(async () => {
     setIsLoading(true);
     setError(null);
@@ -40,10 +70,6 @@ export const CohortCompetencyRadar: React.FC<CohortCompetencyRadarProps> = ({ cl
       setIsLoading(false);
     }
   }, []);
-
-  React.useEffect(() => {
-    fetchBenchmark();
-  }, [fetchBenchmark]);
 
   if (isLoading) {
     return (

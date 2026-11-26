@@ -2,7 +2,7 @@ import * as React from 'react';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { AppLayout } from '../../shared/components/layout/AppLayout';
 import { useCourseTopics, useCourse } from '../../features/curriculum/hooks/useCurriculum';
-import { useTopbar } from '../../shared/context/TopbarContext';
+import { useTopbar } from '../../shared/hooks/useTopbar';
 import { useStartSession } from '../../features/practice-session/hooks/usePractice';
 import { useStudentProfile, useEnrollCourse } from '../../features/profile/hooks/useProfile';
 import { useDocumentTitle } from '../../shared/hooks/useDocumentTitle';

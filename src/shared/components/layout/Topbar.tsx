@@ -6,7 +6,7 @@ import { Dropdown, type DropdownItem } from '../Dropdown';
 import { useAuth } from '../../../features/auth/hooks/useAuth';
 import { useRouteMetadata, type BreadcrumbItem } from '../../utils/routeMetadata';
 
-import { useTopbarOverride } from '../../context/TopbarContext';
+import { useTopbarOverride } from '../../hooks/useTopbar';
 
 export interface TopbarProps {
   onMenuClick?: () => void;
@@ -74,7 +74,7 @@ export const Topbar: React.FC<TopbarProps> = ({
         <div className="flex flex-col min-w-0 justify-center">
           {breadcrumbs.length > 0 ? (
             <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-text-muted leading-tight">
-              {breadcrumbs.map((crumb, idx) => (
+              {breadcrumbs.map((crumb: BreadcrumbItem, idx: number) => (
                 <React.Fragment key={crumb.label + idx}>
                   {crumb.to ? (
                     <Link

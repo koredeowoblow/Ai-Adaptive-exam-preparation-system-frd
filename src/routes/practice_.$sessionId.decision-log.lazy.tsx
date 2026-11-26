@@ -6,7 +6,7 @@ import { Card } from '../shared/components/Card';
 import { Button } from '../shared/components/Button';
 import { Skeleton } from '../shared/components/Skeleton';
 import { ErrorState } from '../shared/components/ErrorState';
-import { useTopbar } from '../shared/context/TopbarContext';
+import { useTopbar } from '../shared/hooks/useTopbar';
 import { useDocumentTitle } from '../shared/hooks/useDocumentTitle';
 import { ArrowLeft, Compass } from 'lucide-react';
 

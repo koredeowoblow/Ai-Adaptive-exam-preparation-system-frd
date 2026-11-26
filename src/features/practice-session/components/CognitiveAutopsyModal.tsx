@@ -43,16 +43,25 @@ export const CognitiveAutopsyModal: React.FC<CognitiveAutopsyModalProps> = ({
   const [selectedDrillOption, setSelectedDrillOption] = React.useState<string | null>(null);
   const [hasCompletedDrill, setHasCompletedDrill] = React.useState(false);
 
-  React.useEffect(() => {
+  const [prevIsOpen, setPrevIsOpen] = React.useState(isOpen);
+  if (prevIsOpen !== isOpen) {
+    setPrevIsOpen(isOpen);
     if (!isOpen) {
       setDiagnostic(null);
       setSelectedDrillOption(null);
       setHasCompletedDrill(false);
+      setIsLoading(false);
+    } else {
+      setIsLoading(true);
+    }
+  }
+
+  React.useEffect(() => {
+    if (!isOpen) {
       return;
     }
 
     let isMounted = true;
-    setIsLoading(true);
 
     aiApi
       .analyzeDistractor({

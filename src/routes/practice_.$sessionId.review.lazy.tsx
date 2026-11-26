@@ -10,7 +10,7 @@ import { Badge } from "../shared/components/Badge";
 import { Button } from "../shared/components/Button";
 import { Card } from "../shared/components/Card";
 import { SegmentedControl } from "../shared/components/SegmentedControl";
-import { useTopbar } from "../shared/context/TopbarContext";
+import { useTopbar } from "../shared/hooks/useTopbar";
 import { FormattedMathText } from "../shared/components/FormattedMathText";
 import { DiagramViewer } from "../shared/components/DiagramViewer";
 import {

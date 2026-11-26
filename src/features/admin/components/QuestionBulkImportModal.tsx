@@ -59,7 +59,9 @@ export const QuestionBulkImportModal: React.FC<QuestionBulkImportModalProps> = (
 
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
-  React.useEffect(() => {
+  const [prevSelectedTopicId, setPrevSelectedTopicId] = React.useState(selectedTopicId);
+  if (prevSelectedTopicId !== selectedTopicId) {
+    setPrevSelectedTopicId(selectedTopicId);
     if (selectedTopicId) {
       setFallbackTopicId(selectedTopicId);
       const matchTopic = topics.find((t) => t._id === selectedTopicId);
@@ -69,7 +71,7 @@ export const QuestionBulkImportModal: React.FC<QuestionBulkImportModalProps> = (
     } else if (topics[0]?._id && !fallbackTopicId) {
       setFallbackTopicId(topics[0]._id);
     }
-  }, [selectedTopicId, topics, fallbackTopicId]);
+  }
 
   const handleReset = () => {
     setParsedRows(null);
@@ -93,12 +95,12 @@ export const QuestionBulkImportModal: React.FC<QuestionBulkImportModalProps> = (
     return topics.filter((t) => t.courseId === selectedCourseFilter);
   }, [topics, selectedCourseFilter]);
 
-  // Keep fallback topic valid when course filter changes
-  React.useEffect(() => {
-    if (filteredTopics.length > 0 && !filteredTopics.some((t) => t._id === fallbackTopicId)) {
-      setFallbackTopicId(filteredTopics[0]._id);
+  const effectiveFallbackTopicId = React.useMemo(() => {
+    if (filteredTopics.some((t) => t._id === fallbackTopicId)) {
+      return fallbackTopicId;
     }
-  }, [filteredTopics, fallbackTopicId]);
+    return filteredTopics[0]?._id || fallbackTopicId || topics[0]?._id || '';
+  }, [filteredTopics, fallbackTopicId, topics]);
 
   const topicOptions = React.useMemo(() => {
     return filteredTopics.map((t) => {
@@ -124,7 +126,7 @@ export const QuestionBulkImportModal: React.FC<QuestionBulkImportModalProps> = (
 
   // Sample data generators
   const getSampleJson = () => {
-    const topic = fallbackTopicId || topics[0]?._id || '64f1a2b3c4d5e6f7a8b9c0d1';
+    const topic = effectiveFallbackTopicId || topics[0]?._id || '64f1a2b3c4d5e6f7a8b9c0d1';
     return [
       {
         topicId: topic,
@@ -336,7 +338,7 @@ export const QuestionBulkImportModal: React.FC<QuestionBulkImportModalProps> = (
 
         jsonArray.forEach((item, index) => {
           const errors: string[] = [];
-          const topic = item.topicId || fallbackTopicId;
+          const topic = item.topicId || effectiveFallbackTopicId;
           if (!topic) errors.push('Missing topicId (please set fallback topic)');
 
           const text = item.questionText?.trim() || '';
@@ -425,7 +427,7 @@ export const QuestionBulkImportModal: React.FC<QuestionBulkImportModalProps> = (
           const text = rowValues[qIndex] || '';
           if (text.length < 5) errors.push('Question prompt must be at least 5 characters');
 
-          const topic = (topicIndex !== -1 ? rowValues[topicIndex] : '') || fallbackTopicId;
+          const topic = (topicIndex !== -1 ? rowValues[topicIndex] : '') || effectiveFallbackTopicId;
           if (!topic) errors.push('Missing topicId');
 
           const rawType = typeIndex !== -1 ? (rowValues[typeIndex] || '').toUpperCase() : '';
@@ -529,7 +531,7 @@ export const QuestionBulkImportModal: React.FC<QuestionBulkImportModalProps> = (
               <Select
                 label="Fallback Topic (assigned when row topic is empty)"
                 options={topicOptions}
-                value={fallbackTopicId}
+                value={effectiveFallbackTopicId}
                 onChange={(e) => setFallbackTopicId(e.target.value)}
               />
             </div>

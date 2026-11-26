@@ -20,7 +20,8 @@ import { Button } from '../../shared/components/Button';
 import { QuestionForm } from '../../features/admin/components/QuestionForm';
 import { QuestionBulkImportModal } from '../../features/admin/components/QuestionBulkImportModal';
 import { QuestionAiGeneratorModal } from '../../features/admin/components/QuestionAiGeneratorModal';
-import { FormattedMathText, stripMathDelimiters } from '../../shared/components/FormattedMathText';
+import { FormattedMathText } from '../../shared/components/FormattedMathText';
+import { stripMathDelimiters } from '../../shared/utils/mathFormatters';
 import {
   Plus,
   Search,

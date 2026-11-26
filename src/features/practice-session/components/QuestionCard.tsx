@@ -93,15 +93,15 @@ export const QuestionCard: React.FC<QuestionCardProps> = React.memo(({
         setLocalText(writtenAnswer);
       }
     }
-  }, [question._id, writtenAnswer, subPartAnswers, theoryTextareaRef, question.subParts]);
+  }, [question._id, writtenAnswer, subPartAnswers, theoryTextareaRef, question.subParts, localText]);
 
-  const lastKeyTimeRef = React.useRef<number>(Date.now());
+  const lastKeyTimeRef = React.useRef<number>(0);
   const lastLengthRef = React.useRef<number>(0);
 
   const processAnswerIntegrity = React.useCallback((inputVal: string): string => {
     let cleanVal = inputVal;
     const now = Date.now();
-    const timeDelta = Math.max(1, now - lastKeyTimeRef.current);
+    const timeDelta = Math.max(1, now - (lastKeyTimeRef.current || now));
     const charDelta = cleanVal.length - lastLengthRef.current;
 
     // 1. Invisible AI Honeypot detection

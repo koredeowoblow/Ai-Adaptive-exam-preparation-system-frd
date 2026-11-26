@@ -90,10 +90,10 @@ function HistoryRoute() {
     }
   };
 
-  const rawSessions: PracticeSession[] = responseData?.sessions || [];
   const sessions = React.useMemo(() => {
-    return rawSessions.filter((s: PracticeSession) => !discardedIds.has(s._id));
-  }, [rawSessions, discardedIds]);
+    const list = responseData?.sessions || [];
+    return list.filter((s: PracticeSession) => !discardedIds.has(s._id));
+  }, [responseData?.sessions, discardedIds]);
 
   const completedSessions = React.useMemo(() => {
     return sessions.filter((s: PracticeSession) => s.status === 'completed');
@@ -120,8 +120,8 @@ function HistoryRoute() {
     const recent = completedSessions.slice(0, mid);
     const older = completedSessions.slice(mid);
     
-    const recentAvg = recent.reduce((a, s) => a + (s.score || 0), 0) / recent.length;
-    const olderAvg = older.reduce((a, s) => a + (s.score || 0), 0) / older.length;
+    const recentAvg = recent.reduce((a: number, s: any) => a + (s.score || 0), 0) / recent.length;
+    const olderAvg = older.reduce((a: number, s: any) => a + (s.score || 0), 0) / older.length;
     
     const diff = recentAvg - olderAvg;
     if (diff >= 3) return 'up';
@@ -130,11 +130,11 @@ function HistoryRoute() {
   }, [completedSessions]);
 
   const quickSessionsCount = React.useMemo(() => {
-    return sessions.filter((s) => s.mode === 'quick' || s.mode === 'adaptive' || ((s.totalQuestions || 0) < 40 && s.mode !== 'mock')).length;
+    return sessions.filter((s: any) => s.mode === 'quick' || s.mode === 'adaptive' || ((s.totalQuestions || 0) < 40 && s.mode !== 'mock')).length;
   }, [sessions]);
 
   const mockSessionsCount = React.useMemo(() => {
-    return sessions.filter((s) => s.mode === 'mock' || s.mode === 'exam' || s.mode === 'mock_exam' || (s.totalQuestions || 0) >= 40).length;
+    return sessions.filter((s: any) => s.mode === 'mock' || s.mode === 'exam' || s.mode === 'mock_exam' || (s.totalQuestions || 0) >= 40).length;
   }, [sessions]);
 
   const filteredSessions = React.useMemo(() => {

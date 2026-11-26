@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useNavigate } from '@tanstack/react-router';
@@ -28,12 +28,11 @@ export const RegisterForm: React.FC = () => {
   useDocumentTitle('Create Account - EduAdapt');
   const navigate = useNavigate();
   const { mutate: registerMutation, isPending, error: mutationError, reset: resetMutation } = useRegister();
-  const [serverErrorMessage, setServerErrorMessage] = React.useState<string | null>(null);
 
   const {
     register,
     handleSubmit,
-    watch,
+    control,
     clearErrors,
     formState: { errors },
   } = useForm<RegisterFormData>({
@@ -47,7 +46,7 @@ export const RegisterForm: React.FC = () => {
     },
   });
 
-  const passwordValue = watch('password') || '';
+  const passwordValue = useWatch({ control, name: 'password' }) || '';
 
   // Real-time password rules
   const rules = [
@@ -55,21 +54,15 @@ export const RegisterForm: React.FC = () => {
     { label: 'Contains at least one letter', valid: /[a-zA-Z]/.test(passwordValue) },
   ];
 
-  React.useEffect(() => {
-    if (mutationError) {
-      const err = mutationError as any;
-      setServerErrorMessage(
-        err?.response?.data?.message || 'Registration could not be completed. Please try again.'
-      );
-    }
+  const serverErrorMessage = React.useMemo(() => {
+    if (!mutationError) return null;
+    const err = mutationError as any;
+    return err?.response?.data?.message || 'Registration could not be completed. Please try again.';
   }, [mutationError]);
 
   const clearServerError = React.useCallback(() => {
-    if (serverErrorMessage || mutationError) {
-      setServerErrorMessage(null);
-      resetMutation();
-    }
-  }, [serverErrorMessage, mutationError, resetMutation]);
+    resetMutation();
+  }, [resetMutation]);
 
   const onSubmit = (data: RegisterFormData) => {
     clearServerError();
@@ -77,11 +70,6 @@ export const RegisterForm: React.FC = () => {
       onSuccess: () => {
         import('sonner').then(({ toast }) => toast.success('Account created successfully!'));
         navigate({ to: '/dashboard' });
-      },
-      onError: (err: any) => {
-        setServerErrorMessage(
-          err?.response?.data?.message || 'Registration failed. Please check your details.'
-        );
       },
     });
   };

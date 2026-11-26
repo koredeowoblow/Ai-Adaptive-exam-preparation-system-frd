@@ -190,20 +190,28 @@ export const QuestionForm: React.FC<QuestionFormProps> = ({
 
   const [selectedCourseId, setSelectedCourseId] = React.useState<string>(getInitialCourseId);
 
-  React.useEffect(() => {
+  const [prevInitialTopicId, setPrevInitialTopicId] = React.useState(initialData?.topicId);
+  if (prevInitialTopicId !== initialData?.topicId) {
+    setPrevInitialTopicId(initialData?.topicId);
     if (initialData?.topicId) {
       const matchTopic = topics.find((t) => t._id === initialData.topicId);
       if (matchTopic) {
         setSelectedCourseId(getTopicCourseId(matchTopic));
       }
     }
-  }, [initialData?.topicId, topics, getTopicCourseId]);
+  }
 
   const availableTopics = React.useMemo(() => {
     if (!selectedCourseId) return topics;
     const filtered = topics.filter((t) => getTopicCourseId(t) === selectedCourseId);
     return filtered.length > 0 ? filtered : topics;
   }, [topics, selectedCourseId, getTopicCourseId]);
+
+  const [prevInitialData, setPrevInitialData] = React.useState(initialData);
+  if (prevInitialData !== initialData) {
+    setPrevInitialData(initialData);
+    setLastFocusedTarget(null);
+  }
 
   const {
     register,
@@ -249,7 +257,6 @@ export const QuestionForm: React.FC<QuestionFormProps> = ({
         ],
         ...initialData,
       });
-      setLastFocusedTarget(null);
     } else {
       reset({
         type: 'MULTIPLE_CHOICE',
@@ -270,7 +277,6 @@ export const QuestionForm: React.FC<QuestionFormProps> = ({
         ],
         explanation: '',
       });
-      setLastFocusedTarget(null);
     }
   }, [initialData, reset, availableTopics, topics]);
 

@@ -38,7 +38,7 @@ import { ConfirmDialog } from "../../shared/components/ConfirmDialog";
 import { useAuth } from "../../features/auth/hooks/useAuth";
 import { ExamWatermark } from "../../features/practice-session/components/ExamWatermark";
 import { SimpleCalculator } from "../../features/practice-session/components/SimpleCalculator";
-import { registerPendingExamScore } from "../../features/practice-session/components/ScoreReadyNotifier";
+import { registerPendingExamScore } from "../../features/practice-session/utils/pendingExamScores";
 
 export const Route = createLazyFileRoute("/exam/$sessionId")({
   component: ExamSessionRoute,
@@ -386,10 +386,14 @@ function ExamSessionRoute() {
   );
 
   React.useEffect(() => {
-    if (isFullscreen) {
-      setBypassFullscreenOverlay(false);
-    }
-  }, [isFullscreen]);
+    const handleFullscreenChange = () => {
+      if (document.fullscreenElement) {
+        setBypassFullscreenOverlay(false);
+      }
+    };
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
+  }, []);
 
   // Extract full question object
   const activeQuestionObj = React.useMemo(() => questionsList[currentIndex]?.questionId as unknown as Question, [questionsList, currentIndex]);
@@ -410,10 +414,15 @@ function ExamSessionRoute() {
   }, [activeQuestionObj]);
 
   const currentAnswer = answersMap[activeQuestionId] || { timeTaken: 0 };
-  const questionStartTimeRef = React.useRef<number>(Date.now());
+  const questionStartTimeRef = React.useRef<number>(0);
+
+  React.useEffect(() => {
+    questionStartTimeRef.current = Date.now();
+  }, [activeQuestionId]);
 
   const getQuestionElapsedSeconds = React.useCallback(() => {
-    const elapsed = Math.max(1, Math.round((Date.now() - questionStartTimeRef.current) / 1000));
+    const start = questionStartTimeRef.current || Date.now();
+    const elapsed = Math.max(1, Math.round((Date.now() - start) / 1000));
     questionStartTimeRef.current = Date.now();
     return elapsed;
   }, []);
@@ -663,6 +672,17 @@ function ExamSessionRoute() {
     });
   }, [activeQuestionObj, activeQuestionId, questionsList.length, saveCurrentTime, processSubmission, flushCurrentDraft, sessionId]);
 
+  const isPendingGrading = responseData?.session?.status === 'PENDING_GRADING';
+  React.useEffect(() => {
+    if (isPendingGrading) {
+      registerPendingExamScore({
+        sessionId,
+        courseTitle,
+        submittedAt: Date.now(),
+      });
+    }
+  }, [isPendingGrading, sessionId, courseTitle]);
+
   if (isLoading) {
     return (
       <div style={{ height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--color-background)' }}>
@@ -711,12 +731,6 @@ function ExamSessionRoute() {
   }
 
   if (responseData.session.status === 'PENDING_GRADING') {
-    registerPendingExamScore({
-      sessionId,
-      courseTitle,
-      submittedAt: Date.now(),
-    });
-
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-background p-6 text-center">
         <div className="w-16 h-16 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mb-5 ring-8 ring-primary/5">

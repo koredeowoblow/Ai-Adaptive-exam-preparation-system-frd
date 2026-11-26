@@ -49,7 +49,7 @@ function escapeHtml(str: string): string {
 const KATEX_RENDER_CACHE = new Map<string, string>();
 const MAX_KATEX_CACHE_ENTRIES = 600;
 
-export function renderKatexHtml(rawMath: string, displayMode: boolean): string {
+function renderKatexHtml(rawMath: string, displayMode: boolean): string {
   const cacheKey = `${displayMode ? 'D' : 'I'}:${rawMath}`;
   const cached = KATEX_RENDER_CACHE.get(cacheKey);
   if (cached !== undefined) {

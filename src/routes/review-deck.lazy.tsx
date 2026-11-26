@@ -34,7 +34,6 @@ function ReviewDeckRoute() {
   const fetchDeckData = React.useCallback(async (showToast = false) => {
     try {
       if (showToast) setIsRefreshing(true);
-      setErrorMessage(null);
 
       const [sumRes, dueRes] = await Promise.all([
         reviewDeckApi.getSummary(),
@@ -43,6 +42,7 @@ function ReviewDeckRoute() {
 
       setSummary(sumRes.data);
       setDueCards(dueRes.data || []);
+      setErrorMessage(null);
       if (showToast) toast.success('Review deck refreshed');
     } catch (err: any) {
       const msg = err?.response?.data?.message || err?.message || 'Failed to connect to review deck service.';
@@ -55,8 +55,34 @@ function ReviewDeckRoute() {
   }, []);
 
   React.useEffect(() => {
-    fetchDeckData();
-  }, [fetchDeckData]);
+    let isMounted = true;
+    Promise.all([
+      reviewDeckApi.getSummary(),
+      reviewDeckApi.getDueCards(undefined, 50),
+    ])
+      .then(([sumRes, dueRes]) => {
+        if (isMounted) {
+          setSummary(sumRes.data);
+          setDueCards(dueRes.data || []);
+          setErrorMessage(null);
+        }
+      })
+      .catch((err: any) => {
+        if (isMounted) {
+          const msg = err?.response?.data?.message || err?.message || 'Failed to connect to review deck service.';
+          setErrorMessage(msg);
+        }
+      })
+      .finally(() => {
+        if (isMounted) {
+          setIsLoading(false);
+        }
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const handleReviewCard = React.useCallback(async (cardId: string, rating: ReviewRating) => {
     try {

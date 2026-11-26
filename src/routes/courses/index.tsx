@@ -48,19 +48,15 @@ function CoursesIndex() {
     return departments;
   }, [departments, isAdmin, userDeptId]);
 
+  const effectiveDeptId = (!isAdmin && userDeptId)
+    ? userDeptId
+    : (selectedDeptId || visibleDepartments[0]?._id || null);
+
   const currentDeptName = React.useMemo(() => {
     if (!departments || !Array.isArray(departments)) return '';
-    const d = departments.find((dept: any) => dept._id === (selectedDeptId || userDeptId));
+    const d = departments.find((dept: any) => dept._id === (effectiveDeptId || userDeptId));
     return d?.name || '';
-  }, [departments, selectedDeptId, userDeptId]);
-
-  React.useEffect(() => {
-    if (userDeptId && !isAdmin) {
-      setSelectedDeptId(userDeptId);
-    } else if (visibleDepartments.length > 0 && !selectedDeptId) {
-      setSelectedDeptId(visibleDepartments[0]._id);
-    }
-  }, [visibleDepartments, selectedDeptId, userDeptId, isAdmin]);
+  }, [departments, effectiveDeptId, userDeptId]);
 
   const {
     data: coursesData,
@@ -69,7 +65,7 @@ function CoursesIndex() {
     hasNextPage,
     fetchNextPage,
     isFetchingNextPage
-  } = useDepartmentCourses(selectedDeptId || '');
+  } = useDepartmentCourses(effectiveDeptId || '');
 
   const studentLevel = user?.level ?? '';
   const studentLevelNum = parseInt(studentLevel.replace(/\D/g, ''), 10) || 100;
@@ -168,7 +164,7 @@ function CoursesIndex() {
         {visibleDepartments.length > 1 && (
           <div className="flex gap-2 overflow-x-auto pb-1 -mt-2">
             {visibleDepartments.map((dept: Department) => {
-              const isActive = selectedDeptId === dept._id;
+              const isActive = effectiveDeptId === dept._id;
               const isUserDept = userDeptId === dept._id;
               return (
                 <button

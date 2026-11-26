@@ -78,13 +78,6 @@ export const LoginForm: React.FC = () => {
     },
   });
 
-  // Keep server error synced with mutation
-  React.useEffect(() => {
-    if (mutationError) {
-      setServerErrorState(parseServerErrorMessage(mutationError));
-    }
-  }, [mutationError]);
-
   const clearServerError = React.useCallback(() => {
     if (serverErrorState || mutationError) {
       setServerErrorState(null);

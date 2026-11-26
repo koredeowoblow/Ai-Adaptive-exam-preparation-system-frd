@@ -9,27 +9,19 @@ export const useTheme = () => {
     return saved || 'system';
   });
 
-  const getSystemTheme = (): 'light' | 'dark' => {
-    if (typeof window === 'undefined') return 'light';
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  };
-
-  const [resolvedTheme, setResolvedTheme] = useState<'light' | 'dark'>(() => {
-    if (typeof window === 'undefined') return 'light';
-    const saved = localStorage.getItem('theme') as Theme;
-    if (saved === 'dark' || saved === 'light') return saved;
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  const [isSystemDark, setIsSystemDark] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches;
   });
+
+  const resolvedTheme: 'light' | 'dark' = theme === 'system' ? (isSystemDark ? 'dark' : 'light') : theme;
 
   useEffect(() => {
     const root = window.document.documentElement;
     root.removeAttribute('data-theme');
-
-    const effective = theme === 'system' ? getSystemTheme() : theme;
-    root.setAttribute('data-theme', effective);
-    setResolvedTheme(effective);
+    root.setAttribute('data-theme', resolvedTheme);
     localStorage.setItem('theme', theme);
-  }, [theme]);
+  }, [theme, resolvedTheme]);
 
   // Listen for system theme changes if set to system
   useEffect(() => {
@@ -37,10 +29,7 @@ export const useTheme = () => {
 
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
     const handleChange = (e: MediaQueryListEvent) => {
-      const root = window.document.documentElement;
-      const effective = e.matches ? 'dark' : 'light';
-      root.setAttribute('data-theme', effective);
-      setResolvedTheme(effective);
+      setIsSystemDark(e.matches);
     };
 
     mediaQuery.addEventListener('change', handleChange);

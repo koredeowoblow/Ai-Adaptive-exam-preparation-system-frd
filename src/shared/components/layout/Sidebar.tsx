@@ -96,16 +96,24 @@ export const Sidebar: React.FC<SidebarProps> = ({ onClose, className = '' }) => 
     return localStorage.getItem('visited_ai_tutor') === 'true';
   });
 
-  React.useEffect(() => {
-    if (location.pathname === '/ai-chat' && !hasVisitedAiTutor) {
-      localStorage.setItem('visited_ai_tutor', 'true');
-      setHasVisitedAiTutor(true);
+  if (location.pathname === '/ai-chat' && !hasVisitedAiTutor) {
+    setHasVisitedAiTutor(true);
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem('visited_ai_tutor', 'true');
+      } catch {
+        // Ignore storage errors
+      }
     }
-  }, [location.pathname, hasVisitedAiTutor]);
+  }
 
   const handleAiTutorClick = () => {
     if (!hasVisitedAiTutor) {
-      localStorage.setItem('visited_ai_tutor', 'true');
+      try {
+        localStorage.setItem('visited_ai_tutor', 'true');
+      } catch {
+        // Ignore storage errors
+      }
       setHasVisitedAiTutor(true);
     }
     if (onClose) onClose();

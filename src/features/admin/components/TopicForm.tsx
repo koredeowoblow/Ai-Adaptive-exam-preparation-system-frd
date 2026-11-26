@@ -83,7 +83,7 @@ export const TopicForm: React.FC<TopicFormProps> = ({
         order: maxOrder + 1,
       });
     }
-  }, [initialData, defaultCourseId, courses, reset]);
+  }, [initialData, defaultCourseId, courses, reset, existingTopics]);
 
   // When course changes in create mode, auto-suggest next order number
   React.useEffect(() => {
