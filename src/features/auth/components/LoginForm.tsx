@@ -99,9 +99,9 @@ export const LoginForm: React.FC = () => {
         }
 
         const destination = redirectParam || savedRedirect;
-        const isAdmin = user?.role === 'admin' || user?.role === 'superAdmin';
+        const isStaff = user?.role === 'admin' || user?.role === 'superAdmin' || user?.role === 'lecturer';
 
-        if (isAdmin) {
+        if (isStaff) {
           if (destination && destination.startsWith('/admin')) {
             navigate({ to: destination as any });
           } else {

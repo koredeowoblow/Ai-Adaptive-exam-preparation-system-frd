@@ -7,7 +7,7 @@ export interface AuthUser {
   nextExamDate?: string | null;
   courseExamDates?: Record<string, string>;
   isOnboarded?: boolean;
-  role?: 'student' | 'admin' | 'superAdmin';
+  role?: 'student' | 'admin' | 'superAdmin' | 'lecturer';
 }
 
 

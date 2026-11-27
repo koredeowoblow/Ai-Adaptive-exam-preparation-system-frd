@@ -4,7 +4,7 @@ import { authApi } from '../api/auth.api';
 import type { RouterContext } from '../../../routes/__root';
 
 export interface GuardOptions {
-  allowedRoles?: ('student' | 'admin' | 'superAdmin')[];
+  allowedRoles?: ('student' | 'admin' | 'superAdmin' | 'lecturer')[];
   requireOnboarded?: boolean;
 }
 
@@ -29,7 +29,7 @@ export async function requireAuth(context: RouterContext, options: GuardOptions 
     }
 
     if (options.allowedRoles && (!authData.role || !options.allowedRoles.includes(authData.role))) {
-      if (authData.role === 'admin' || authData.role === 'superAdmin') {
+      if (authData.role === 'admin' || authData.role === 'superAdmin' || authData.role === 'lecturer') {
         throw redirect({ to: '/admin' });
       }
       throw redirect({ to: '/dashboard' });
