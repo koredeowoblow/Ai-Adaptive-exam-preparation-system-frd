@@ -391,7 +391,7 @@ export function AdminCourseAnalyticsPage() {
           </div>
         </div>
 
-        {/* KPI 3: Calibrated Cohort Elo */}
+        {/* KPI 3: Calibrated Cohort Rating */}
         <div
           style={{
             backgroundColor: 'var(--color-surface)',
@@ -406,7 +406,7 @@ export function AdminCourseAnalyticsPage() {
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--color-text-secondary)' }}>
-              Calibrated Elo Rating
+              Calibrated Mastery Rating
             </span>
             <Award size={16} color="var(--color-primary)" />
           </div>
@@ -907,7 +907,7 @@ export function AdminCourseAnalyticsPage() {
                     <th style={{ padding: '0.75rem 0.5rem', color: 'var(--color-text-secondary)', fontWeight: 600 }}>Email</th>
                     <th style={{ padding: '0.75rem 0.5rem', color: 'var(--color-text-secondary)', fontWeight: 600 }}>Level</th>
                     <th style={{ padding: '0.75rem 0.5rem', color: 'var(--color-text-secondary)', fontWeight: 600 }}>Average Score</th>
-                    <th style={{ padding: '0.75rem 0.5rem', color: 'var(--color-text-secondary)', fontWeight: 600 }}>Calibrated Elo</th>
+                    <th style={{ padding: '0.75rem 0.5rem', color: 'var(--color-text-secondary)', fontWeight: 600 }}>Mastery Rating</th>
                     <th style={{ padding: '0.75rem 0.5rem', color: 'var(--color-text-secondary)', fontWeight: 600 }}>Sessions Completed</th>
                     <th style={{ padding: '0.75rem 0.5rem', color: 'var(--color-text-secondary)', fontWeight: 600, textAlign: 'right' }}>Dossier</th>
                   </tr>

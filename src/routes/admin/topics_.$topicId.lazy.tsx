@@ -366,7 +366,7 @@ export function AdminTopicAnalyticsPage() {
           </span>
         </div>
 
-        {/* KPI 2: Calibrated Elo Rating */}
+        {/* KPI 2: Calibrated Mastery Rating */}
         <div
           style={{
             backgroundColor: 'var(--color-surface)',
@@ -381,7 +381,7 @@ export function AdminTopicAnalyticsPage() {
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--color-text-secondary)' }}>
-              Calibrated Elo
+              Mastery Rating
             </span>
             <Award size={16} color="var(--color-primary)" />
           </div>

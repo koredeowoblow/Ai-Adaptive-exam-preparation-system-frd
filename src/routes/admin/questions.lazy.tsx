@@ -691,7 +691,7 @@ function QuestionsAdminRoute() {
       cell: (q) => renderDifficultyBadge(q.difficultyValue),
     },
     {
-      header: 'Rating (Elo)',
+      header: 'Difficulty Rating',
       sortable: true,
       sortKey: 'elo',
       align: 'right',

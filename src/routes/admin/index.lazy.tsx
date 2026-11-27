@@ -486,14 +486,14 @@ function AdminOverviewRoute() {
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <Zap size={16} color="var(--color-warning)" />
-                <span style={{ fontWeight: 600, fontSize: '0.85rem', color: 'var(--color-text)' }}>ELO Engine</span>
+                <span style={{ fontWeight: 600, fontSize: '0.85rem', color: 'var(--color-text)' }}>Adaptive Mastery Engine</span>
               </div>
               <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.72rem', color: 'var(--color-success)', fontWeight: 700 }}>
                 <CheckCircle2 size={13} /> ACTIVE
               </span>
             </div>
             <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>
-              Dynamically matches student skill ratings with topic question difficulty (Elo 1000–1800).
+              Dynamically matches student skill ratings with topic question difficulty (Mastery Score 1000–1800).
             </p>
           </div>
 

@@ -297,7 +297,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ studentId })
                             ? 'bg-warning/10 text-warning'
                             : 'bg-success/10 text-success'
                         }`}>
-                          {Math.round(topic.elo)} elo
+                          {Math.round(topic.elo)} pts
                         </span>
                       </div>
                       <Button

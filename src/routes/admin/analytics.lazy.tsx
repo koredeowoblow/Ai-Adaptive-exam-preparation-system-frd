@@ -61,7 +61,7 @@ function AnalyticsAdminRoute() {
       {/* Page Header */}
       <PageHeader
         title="Mastery Analytics & Performance"
-        description="Comprehensive surveillance of student cohort mastery, Elo difficulty calibration, and course completion rates."
+        description="Comprehensive surveillance of student cohort mastery, adaptive difficulty calibration, and course completion rates."
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-8)' }}>
           <Button variant="outline" size="sm" onClick={handleRefresh}>
@@ -292,7 +292,7 @@ function AnalyticsAdminRoute() {
               }}
             >
               <span style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', display: 'block' }}>
-                Average Elo Mastery
+                Average Mastery Rating
               </span>
               <span style={{ fontSize: '1.25rem', fontWeight: 700, color: '#f59e0b' }}>
                 {Math.round(courseStats.averageMastery || 1200)}

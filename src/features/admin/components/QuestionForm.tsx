@@ -1501,7 +1501,7 @@ export const QuestionForm: React.FC<QuestionFormProps> = ({
 
         <div>
           <Input
-            label="Initial Difficulty Rating (Elo)"
+            label="Initial Difficulty Rating (Points)"
             type="number"
             min={400}
             max={3000}
