@@ -20,15 +20,15 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(
     },
     ref
   ) => {
-    // 12-14px radius (rounded-xl), hairline border-first, subtle hover lift if interactive
+    // Calm Academic Precision: subtle hairline borders, whisper-quiet elevation, smooth lift on interactive cards
     const tierClasses = {
-      primary: 'bg-surface border-border shadow-1',
-      secondary: 'bg-surface border-border',
-      tertiary: 'bg-surface-raised border-border/70',
+      primary: 'bg-surface border-border/90 shadow-[0_1px_3px_rgba(15,23,42,0.05),0_4px_12px_rgba(15,23,42,0.03)]',
+      secondary: 'bg-surface border-border/90 shadow-[0_1px_2px_rgba(15,23,42,0.03)]',
+      tertiary: 'bg-surface-0 border-border/75',
     };
 
     const interactiveClass = interactive
-      ? 'cursor-pointer transition-all duration-150 ease-out hover:border-border-hover hover:shadow-2 hover:-translate-y-[1px] active:translate-y-0'
+      ? 'cursor-pointer transition-all duration-150 ease-out hover:border-border-hover hover:shadow-[0_4px_12px_rgba(15,23,42,0.06),0_1px_3px_rgba(15,23,42,0.04)] hover:-translate-y-[1px] active:translate-y-0'
       : '';
 
     const paddingClass = compact ? 'p-4' : 'p-5';
