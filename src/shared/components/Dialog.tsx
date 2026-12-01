@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { createPortal } from 'react-dom';
 import { FocusTrap } from 'focus-trap-react';
 import { X } from 'lucide-react';
 
@@ -52,10 +53,10 @@ export const Dialog: React.FC<DialogProps> = ({
     xl: 'max-w-[860px]',
   };
 
-  return (
+  const dialogMarkup = (
     <FocusTrap active={isOpen} focusTrapOptions={{ fallbackFocus: '#dialog-heading', allowOutsideClick: true }}>
       <div
-        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 transition-opacity duration-150 animate-in fade-in-0 duration-150"
+        className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto bg-black/45 backdrop-blur-[1px] transition-opacity duration-150 animate-in fade-in-0"
         onClick={(e) => {
           if (e.target === e.currentTarget) onClose();
         }}
@@ -66,7 +67,7 @@ export const Dialog: React.FC<DialogProps> = ({
           aria-modal="true"
           aria-labelledby="dialog-heading"
           aria-describedby={description ? 'dialog-desc' : undefined}
-          className={`relative w-full ${maxWidths[size]} bg-surface rounded-xl border border-border shadow-[0_16px_36px_rgba(0,0,0,0.18)] flex flex-col max-h-[90vh] overflow-hidden animate-in fade-in-0 zoom-in-95 duration-150`}
+          className={`relative w-full ${maxWidths[size]} my-auto bg-surface rounded-xl border border-border shadow-[0_16px_36px_rgba(0,0,0,0.18)] flex flex-col max-h-[calc(100dvh-2rem)] sm:max-h-[88dvh] overflow-hidden animate-in fade-in-0 zoom-in-95 duration-150`}
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
@@ -99,13 +100,15 @@ export const Dialog: React.FC<DialogProps> = ({
           </div>
 
           {/* Body */}
-          <div className="p-5 sm:p-6 overflow-y-auto flex-1">
+          <div className="p-5 sm:p-6 overflow-y-auto flex-1 min-h-0">
             {children}
           </div>
         </div>
       </div>
     </FocusTrap>
   );
+
+  return typeof document !== 'undefined' ? createPortal(dialogMarkup, document.body) : dialogMarkup;
 };
 
 export interface DialogFooterProps {

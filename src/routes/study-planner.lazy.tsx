@@ -855,7 +855,7 @@ function StudyPlannerRoute() {
                 </Link>
               </div>
             ) : (
-              <div className="space-y-3 max-h-96 overflow-y-auto pr-1">
+              <div className="space-y-3 max-h-[45vh] overflow-y-auto pr-1">
                 {coursesList.map((course) => {
                   const currentDateVal = draftCourseDates[course._id] || '';
                   const daysLeft = getDaysRemaining(currentDateVal);
