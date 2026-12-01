@@ -22,9 +22,9 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(
   ) => {
     // Calm Academic Precision: subtle hairline borders, whisper-quiet elevation, smooth lift on interactive cards
     const tierClasses = {
-      primary: 'bg-surface border-border/90 shadow-[0_1px_3px_rgba(15,23,42,0.05),0_4px_12px_rgba(15,23,42,0.03)]',
-      secondary: 'bg-surface border-border/90 shadow-[0_1px_2px_rgba(15,23,42,0.03)]',
-      tertiary: 'bg-surface-0 border-border/75',
+      primary: 'bg-surface border-border shadow-[0_1px_3px_rgba(15,23,42,0.05),0_4px_12px_rgba(15,23,42,0.03)]',
+      secondary: 'bg-surface border-border shadow-[0_1px_2px_rgba(15,23,42,0.03)]',
+      tertiary: 'bg-surface-0 border-border',
     };
 
     const interactiveClass = interactive

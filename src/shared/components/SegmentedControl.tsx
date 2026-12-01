@@ -76,7 +76,7 @@ export function SegmentedControl<T extends string = string>({
               itemPadding[size]
             } ${
               isSelected
-                ? 'bg-surface text-text-primary shadow-sm border border-border/80 font-semibold'
+                ? 'bg-surface text-text-primary shadow-sm border border-border font-semibold'
                 : 'text-text-secondary hover:text-text-primary hover:bg-surface/50 border border-transparent'
             } ${option.disabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'}`}
           >

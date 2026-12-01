@@ -153,7 +153,7 @@ export const Topbar: React.FC<TopbarProps> = React.memo(
               align="right"
               trigger={
                 <div
-                  className="w-8 h-8 rounded-full bg-primary/15 border border-primary/25 text-primary flex items-center justify-center font-semibold text-xs transition-transform hover:scale-105"
+                  className="w-8 h-8 rounded-full bg-primary-light text-primary flex items-center justify-center font-semibold text-xs transition-transform hover:scale-105"
                   title={user?.name || 'User Account'}
                   aria-label="User account menu"
                 >
@@ -169,14 +169,14 @@ export const Topbar: React.FC<TopbarProps> = React.memo(
     }
 
     return (
-      <header className="app-topbar sticky top-0 z-40 w-full h-[58px] border-b border-border/80 flex items-center justify-between px-4 sm:px-6 transition-all duration-200">
+      <header className="app-topbar sticky top-0 z-40 w-full h-[58px] border-b border-border flex items-center justify-between px-4 sm:px-6 transition-all duration-200">
         {/* Left section: Drawer trigger / Desktop Sidebar toggle + Breadcrumbs / Title */}
         <div className="flex items-center gap-2.5 min-w-0">
           {onMenuClick && (
             <button
               type="button"
               aria-label="Toggle navigation drawer"
-              className="md:inline-flex lg:hidden items-center justify-center w-9 h-9 rounded-lg border border-border/70 bg-surface text-text-secondary hover:text-text-primary hover:bg-surface-1 transition-colors shrink-0"
+              className="md:inline-flex lg:hidden items-center justify-center w-9 h-9 rounded-md border border-transparent text-text-secondary hover:text-text-primary hover:bg-surface-1 transition-colors shrink-0"
               onClick={onMenuClick}
             >
               <Menu size={18} />
@@ -189,13 +189,13 @@ export const Topbar: React.FC<TopbarProps> = React.memo(
               onClick={onToggleSidebarCollapse}
               aria-label={isSidebarCollapsed ? 'Expand sidebar (Ctrl+\\)' : 'Collapse sidebar (Ctrl+\\)'}
               title={isSidebarCollapsed ? 'Expand sidebar (Ctrl+\\)' : 'Collapse sidebar (Ctrl+\\)'}
-              className="hidden lg:inline-flex items-center justify-center w-9 h-9 rounded-lg border border-transparent hover:border-border/80 text-text-secondary hover:text-text-primary hover:bg-surface-1 transition-all shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="hidden lg:inline-flex items-center justify-center w-9 h-9 rounded-md border border-transparent text-text-secondary hover:text-text-primary hover:bg-surface-1 transition-all shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               {isSidebarCollapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
             </button>
           )}
 
-          <span className="hidden sm:inline-block h-4 w-px bg-border/80 shrink-0" aria-hidden="true" />
+          <span className="hidden sm:inline-block h-4 w-px bg-border shrink-0" aria-hidden="true" />
 
           <div className="flex items-center gap-2.5 min-w-0">
             {breadcrumbs.length > 0 ? (
@@ -229,11 +229,11 @@ export const Topbar: React.FC<TopbarProps> = React.memo(
         </div>
 
         {/* Right section: Quick Practice CTA + Theme Toggle + Collapse Topbar + User Pill */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0">
           {!hideQuickPractice && (
             <Link
               to="/exam-prep"
-              className="hidden sm:inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-primary/10 hover:bg-primary/15 text-primary border border-primary/20 text-xs font-semibold transition-all no-underline shrink-0"
+              className="hidden sm:inline-flex items-center gap-1.5 h-8 px-3 rounded-md bg-primary-light hover:bg-primary/15 text-primary border border-transparent text-xs font-semibold transition-all no-underline shrink-0"
             >
               <Sparkles size={13} />
               <span>Practice</span>
@@ -248,7 +248,7 @@ export const Topbar: React.FC<TopbarProps> = React.memo(
               onClick={onToggleTopbarCollapse}
               aria-label="Hide top bar (Ctrl+Shift+\\)"
               title="Hide top bar (Ctrl+Shift+\)"
-              className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-lg border border-border/80 bg-surface text-text-secondary hover:text-text-primary hover:bg-surface-1 hover:border-border-hover transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-md border border-transparent text-text-secondary hover:text-text-primary hover:bg-surface-1 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <PanelTopClose size={17} />
             </button>
@@ -259,11 +259,11 @@ export const Topbar: React.FC<TopbarProps> = React.memo(
             align="right"
             trigger={
               <div
-                className="inline-flex items-center gap-2 h-9 pl-1 pr-2.5 rounded-full border border-border/80 bg-surface hover:bg-surface-1 hover:border-border-hover transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 h-9 pl-1.5 pr-2 rounded-full border border-transparent hover:bg-surface-1 transition-all cursor-pointer"
                 title={user?.name || 'User Account'}
                 aria-label="User account menu"
               >
-                <div className="w-7 h-7 rounded-full bg-primary/15 border border-primary/25 text-primary flex items-center justify-center font-semibold text-xs shrink-0">
+                <div className="w-7 h-7 rounded-full bg-primary-light text-primary flex items-center justify-center font-semibold text-xs shrink-0">
                   {userInitial}
                 </div>
                 <span className="hidden md:inline text-[13px] font-medium text-text-primary max-w-[110px] truncate">
