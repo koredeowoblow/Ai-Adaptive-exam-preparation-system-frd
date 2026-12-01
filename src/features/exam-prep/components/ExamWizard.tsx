@@ -105,7 +105,7 @@ const LevelStep: React.FC<LevelStepProps> = ({ onSelect, departmentId, studentLe
             const isStudentLevel = level.value === studentLevelNum;
             const is500L = level.value === 500;
 
-            if (!hasCourses || is500L) {
+            if (!hasCourses) {
               return (
                 <div
                   key={level.value}
@@ -118,14 +118,14 @@ const LevelStep: React.FC<LevelStepProps> = ({ onSelect, departmentId, studentLe
                         {level.value}L
                       </span>
                       <span className="text-[10px] font-semibold uppercase tracking-wider text-text-muted bg-surface-raised px-1.5 py-0.5 rounded border border-border">
-                        {is500L ? 'Coming soon' : 'In prep'}
+                        {is500L ? '4-yr track' : 'In prep'}
                       </span>
                     </div>
                     <p className="text-xs font-semibold text-text-muted m-0 mb-1">
                       {level.description}
                     </p>
                     <p className="text-[11px] text-text-muted/80 m-0">
-                      Curriculum in development
+                      {is500L ? 'Not applicable for 4-year program' : 'Curriculum in development'}
                     </p>
                   </div>
                 </div>
@@ -248,7 +248,11 @@ const CourseStep: React.FC<CourseStepProps> = ({
     return allCoursesData?.pages.flatMap((page) => page.items) || [];
   }, [allCoursesData]);
 
-  const filteredCourses = allCoursesItems.filter((c: Course) => getCourseLevel(c.code) === level) ?? [];
+  const filteredCourses = React.useMemo(() => {
+    return allCoursesItems
+      .filter((c: Course) => getCourseLevel(c.code) === level)
+      .sort((a: Course, b: Course) => (a.code || '').localeCompare(b.code || ''));
+  }, [allCoursesItems, level]);
 
   if (isError) {
     return (
