@@ -45,10 +45,14 @@ export const DiagramViewer: React.FC<DiagramViewerProps> = ({
 
   if (!rawUrl) return null;
 
-  // Resolve relative URLs to API host if needed
+  // Resolve relative URLs to API host if needed (works with Vite proxy and standalone API hosts)
+  const apiOrigin = (
+    import.meta.env.VITE_API_BASE_URL ||
+    (import.meta.env.VITE_API_URL || '').replace(/\/api\/v1\/?$/, '')
+  ).replace(/\/$/, '');
   const resolvedUrl = rawUrl.startsWith('http') || rawUrl.startsWith('blob:') || rawUrl.startsWith('data:')
     ? rawUrl
-    : `${import.meta.env.VITE_API_BASE_URL || ''}${rawUrl.startsWith('/') ? '' : '/'}${rawUrl}`;
+    : `${apiOrigin}${rawUrl.startsWith('/') ? '' : '/'}${rawUrl}`;
 
   return (
     <div style={{ marginTop: 'var(--space-12)', marginBottom: 'var(--space-16)' }} className={className}>
