@@ -26,21 +26,27 @@ export const QuestionCountPicker: React.FC<QuestionCountPickerProps> = ({
     return !DEFAULT_PRESETS.includes(value);
   });
   const [customInput, setCustomInput] = React.useState<string>(value.toString());
+  const isInternalCustomChangeRef = React.useRef(false);
 
-  const [prevValue, setPrevValue] = React.useState(value);
-  if (prevValue !== value) {
-    setPrevValue(value);
+  React.useEffect(() => {
+    if (isInternalCustomChangeRef.current) {
+      isInternalCustomChangeRef.current = false;
+      return;
+    }
+    setCustomInput(value.toString());
     if (!DEFAULT_PRESETS.includes(value)) {
       setIsCustom(true);
-      setCustomInput(value.toString());
+    } else {
+      setIsCustom(false);
     }
-  }
+  }, [value]);
 
   const presets = React.useMemo(() => {
     return DEFAULT_PRESETS.filter((p) => p <= maxCap);
   }, [maxCap]);
 
   const handleSelectPreset = (preset: number) => {
+    isInternalCustomChangeRef.current = false;
     setIsCustom(false);
     onChange(preset);
   };
@@ -51,6 +57,7 @@ export const QuestionCountPicker: React.FC<QuestionCountPickerProps> = ({
     const parsed = parseInt(raw, 10);
     if (!isNaN(parsed) && parsed >= 1) {
       const clamped = Math.min(parsed, maxCap);
+      isInternalCustomChangeRef.current = true;
       onChange(clamped);
     }
   };
@@ -59,10 +66,12 @@ export const QuestionCountPicker: React.FC<QuestionCountPickerProps> = ({
     const parsed = parseInt(customInput, 10);
     if (isNaN(parsed) || parsed < 1) {
       setCustomInput('10');
+      setIsCustom(false);
       onChange(10);
     } else {
       const clamped = Math.min(Math.max(1, parsed), maxCap);
       setCustomInput(clamped.toString());
+      isInternalCustomChangeRef.current = true;
       onChange(clamped);
     }
   };
@@ -121,10 +130,7 @@ export const QuestionCountPicker: React.FC<QuestionCountPickerProps> = ({
           type="button"
           onClick={() => {
             setIsCustom(true);
-            const parsed = parseInt(customInput, 10);
-            if (!isNaN(parsed) && parsed >= 1) {
-              onChange(Math.min(parsed, maxCap));
-            }
+            setCustomInput(value.toString());
           }}
           aria-pressed={isCustom}
           className={`px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium border transition-all cursor-pointer ${

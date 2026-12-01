@@ -17,11 +17,11 @@ export interface PracticeConfigModalProps {
 }
 
 const LEVEL_CAPS: Record<string, { totalCap: number; theoryCap: number }> = {
-  '100L': { totalCap: 40, theoryCap: 10 },
-  '200L': { totalCap: 50, theoryCap: 12 },
-  '300L': { totalCap: 60, theoryCap: 15 },
-  '400L': { totalCap: 70, theoryCap: 18 },
-  '500L': { totalCap: 80, theoryCap: 20 },
+  '100L': { totalCap: 40, theoryCap: 2 },
+  '200L': { totalCap: 40, theoryCap: 4 },
+  '300L': { totalCap: 40, theoryCap: 8 },
+  '400L': { totalCap: 40, theoryCap: 16 },
+  '500L': { totalCap: 40, theoryCap: 16 },
 };
 
 const QUESTION_TYPE_OPTIONS: {
