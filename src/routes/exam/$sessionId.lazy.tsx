@@ -374,13 +374,14 @@ function ExamSessionRoute() {
   const {
     isFullscreen,
     requestFullscreen,
+    exitFullscreen,
     lastViolationType,
     clearViolation,
     isProtectionFlashing,
     flushEvents: flushAntiCheatEvents,
   } = useAntiCheat(
     sessionId,
-    isMonitoring && hasStartedExam,
+    isMonitoring && hasStartedExam && !showSubmittedModal,
     theoryTextareaRef,
     activeQuestionId
   );
@@ -394,6 +395,23 @@ function ExamSessionRoute() {
     document.addEventListener('fullscreenchange', handleFullscreenChange);
     return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
   }, []);
+
+  // Automatically exit fullscreen when exam finishes, is terminated, or component unmounts
+  const sessionStatus = responseData?.session?.status;
+  React.useEffect(() => {
+    if (
+      sessionStatus &&
+      sessionStatus !== 'active'
+    ) {
+      void exitFullscreen();
+    }
+  }, [sessionStatus, exitFullscreen]);
+
+  React.useEffect(() => {
+    return () => {
+      void exitFullscreen();
+    };
+  }, [exitFullscreen]);
 
   // Extract full question object
   const activeQuestionObj = React.useMemo(() => questionsList[currentIndex]?.questionId as unknown as Question, [questionsList, currentIndex]);
@@ -622,6 +640,7 @@ function ExamSessionRoute() {
 
         toast.success("Exam submitted successfully! Results are being calculated.");
         setShowSubmittedModal(true);
+        void exitFullscreen();
       },
       onError: (err: any) => {
         setIsSubmittingLocal(false);
@@ -630,7 +649,7 @@ function ExamSessionRoute() {
         toast.error(message);
       }
     });
-  }, [questionsList, submitBatchAnswers, sessionId, flushAntiCheatEvents, isSubmitting, isSubmittingLocal, courseTitle]);
+  }, [questionsList, submitBatchAnswers, sessionId, flushAntiCheatEvents, isSubmitting, isSubmittingLocal, courseTitle, exitFullscreen]);
 
   const handleSubmit = React.useCallback(() => {
     flushCurrentDraft();
@@ -832,7 +851,10 @@ function ExamSessionRoute() {
         isOpen={!hasStartedExam && isMonitoring}
         onStartExam={handleStartExam}
         onRequestFullscreen={requestFullscreen}
-        onExitExam={() => navigate({ to: '/exam-prep' })}
+        onExitExam={() => {
+          void exitFullscreen();
+          navigate({ to: '/exam-prep' });
+        }}
         courseTitle={
           typeof responseData?.session?.courseId === 'object'
             ? (responseData?.session?.courseId as any)?.title
@@ -846,7 +868,7 @@ function ExamSessionRoute() {
 
       {/* Strict Fullscreen Enforcer Overlay during Exam */}
       <FullscreenEnforcerOverlay
-        isVisible={hasStartedExam && isMonitoring && !isFullscreen && !bypassFullscreenOverlay}
+        isVisible={hasStartedExam && isMonitoring && !showSubmittedModal && !isFullscreen && !bypassFullscreenOverlay}
         onRequestFullscreen={async () => {
           const success = await requestFullscreen();
           if (success) {
@@ -858,6 +880,7 @@ function ExamSessionRoute() {
           setBypassFullscreenOverlay(true);
         }}
         onExitExam={() => {
+          void exitFullscreen();
           navigate({ to: '/exam-prep' });
         }}
       />

@@ -13,6 +13,7 @@ export const useAntiCheat = (
   const activeQuestionIdRef = useRef(activeQuestionId);
   const eventBufferRef = useRef<IAntiCheatEvent[]>([]);
   const blurTimeRef = useRef<number | null>(null);
+  const intentionalExitRef = useRef<boolean>(false);
 
   const getIsFullscreenActive = useCallback(() => {
     if (typeof document === 'undefined') return false;
@@ -57,9 +58,36 @@ export const useAntiCheat = (
         }
       }
       setIsFullscreen(true);
+      intentionalExitRef.current = false;
       return true;
     } catch (err) {
       console.warn('Failed to enter fullscreen mode:', err);
+      return false;
+    }
+  }, [getIsFullscreenActive]);
+
+  const exitFullscreen = useCallback(async (): Promise<boolean> => {
+    try {
+      intentionalExitRef.current = true;
+      if (typeof document === 'undefined' || !getIsFullscreenActive()) {
+        setIsFullscreen(false);
+        return true;
+      }
+      const doc = document as any;
+      if (doc.exitFullscreen) {
+        await doc.exitFullscreen();
+      } else if (doc.webkitExitFullscreen) {
+        await doc.webkitExitFullscreen();
+      } else if (doc.mozCancelFullScreen) {
+        await doc.mozCancelFullScreen();
+      } else if (doc.msExitFullscreen) {
+        await doc.msExitFullscreen();
+      }
+      setIsFullscreen(false);
+      return true;
+    } catch (err) {
+      intentionalExitRef.current = false;
+      console.warn('Failed to exit fullscreen mode:', err);
       return false;
     }
   }, [getIsFullscreenActive]);
@@ -131,6 +159,10 @@ export const useAntiCheat = (
       const active = getIsFullscreenActive();
       setIsFullscreen(active);
       if (!active) {
+        if (intentionalExitRef.current) {
+          intentionalExitRef.current = false;
+          return;
+        }
         pushEvent('TAB_SWITCH', { reason: 'fullscreen_exit' });
         setLastViolationType('tab_switch');
         setViolationCount((prev) => prev + 1);
@@ -327,6 +359,7 @@ export const useAntiCheat = (
   return {
     isFullscreen,
     requestFullscreen,
+    exitFullscreen,
     lastViolationType,
     clearViolation,
     isProtectionFlashing,
