@@ -131,7 +131,7 @@ export const CognitiveAutopsyModal: React.FC<CognitiveAutopsyModalProps> = ({
         style={{
           width: '100%',
           maxWidth: 640,
-          maxHeight: '90vh',
+          maxHeight: 'calc(100dvh - 24px)',
           backgroundColor: 'var(--color-surface)',
           borderRadius: 'var(--radius-xl)',
           border: '1px solid var(--color-border)',
@@ -151,6 +151,7 @@ export const CognitiveAutopsyModal: React.FC<CognitiveAutopsyModalProps> = ({
             alignItems: 'center',
             justifyContent: 'space-between',
             backgroundColor: 'var(--color-surface-1)',
+            flexShrink: 0,
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-8)' }}>
@@ -194,7 +195,7 @@ export const CognitiveAutopsyModal: React.FC<CognitiveAutopsyModalProps> = ({
         </div>
 
         {/* Content Body */}
-        <div style={{ padding: 'var(--space-20)', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 'var(--space-16)' }}>
+        <div style={{ padding: 'var(--space-20)', flex: 1, minHeight: 0, overflowY: 'auto', WebkitOverflowScrolling: 'touch', display: 'flex', flexDirection: 'column', gap: 'var(--space-16)' }}>
           {isLoading ? (
             <div style={{ padding: 'var(--space-32)', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--space-12)' }}>
               <div

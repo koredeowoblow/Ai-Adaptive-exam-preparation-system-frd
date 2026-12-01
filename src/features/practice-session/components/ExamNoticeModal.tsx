@@ -72,7 +72,7 @@ export const ExamNoticeModal: React.FC<ExamNoticeModalProps> = ({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: 'var(--space-20)',
+        padding: '12px',
         animation: 'fadeIn 0.2s ease-out',
       }}
     >
@@ -80,6 +80,7 @@ export const ExamNoticeModal: React.FC<ExamNoticeModalProps> = ({
         style={{
           width: '100%',
           maxWidth: 620,
+          maxHeight: 'calc(100dvh - 24px)',
           backgroundColor: 'var(--color-surface)',
           border: '1px solid var(--color-border)',
           borderRadius: 'var(--radius-xl)',
@@ -91,13 +92,14 @@ export const ExamNoticeModal: React.FC<ExamNoticeModalProps> = ({
       >
         {/* Header Banner */}
         <div
+          className="px-4 py-4 sm:px-8 sm:py-6"
           style={{
-            padding: 'var(--space-24) var(--space-32)',
             background: 'var(--color-surface-1)',
             borderBottom: '1px solid var(--color-border)',
             display: 'flex',
             alignItems: 'center',
-            gap: 'var(--space-16)',
+            gap: 'var(--space-12)',
+            flexShrink: 0,
           }}
         >
           <div
@@ -145,7 +147,18 @@ export const ExamNoticeModal: React.FC<ExamNoticeModalProps> = ({
         </div>
 
         {/* Modal Body */}
-        <div style={{ padding: 'var(--space-24) var(--space-32)', display: 'flex', flexDirection: 'column', gap: 'var(--space-20)' }}>
+        <div
+          className="p-4 sm:px-8 sm:py-6"
+          style={{
+            flex: 1,
+            minHeight: 0,
+            overflowY: 'auto',
+            WebkitOverflowScrolling: 'touch',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 'var(--space-16)',
+          }}
+        >
           {courseTitle && (
             <p className="body-base" style={{ margin: 0, color: 'var(--color-text-secondary)' }}>
               You are about to start the examination for <strong>{courseTitle}</strong>
@@ -273,14 +286,16 @@ export const ExamNoticeModal: React.FC<ExamNoticeModalProps> = ({
 
         {/* Modal Footer */}
         <div
+          className="px-4 py-3.5 sm:px-8 sm:py-4"
           style={{
-            padding: 'var(--space-16) var(--space-32)',
             backgroundColor: 'var(--color-surface-0)',
             borderTop: '1px solid var(--color-border)',
             display: 'flex',
+            flexWrap: 'wrap',
             alignItems: 'center',
             justifyContent: onExitExam ? 'space-between' : 'flex-end',
             gap: 'var(--space-12)',
+            flexShrink: 0,
           }}
         >
           {onExitExam && (
