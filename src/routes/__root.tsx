@@ -1,8 +1,8 @@
 
 import * as React from 'react';
-import { createRootRouteWithContext, Outlet } from '@tanstack/react-router';
+import { createRootRouteWithContext, Link, Outlet } from '@tanstack/react-router';
 import type { QueryClient } from '@tanstack/react-query';
-import { WifiOff } from 'lucide-react';
+import { WifiOff, Compass, ArrowLeft } from 'lucide-react';
 
 import { ErrorBoundary } from '../shared/components/ErrorBoundary';
 import { Toaster } from 'sonner';
@@ -91,6 +91,45 @@ function RootComponent() {
   );
 }
 
+function NotFoundFallback() {
+  return (
+    <div className="min-h-screen bg-bg text-text-primary flex items-center justify-center p-6">
+      <div className="max-w-md w-full rounded-2xl border border-border bg-surface p-8 text-center shadow-sm space-y-4">
+        <div className="w-12 h-12 rounded-xl bg-primary-light text-primary flex items-center justify-center mx-auto">
+          <Compass size={24} />
+        </div>
+        <div className="space-y-1.5">
+          <p className="text-xs font-semibold uppercase tracking-wider text-text-muted m-0">
+            404 • Page Not Found
+          </p>
+          <h1 className="text-xl font-bold text-text-primary m-0">
+            This route doesn&apos;t exist in EduAdapt
+          </h1>
+          <p className="text-sm text-text-secondary m-0 leading-relaxed">
+            The URL you opened is not part of the adaptive exam preparation app. Head back to your dashboard or practice hub to continue.
+          </p>
+        </div>
+        <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+          <Link
+            to="/dashboard"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-white text-sm font-medium no-underline hover:bg-primary-hover transition-colors"
+          >
+            <ArrowLeft size={15} />
+            Go to Dashboard
+          </Link>
+          <Link
+            to="/exam-prep"
+            className="inline-flex items-center px-4 py-2 rounded-lg border border-border bg-surface-raised text-text-primary text-sm font-medium no-underline hover:bg-surface transition-colors"
+          >
+            Open Practice
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export const Route = createRootRouteWithContext<RouterContext>()({
   component: RootComponent,
+  notFoundComponent: NotFoundFallback,
 });
