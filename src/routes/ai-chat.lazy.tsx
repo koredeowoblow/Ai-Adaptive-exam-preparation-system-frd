@@ -257,7 +257,7 @@ function AIChatRoute() {
             </div>
 
             {/* Topic Quick Suggestions */}
-            <div className="flex-1 space-y-2 pt-2 border-t border-border/70 min-h-0">
+            <div className="flex-1 space-y-2 pt-2 border-t border-border min-h-0">
               <span className="text-xs font-semibold uppercase tracking-wider text-text-muted flex items-center gap-1.5">
                 <Compass size={13} /> Syllabus Topics
               </span>
@@ -283,7 +283,7 @@ function AIChatRoute() {
             </div>
 
             {/* Tutor Mode Info Card */}
-            <div className="rounded-lg bg-surface-raised/60 border border-border/80 p-3 space-y-1 text-xs text-text-secondary mt-auto">
+            <div className="rounded-lg bg-surface-raised/60 border border-border p-3 space-y-1 text-xs text-text-secondary mt-auto">
               <div className="flex items-center gap-1.5 font-semibold text-text-primary">
                 <Sparkles size={13} className="text-primary" /> Adaptive Mode Active
               </div>
@@ -307,7 +307,7 @@ function AIChatRoute() {
                     <h2 className="text-sm font-semibold text-text-primary m-0 truncate">
                       {selectedCourse ? `${selectedCourse.code} · ${selectedCourse.title}` : 'AI Study Tutor'}
                     </h2>
-                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-success bg-success-light px-2 py-0.2 rounded-full border border-success/20">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-success bg-success-light px-2 py-0.2 rounded-full border border-emerald-500/30">
                       <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" /> Online
                     </span>
                   </div>
@@ -377,7 +377,7 @@ function AIChatRoute() {
                             key={idx}
                             type="button"
                             onClick={() => handleChipClick(chip)}
-                            className="p-3 rounded-xl border border-border bg-surface-raised hover:border-primary/40 hover:bg-surface hover:-translate-y-0.5 transition-all text-left text-xs font-medium text-text-primary cursor-pointer shadow-1 flex items-center justify-between group"
+                            className="p-3 rounded-xl border border-border bg-surface-raised hover:border-primary-border hover:bg-surface hover:-translate-y-0.5 transition-all text-left text-xs font-medium text-text-primary cursor-pointer shadow-1 flex items-center justify-between group"
                           >
                             <span className="line-clamp-2">{chip}</span>
                             <Sparkles size={13} className="text-primary opacity-0 group-hover:opacity-100 transition-opacity shrink-0 ml-1.5" />
@@ -413,7 +413,7 @@ function AIChatRoute() {
                             <div
                               className={`p-3.5 sm:p-4 rounded-xl shadow-xs ${
                                 isUser
-                                  ? 'bg-primary-light text-text-primary border border-primary/20 rounded-tr-xs'
+                                  ? 'bg-primary-light text-text-primary border border-primary-border rounded-tr-xs'
                                   : 'bg-surface text-text-primary border border-border rounded-tl-xs'
                               }`}
                             >
@@ -436,7 +436,7 @@ function AIChatRoute() {
                       {errorMessage && (
                         <div
                           role="alert"
-                          className="flex items-center justify-between gap-3 p-3 rounded-lg border border-danger/30 bg-danger-light text-danger text-xs max-w-md mr-auto"
+                          className="flex items-center justify-between gap-3 p-3 rounded-lg border border-rose-500/30 bg-danger-light text-danger text-xs max-w-md mr-auto"
                         >
                           <div className="flex items-center gap-2">
                             <AlertCircle size={15} className="shrink-0" />

@@ -267,7 +267,7 @@ const SimpleCalculatorComponent: React.FC<SimpleCalculatorProps> = ({ isOpen, on
         <button
           type="button"
           onClick={() => handleOperator('/')}
-          className="p-2 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 transition-colors cursor-pointer font-bold"
+          className="p-2 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary border border-primary-border transition-colors cursor-pointer font-bold"
         >
           ÷
         </button>
@@ -300,7 +300,7 @@ const SimpleCalculatorComponent: React.FC<SimpleCalculatorProps> = ({ isOpen, on
         <button
           type="button"
           onClick={() => handleOperator('*')}
-          className="p-2 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 transition-colors cursor-pointer font-bold"
+          className="p-2 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary border border-primary-border transition-colors cursor-pointer font-bold"
         >
           ×
         </button>
@@ -330,7 +330,7 @@ const SimpleCalculatorComponent: React.FC<SimpleCalculatorProps> = ({ isOpen, on
         <button
           type="button"
           onClick={() => handleOperator('-')}
-          className="p-2.5 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 transition-colors cursor-pointer font-bold text-sm"
+          className="p-2.5 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary border border-primary-border transition-colors cursor-pointer font-bold text-sm"
         >
           −
         </button>
@@ -360,7 +360,7 @@ const SimpleCalculatorComponent: React.FC<SimpleCalculatorProps> = ({ isOpen, on
         <button
           type="button"
           onClick={() => handleOperator('+')}
-          className="p-2.5 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 transition-colors cursor-pointer font-bold text-sm"
+          className="p-2.5 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary border border-primary-border transition-colors cursor-pointer font-bold text-sm"
         >
           +
         </button>

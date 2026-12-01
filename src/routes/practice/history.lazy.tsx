@@ -270,7 +270,7 @@ function HistoryRoute() {
             <Card compact className="space-y-5">
               
               {/* Filter Tabs via SegmentedControl */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border/70">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
                 <SegmentedControl<'all' | 'quick' | 'mock'>
                   value={modeFilter}
                   onChange={setModeFilter}
@@ -299,7 +299,7 @@ function HistoryRoute() {
                         {group.label}
                       </h3>
 
-                      <div className="divide-y divide-border/60 rounded-xl border border-border bg-surface overflow-hidden">
+                      <div className="divide-y divide-border rounded-xl border border-border bg-surface overflow-hidden">
                         {group.items.map((session) => {
                           const isMock = session.mode === 'mock' || session.mode === 'exam' || session.mode === 'mock_exam' || (session.totalQuestions || 0) >= 40;
                           const isCompleted = session.status === 'completed';
@@ -339,23 +339,23 @@ function HistoryRoute() {
                                   <span className={`text-[11px] font-medium px-2 py-0.2 rounded-full border ${
                                     isMock
                                       ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20'
-                                      : 'bg-primary-light text-primary border-primary/20'
+                                      : 'bg-primary-light text-primary border-primary-border'
                                   }`}>
                                     {isMock ? 'Mock Exam' : 'Adaptive'}
                                   </span>
 
                                   {isInProgress && (
-                                    <span className="text-[11px] font-semibold text-warning bg-warning-light px-2 py-0.2 rounded-full border border-warning/20">
+                                    <span className="text-[11px] font-semibold text-warning bg-warning-light px-2 py-0.2 rounded-full border border-amber-500/30">
                                       In Progress
                                     </span>
                                   )}
                                   {isPendingGrading && (
-                                    <span className="text-[11px] font-semibold text-warning bg-warning-light px-2 py-0.2 rounded-full border border-warning/20 inline-flex items-center gap-1">
+                                    <span className="text-[11px] font-semibold text-warning bg-warning-light px-2 py-0.2 rounded-full border border-amber-500/30 inline-flex items-center gap-1">
                                       <Loader2 size={10} className="animate-spin" /> Grading
                                     </span>
                                   )}
                                   {isFailed && (
-                                    <span className="text-[11px] font-semibold text-danger bg-danger-light px-2 py-0.2 rounded-full border border-danger/20">
+                                    <span className="text-[11px] font-semibold text-danger bg-danger-light px-2 py-0.2 rounded-full border border-rose-500/30">
                                       Failed
                                     </span>
                                   )}
@@ -372,7 +372,7 @@ function HistoryRoute() {
                               <div className="flex items-center gap-3 shrink-0 sm:min-w-44 justify-between sm:justify-end">
                                 {isCompleted && score !== null && (
                                   <div className="flex items-center gap-2.5">
-                                    <div className="w-20 sm:w-24 h-1.5 bg-surface-raised rounded-full overflow-hidden border border-border/50">
+                                    <div className="w-20 sm:w-24 h-1.5 bg-surface-raised rounded-full overflow-hidden border border-border">
                                       <div
                                         className={`h-full rounded-full ${scoreColor}`}
                                         style={{ width: `${Math.min(100, Math.max(0, score))}%` }}

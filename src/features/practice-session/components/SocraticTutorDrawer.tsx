@@ -227,7 +227,7 @@ export const SocraticTutorDrawer: React.FC<SocraticTutorDrawerProps> = ({
 
           {/* Quick Suggestion Chips */}
           {messages.length <= 2 && (
-            <div className="px-4 py-2.5 border-t border-border/70 flex flex-wrap gap-2 bg-surface-0">
+            <div className="px-4 py-2.5 border-t border-border flex flex-wrap gap-2 bg-surface-0">
               {QUICK_PROMPTS.map((prompt, i) => (
                 <button
                   key={i}

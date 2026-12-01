@@ -273,7 +273,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ studentId })
             />
 
             {topicsToRevisit.length > 0 ? (
-              <div className="divide-y divide-border/60 -mx-1">
+              <div className="divide-y divide-border -mx-1">
                 {topicsToRevisit.slice(0, 4).map((topic: any) => (
                   <div
                     key={topic.topicName}
@@ -313,7 +313,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ studentId })
                 ))}
               </div>
             ) : (
-              <div className="py-6 px-4 text-center rounded-lg border border-dashed border-border/80 bg-surface-raised/30">
+              <div className="py-6 px-4 text-center rounded-lg border border-dashed border-border bg-surface-raised/30">
                 <p className="text-sm font-medium text-text-primary m-0">No topics flagged for review</p>
                 <p className="text-xs text-text-secondary m-0 mt-1 mb-3">
                   All active topics are well-calibrated. Take practice sessions to discover focus areas.
@@ -345,7 +345,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ studentId })
             />
 
             {recentActivities.length > 0 ? (
-              <div className="divide-y divide-border/60 -mx-1">
+              <div className="divide-y divide-border -mx-1">
                 {recentActivities.slice(0, 4).map((a: any) => {
                   const score = Math.round(a.score);
                   const isGood = a.performanceLevel === "good" || score >= 70;
@@ -399,7 +399,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ studentId })
                 })}
               </div>
             ) : (
-              <div className="py-6 px-4 text-center rounded-lg border border-dashed border-border/80 bg-surface-raised/30">
+              <div className="py-6 px-4 text-center rounded-lg border border-dashed border-border bg-surface-raised/30">
                 <p className="text-sm font-medium text-text-primary m-0">No completed sessions yet</p>
                 <p className="text-xs text-text-secondary m-0 mt-1 mb-3">
                   Sessions you complete will be logged here with itemized question breakdowns.
@@ -451,13 +451,13 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ studentId })
                     <DashboardMasteryChart data={chartData} />
                   </React.Suspense>
                 </div>
-                <div className="rounded-lg bg-surface-raised/60 border border-border/80 p-2.5 flex items-center gap-2 text-xs text-text-secondary">
+                <div className="rounded-lg bg-surface-raised/60 border border-border p-2.5 flex items-center gap-2 text-xs text-text-secondary">
                   <Sparkles size={14} className="text-primary shrink-0" />
                   <span>Complete 3 sessions to see your full calibration trend line.</span>
                 </div>
               </div>
             ) : (
-              <div className="py-6 px-4 text-center rounded-lg border border-dashed border-border/80 bg-surface-raised/30">
+              <div className="py-6 px-4 text-center rounded-lg border border-dashed border-border bg-surface-raised/30">
                 <p className="text-sm font-medium text-text-primary m-0">No performance data yet</p>
                 <p className="text-xs text-text-secondary m-0 mt-1 mb-3">
                   Score trajectories appear after you complete your first adaptive practice sessions.
@@ -493,7 +493,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ studentId })
                   </span>
                 </div>
 
-                <div className="w-full h-1.5 bg-surface-raised rounded-full overflow-hidden border border-border/50">
+                <div className="w-full h-1.5 bg-surface-raised rounded-full overflow-hidden border border-border">
                   <div
                     className="h-full bg-primary rounded-full transition-all duration-300"
                     style={{ width: `${Math.min(100, Math.max(0, activePlan.completionPercentage || 0))}%` }}
@@ -511,7 +511,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ studentId })
                 </div>
               </div>
             ) : (
-              <div className="rounded-lg bg-surface-raised/40 border border-border/70 p-3 space-y-2">
+              <div className="rounded-lg bg-surface-raised/40 border border-border p-3 space-y-2">
                 <p className="text-xs text-text-secondary m-0 leading-normal">
                   Generate an adaptive weekly plan paced to your upcoming exam dates.
                 </p>

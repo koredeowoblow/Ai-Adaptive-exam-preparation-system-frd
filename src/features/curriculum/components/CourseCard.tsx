@@ -27,14 +27,14 @@ export const CourseCard: React.FC<CourseCardProps> = ({ course, isEnrolled }) =>
                 {course.code}
               </span>
               {course.level && (
-                <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-primary-light text-primary border border-primary/20">
+                <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-primary-light text-primary border border-primary-border">
                   {course.level}L
                 </span>
               )}
             </div>
 
             {isEnrolled && (
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-success-light text-success border border-success/20">
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-success-light text-success border border-emerald-500/30">
                 <Check size={11} strokeWidth={2.5} /> Enrolled
               </span>
             )}
@@ -54,7 +54,7 @@ export const CourseCard: React.FC<CourseCardProps> = ({ course, isEnrolled }) =>
         </div>
 
         {/* Footer: topic count or explore action */}
-        <div className="pt-3 mt-3 border-t border-border/60 flex items-center justify-between text-xs text-text-muted">
+        <div className="pt-3 mt-3 border-t border-border flex items-center justify-between text-xs text-text-muted">
           <span className="flex items-center gap-1">
             <BookOpen size={12} className="text-text-muted" />
             <span>{topicCount !== undefined ? `${topicCount} topics` : 'Curriculum units'}</span>

@@ -241,10 +241,10 @@ export const QuestionCard: React.FC<QuestionCardProps> = React.memo(({
             <span
               className={`inline-flex items-center px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider border ${
                 difficulty.toUpperCase() === 'HARD'
-                  ? 'bg-danger/10 text-danger border-danger/30'
+                  ? 'bg-danger/10 text-danger border-rose-500/30'
                   : difficulty.toUpperCase() === 'MEDIUM'
-                  ? 'bg-warning/10 text-warning border-warning/30'
-                  : 'bg-success/10 text-success border-success/30'
+                  ? 'bg-warning/10 text-warning border-amber-500/30'
+                  : 'bg-success/10 text-success border-emerald-500/30'
               }`}
             >
               {difficulty}
@@ -290,7 +290,7 @@ export const QuestionCard: React.FC<QuestionCardProps> = React.memo(({
         isMultiPart ? (
           /* Multi-Part University Exam Layout */
           <div className="flex flex-col gap-6">
-            <div className="flex items-center justify-between p-3 rounded-xl bg-primary-light/30 border border-primary/20 text-xs sm:text-sm">
+            <div className="flex items-center justify-between p-3 rounded-xl bg-primary-light border border-primary-border text-xs sm:text-sm">
               <div className="font-semibold text-primary">
                 Multi-Part Theory Question ({question.subParts?.length} sub-parts)
               </div>
@@ -312,7 +312,7 @@ export const QuestionCard: React.FC<QuestionCardProps> = React.memo(({
                   {/* Sub-Part Header */}
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold px-2.5 py-0.5 rounded-lg bg-primary-light text-primary border border-primary/20">
+                      <span className="text-xs font-bold px-2.5 py-0.5 rounded-lg bg-primary-light text-primary border border-primary-border">
                         {sp.label || `Part ${idx + 1}`}
                       </span>
                       <span className="text-xs font-semibold text-text-secondary">
@@ -323,7 +323,7 @@ export const QuestionCard: React.FC<QuestionCardProps> = React.memo(({
                     <span
                       className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1.5 border ${
                         isPartAnswered
-                          ? 'bg-success-light text-success border-success/20'
+                          ? 'bg-success-light text-success border-emerald-500/30'
                           : 'bg-surface-raised text-text-muted border-border'
                       }`}
                     >
@@ -469,7 +469,7 @@ export const QuestionCard: React.FC<QuestionCardProps> = React.memo(({
                   } ${
                     isSelected
                       ? 'bg-primary-light border-primary ring-2 ring-primary/20 shadow-1'
-                      : 'bg-surface border-border hover:border-primary/40 hover:bg-surface-1/60 shadow-1'
+                      : 'bg-surface border-border hover:border-primary-border hover:bg-surface-1/60 shadow-1'
                   }`}
                 >
                   <input
@@ -487,7 +487,7 @@ export const QuestionCard: React.FC<QuestionCardProps> = React.memo(({
                     className={`w-9 h-9 rounded-xl shrink-0 mr-4 flex items-center justify-center font-bold text-sm transition-all border ${
                       isSelected
                         ? 'bg-primary text-white border-primary shadow-xs'
-                        : 'bg-surface-1 text-text-secondary border-border group-hover:border-primary/40 group-hover:text-text-primary'
+                        : 'bg-surface-1 text-text-secondary border-border group-hover:border-primary-border group-hover:text-text-primary'
                     }`}
                   >
                     {option.id}

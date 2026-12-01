@@ -311,7 +311,7 @@ function StudyPlannerRoute() {
         {activePlan?.stale && (
           <div
             id="stale-plan-banner"
-            className="flex items-center justify-between gap-4 p-4 rounded-xl bg-warning/10 border border-warning/30"
+            className="flex items-center justify-between gap-4 p-4 rounded-xl bg-warning/10 border border-amber-500/30"
           >
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-lg bg-warning/20 text-warning flex items-center justify-center shrink-0">
@@ -332,7 +332,7 @@ function StudyPlannerRoute() {
               size="sm"
               onClick={handleGeneratePlan}
               isLoading={isGeneratingPlan}
-              className="border-warning/40 text-warning whitespace-nowrap shrink-0"
+              className="border-amber-500/30 text-warning whitespace-nowrap shrink-0"
             >
               Regenerate Plan
             </Button>
@@ -418,7 +418,7 @@ function StudyPlannerRoute() {
                     <h2 className="text-base font-semibold text-text-primary">
                       Overall Preparation Progress
                     </h2>
-                    <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-primary-light text-primary border border-primary/20">
+                    <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-primary-light text-primary border border-primary-border">
                       {activePlan.completionPercentage}% Complete
                     </span>
                   </div>
@@ -466,7 +466,7 @@ function StudyPlannerRoute() {
               </div>
 
               {/* PROGRESS BAR */}
-              <div className="w-full h-2 rounded-full bg-surface-raised overflow-hidden border border-border/50">
+              <div className="w-full h-2 rounded-full bg-surface-raised overflow-hidden border border-border">
                 <div
                   className="h-full rounded-full bg-gradient-to-r from-primary to-accent transition-all duration-500"
                   style={{ width: `${Math.min(100, Math.max(0, activePlan.completionPercentage))}%` }}
@@ -489,7 +489,7 @@ function StudyPlannerRoute() {
                     id={`tab-week-${w.weekNumber}`}
                     className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium border transition-all whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                       isSelected
-                        ? 'bg-primary-light/40 border-primary text-text-primary shadow-sm font-semibold'
+                        ? 'bg-primary-light border-primary text-text-primary shadow-sm font-semibold'
                         : 'bg-surface border-border text-text-secondary hover:text-text-primary hover:border-border-hover'
                     }`}
                   >
@@ -499,7 +499,7 @@ function StudyPlannerRoute() {
                     {isReady ? (
                       <span className="w-2 h-2 rounded-full bg-success" />
                     ) : isGenerating ? (
-                      <span className="w-2.5 h-2.5 rounded-full border-2 border-primary/30 border-t-primary animate-spin" />
+                      <span className="w-2.5 h-2.5 rounded-full border-2 border-primary-border border-t-primary animate-spin" />
                     ) : (
                       <span className="text-[10px] px-1.5 py-0.2 rounded bg-surface-raised text-text-muted">
                         Idle
@@ -526,9 +526,9 @@ function StudyPlannerRoute() {
                           <span
                             className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${
                               selectedWeek.status === 'READY'
-                                ? 'bg-success-light text-success border-success/20'
+                                ? 'bg-success-light text-success border-emerald-500/30'
                                 : selectedWeek.status === 'GENERATING'
-                                ? 'bg-primary-light text-primary border-primary/20'
+                                ? 'bg-primary-light text-primary border-primary-border'
                                 : 'bg-surface-raised text-text-muted border-border'
                             }`}
                           >
@@ -595,7 +595,7 @@ function StudyPlannerRoute() {
                               key={day.date}
                               className={`rounded-xl border transition-all ${
                                 isToday
-                                  ? 'bg-primary-light/10 border-primary/40'
+                                  ? 'bg-primary-light border-primary-border'
                                   : 'bg-surface border-border'
                               }`}
                             >
@@ -621,13 +621,13 @@ function StudyPlannerRoute() {
                                   </span>
 
                                   {isToday && (
-                                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.2 rounded-full bg-primary-light text-primary border border-primary/20">
+                                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.2 rounded-full bg-primary-light text-primary border border-primary-border">
                                       Today
                                     </span>
                                   )}
 
                                   {isAllDone && (
-                                    <span className="text-[10px] font-semibold px-2 py-0.2 rounded-full bg-success-light text-success border border-success/20 inline-flex items-center gap-1">
+                                    <span className="text-[10px] font-semibold px-2 py-0.2 rounded-full bg-success-light text-success border border-emerald-500/30 inline-flex items-center gap-1">
                                       <CheckCircle2 size={10} /> Completed
                                     </span>
                                   )}
@@ -640,7 +640,7 @@ function StudyPlannerRoute() {
 
                               {/* TASKS LIST (EXPANDABLE) */}
                               {!isCollapsed && (
-                                <div className="px-3 pb-3 pt-1 border-t border-border/40">
+                                <div className="px-3 pb-3 pt-1 border-t border-border">
                                   {hasTasks ? (
                                     <div className="space-y-2">
                                       {day.tasks.map((task) => {
@@ -656,7 +656,7 @@ function StudyPlannerRoute() {
                                             key={task._id}
                                             className={`flex items-start justify-between gap-3 p-2.5 rounded-lg border transition-all ${
                                               isDone
-                                                ? 'bg-surface-raised/30 border-border/40 opacity-60'
+                                                ? 'bg-surface-raised/30 border-border opacity-60'
                                                 : 'bg-surface-raised border-border hover:border-border-hover'
                                             }`}
                                           >
@@ -770,7 +770,7 @@ function StudyPlannerRoute() {
                           %
                         </span>
                       </div>
-                      <div className="w-full h-2 rounded-full bg-surface-raised overflow-hidden border border-border/50">
+                      <div className="w-full h-2 rounded-full bg-surface-raised overflow-hidden border border-border">
                         <div
                           className="h-full rounded-full bg-primary transition-all duration-300"
                           style={{
@@ -809,7 +809,7 @@ function StudyPlannerRoute() {
                     <div className="pt-2 border-t border-border space-y-2">
                       <Link
                         to="/exam-prep"
-                        className="w-full py-2 px-3 rounded-lg bg-primary-light text-primary hover:bg-primary-light/80 text-xs font-semibold flex items-center justify-between no-underline transition-colors"
+                        className="w-full py-2 px-3 rounded-lg bg-primary-light text-primary hover:bg-primary-light text-xs font-semibold flex items-center justify-between no-underline transition-colors"
                       >
                         <span className="flex items-center gap-2">
                           <BookOpen size={14} /> Start Daily Drill
@@ -933,7 +933,7 @@ function StudyPlannerRoute() {
           size="lg"
         >
           <form onSubmit={handleSavePromotion} className="space-y-4">
-            <div className="flex items-center justify-between p-3.5 bg-primary-light/30 rounded-xl border border-primary/20">
+            <div className="flex items-center justify-between p-3.5 bg-primary-light rounded-xl border border-primary-border">
               <div>
                 <p className="text-[11px] uppercase tracking-wider font-semibold text-text-secondary mb-0.5">
                   Current Level

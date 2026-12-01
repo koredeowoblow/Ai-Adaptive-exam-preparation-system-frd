@@ -299,7 +299,7 @@ export const OnboardingForm: React.FC = () => {
           </Card>
 
           {errorMessage && (
-            <div className="p-3 rounded-xl bg-danger/10 border border-danger/30 text-danger text-xs text-center font-medium">
+            <div className="p-3 rounded-xl bg-danger/10 border border-rose-500/30 text-danger text-xs text-center font-medium">
               {errorMessage}
             </div>
           )}
@@ -407,7 +407,7 @@ export const OnboardingForm: React.FC = () => {
                         isFailed
                           ? 'border-danger bg-danger/5'
                           : isSelected
-                          ? 'border-primary bg-primary-light/20 shadow-xs'
+                          ? 'border-primary bg-primary-light shadow-xs'
                           : 'border-border bg-surface hover:border-border-hover'
                       }`}
                     >
@@ -430,7 +430,7 @@ export const OnboardingForm: React.FC = () => {
                               <span
                                 className={`text-[10px] font-bold px-1.5 py-0.2 rounded-full border ${
                                   isCurrentLevel
-                                    ? 'bg-primary-light text-primary border-primary/20'
+                                    ? 'bg-primary-light text-primary border-primary-border'
                                     : 'bg-surface-raised text-text-muted border-border'
                                 }`}
                               >
@@ -468,7 +468,7 @@ export const OnboardingForm: React.FC = () => {
           )}
 
           {errorMessage && (
-            <div className="p-3 rounded-xl bg-danger/10 border border-danger/30 text-danger text-xs text-center font-medium">
+            <div className="p-3 rounded-xl bg-danger/10 border border-rose-500/30 text-danger text-xs text-center font-medium">
               {errorMessage}
             </div>
           )}
@@ -555,7 +555,7 @@ export const OnboardingForm: React.FC = () => {
             </div>
           )}
 
-          <Card className="p-5 text-left space-y-2 border-primary/30 bg-primary-light/10">
+          <Card className="p-5 text-left space-y-2 border-primary-border bg-primary-light">
             <div className="flex items-center gap-2 text-primary font-semibold text-sm">
               <GraduationCap size={18} />
               <span>Next step: Calibrate your initial skill rating</span>

@@ -49,7 +49,7 @@ export const StatTile: React.FC<StatTileProps> = React.memo(({
     </div>
 
     {progress !== undefined && (
-      <div className="w-full h-1.5 bg-surface-raised border border-border/50 rounded-full overflow-hidden my-1.5">
+      <div className="w-full h-1.5 bg-surface-raised border border-transparent rounded-full overflow-hidden my-1.5">
         <div
           className="h-full bg-primary rounded-full transition-all duration-300"
           style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}

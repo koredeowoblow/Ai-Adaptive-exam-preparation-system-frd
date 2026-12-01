@@ -301,7 +301,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children, title }) => {
               <div className="w-10 h-1 rounded-full bg-border mx-auto mt-3 mb-2" />
 
               {/* Header */}
-              <div className="flex items-center justify-between px-5 py-2 border-b border-border/70 mb-2">
+              <div className="flex items-center justify-between px-5 py-2 border-b border-border mb-2">
                 <span className="font-outfit font-semibold text-base text-text-primary">
                   Menu &amp; Tools
                 </span>
@@ -411,7 +411,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children, title }) => {
                   </Link>
                 )}
 
-                <div className="my-2 border-t border-border/70" />
+                <div className="my-2 border-t border-border" />
 
                 <Link
                   to="/profile"

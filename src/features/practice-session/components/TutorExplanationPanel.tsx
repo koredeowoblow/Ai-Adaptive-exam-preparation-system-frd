@@ -70,7 +70,7 @@ export const TutorExplanationPanel: React.FC<TutorExplanationPanelProps> = ({
   const source = explanationData?.source;
 
   return (
-    <div className="bg-surface-0 border border-primary/20 rounded-2xl p-5 shadow-xs space-y-4">
+    <div className="bg-surface-0 border border-primary-border rounded-2xl p-5 shadow-xs space-y-4">
       {/* Header with Title and Mode Actions */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-3.5">
         <div className="flex items-center gap-2.5">
@@ -181,7 +181,7 @@ export const TutorExplanationPanel: React.FC<TutorExplanationPanelProps> = ({
           )}
 
           {/* Explanation Text */}
-          <div className="text-sm text-text-primary leading-relaxed bg-surface-1/60 p-4 rounded-xl border border-border/50">
+          <div className="text-sm text-text-primary leading-relaxed bg-surface-1/60 p-4 rounded-xl border border-border">
             <FormattedMathText text={currentText} />
           </div>
 
@@ -194,7 +194,7 @@ export const TutorExplanationPanel: React.FC<TutorExplanationPanelProps> = ({
               </h5>
               <ol className="space-y-2">
                 {currentSteps.map((step, idx) => (
-                  <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-text-primary bg-surface-1 p-3 rounded-xl border border-border/40">
+                  <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-text-primary bg-surface-1 p-3 rounded-xl border border-border">
                     <span className="font-bold text-primary shrink-0 w-6 h-6 flex items-center justify-center rounded-full bg-primary/15 text-xs">
                       {idx + 1}
                     </span>
@@ -209,7 +209,7 @@ export const TutorExplanationPanel: React.FC<TutorExplanationPanelProps> = ({
 
           {/* Generated Similar Practice Question (when requested) */}
           {explanationData?.similarQuestion && (
-            <div className="mt-3.5 p-4 sm:p-5 rounded-2xl border border-primary/30 bg-primary/5 space-y-3.5">
+            <div className="mt-3.5 p-4 sm:p-5 rounded-2xl border border-primary-border bg-primary/5 space-y-3.5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-primary" />
@@ -217,13 +217,13 @@ export const TutorExplanationPanel: React.FC<TutorExplanationPanelProps> = ({
                     Similar Practice Question
                   </h5>
                 </div>
-                <span className="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
+                <span className="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary-border">
                   Quick Check
                 </span>
               </div>
 
               {/* Question Prompt */}
-              <div className="text-xs sm:text-sm font-medium text-text-primary leading-relaxed bg-surface-0 p-3.5 rounded-xl border border-border/50">
+              <div className="text-xs sm:text-sm font-medium text-text-primary leading-relaxed bg-surface-0 p-3.5 rounded-xl border border-border">
                 <FormattedMathText text={explanationData.similarQuestion.questionText} />
               </div>
 
@@ -236,7 +236,7 @@ export const TutorExplanationPanel: React.FC<TutorExplanationPanelProps> = ({
                       className={`p-3 rounded-xl border text-xs sm:text-sm flex items-center gap-2.5 bg-surface-0 transition-colors ${
                         showSimilarSolution && opt.id === explanationData?.similarQuestion?.correctAnswer
                           ? 'border-emerald-500 bg-emerald-500/10 font-semibold text-text-primary'
-                          : 'border-border/60 text-text-secondary'
+                          : 'border-border text-text-secondary'
                       }`}
                     >
                       <span className={`w-6 h-6 rounded-lg flex items-center justify-center font-bold text-xs shrink-0 ${

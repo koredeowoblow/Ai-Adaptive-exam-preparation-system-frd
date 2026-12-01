@@ -176,7 +176,7 @@ export const MarkdownContent: React.FC<MarkdownContentProps> = React.memo(
 
         // Blockquotes
         blockquote: ({ children }: { children?: React.ReactNode }) => (
-          <blockquote className="border-l-4 border-primary/40 pl-3.5 my-2 text-text-secondary italic first:mt-0 last:mb-0">
+          <blockquote className="border-l-4 border-primary-border pl-3.5 my-2 text-text-secondary italic first:mt-0 last:mb-0">
             {renderWithMath(children, mathStore)}
           </blockquote>
         ),
@@ -238,7 +238,7 @@ export const MarkdownContent: React.FC<MarkdownContentProps> = React.memo(
         },
         code: ({ children }: { children?: React.ReactNode }) => {
           return (
-            <code className="px-1.5 py-0.5 rounded-md bg-surface-1 text-primary font-mono text-xs border border-border/50 break-words select-text">
+            <code className="px-1.5 py-0.5 rounded-md bg-surface-1 text-primary font-mono text-xs border border-border break-words select-text">
               {children}
             </code>
           );

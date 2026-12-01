@@ -19,11 +19,11 @@ export const Badge: React.FC<BadgeProps> = ({
 }) => {
   const variantStyles: Record<BadgeVariant, string> = {
     neutral: 'bg-surface-1 text-text-secondary border-border',
-    primary: 'bg-primary-light text-primary border-primary/20',
-    success: 'bg-success-light text-success border-success/20',
-    warning: 'bg-warning-light text-warning border-warning/20',
-    danger: 'bg-danger-light text-danger border-danger/20',
-    info: 'bg-info-light text-info border-info/20',
+    primary: 'bg-primary-light text-primary border-primary-border',
+    success: 'bg-success-light text-success border-emerald-500/30',
+    warning: 'bg-warning-light text-warning border-amber-500/30',
+    danger: 'bg-danger-light text-danger border-rose-500/30',
+    info: 'bg-info-light text-info border-sky-500/30',
   };
 
   const sizeStyles: Record<BadgeSize, string> = {

@@ -305,7 +305,7 @@ export const LiveProctoringMonitor: React.FC<{ onInspectSession?: (sessionId: st
                   </div>
 
                   {/* Trust Score & Violations Tally */}
-                  <div className="flex items-center justify-between pt-1 border-t border-border/50">
+                  <div className="flex items-center justify-between pt-1 border-t border-border">
                     <span className="text-muted-foreground">
                       Trust Score:{' '}
                       <strong className={item.trustScore < 75 ? 'text-rose-500' : 'text-emerald-500'}>

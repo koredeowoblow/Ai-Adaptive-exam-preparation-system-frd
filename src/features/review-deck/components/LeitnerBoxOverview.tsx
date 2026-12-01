@@ -157,7 +157,7 @@ export const LeitnerBoxOverview: React.FC<LeitnerBoxOverviewProps> = React.memo(
         </div>
 
         {/* Single Combined Horizontal Progress Bar Showing Distribution */}
-        <div className="w-full bg-surface-raised h-2.5 rounded-full overflow-hidden flex border border-border/60">
+        <div className="w-full bg-surface-raised h-2.5 rounded-full overflow-hidden flex border border-border">
           {BOX_DETAILS.map((boxInfo) => {
             const count = summary.boxes[`box${boxInfo.box}` as keyof typeof summary.boxes] || 0;
             const pct = (count / total) * 100;
@@ -182,7 +182,7 @@ export const LeitnerBoxOverview: React.FC<LeitnerBoxOverviewProps> = React.memo(
             return (
               <div
                 key={boxInfo.box}
-                className="rounded-lg border border-border/80 bg-surface-raised/40 p-3 flex flex-col justify-between hover:bg-surface-raised transition-colors group"
+                className="rounded-lg border border-border bg-surface-raised/40 p-3 flex flex-col justify-between hover:bg-surface-raised transition-colors group"
               >
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-1">
@@ -199,7 +199,7 @@ export const LeitnerBoxOverview: React.FC<LeitnerBoxOverviewProps> = React.memo(
                   </p>
                 </div>
 
-                <div className="pt-3 mt-2 border-t border-border/50 flex items-baseline justify-between">
+                <div className="pt-3 mt-2 border-t border-border flex items-baseline justify-between">
                   <span className="text-lg font-bold tabular-nums text-text-primary">
                     {count}
                   </span>

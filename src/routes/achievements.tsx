@@ -122,7 +122,7 @@ function MilestonesRoute() {
                   <span className="text-text-secondary">Progress</span>
                   <span className="text-primary font-mono">{progressPct}%</span>
                 </div>
-                <div className="w-full h-1.5 rounded-full bg-surface-raised overflow-hidden border border-border/50">
+                <div className="w-full h-1.5 rounded-full bg-surface-raised overflow-hidden border border-border">
                   <div
                     className="h-full rounded-full bg-primary transition-all duration-500"
                     style={{ width: `${progressPct}%` }}
@@ -136,7 +136,7 @@ function MilestonesRoute() {
         {/* LATEST UNLOCKED BANNER OR CTA */}
         {!isLoading && (
           latestUnlocked?.achievementId ? (
-            <div className="flex items-center justify-between gap-4 p-3.5 rounded-xl bg-primary-light/15 border border-primary/30">
+            <div className="flex items-center justify-between gap-4 p-3.5 rounded-xl bg-primary-light border border-primary-border">
               <div className="flex items-center gap-3">
                 <div className="w-8 h-8 rounded-lg bg-primary-light text-primary flex items-center justify-center shrink-0">
                   <Sparkles size={16} />
@@ -198,7 +198,7 @@ function MilestonesRoute() {
                 onClick={() => setActiveCategory(cat.id)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                   isSelected
-                    ? 'bg-primary-light/50 border-primary text-text-primary font-semibold shadow-sm'
+                    ? 'bg-primary-light border-primary text-text-primary font-semibold shadow-sm'
                     : 'bg-surface border-border text-text-secondary hover:text-text-primary hover:border-border-hover'
                 }`}
               >
@@ -234,8 +234,8 @@ function MilestonesRoute() {
                   key={badge._id}
                   className={`p-4 flex flex-col justify-between transition-all ${
                     isUnlocked
-                      ? 'border-border hover:border-primary/50 shadow-sm'
-                      : 'border-border/60 bg-surface/50 opacity-60 hover:opacity-80'
+                      ? 'border-border hover:border-primary-border shadow-sm'
+                      : 'border-border bg-surface/50 opacity-60 hover:opacity-80'
                   }`}
                 >
                   <div className="space-y-3">
@@ -244,7 +244,7 @@ function MilestonesRoute() {
                       <div
                         className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
                           isUnlocked
-                            ? 'bg-primary-light text-primary border border-primary/20 shadow-sm'
+                            ? 'bg-primary-light text-primary border border-primary-border shadow-sm'
                             : 'bg-surface-raised text-text-muted border border-border'
                         }`}
                       >
@@ -252,7 +252,7 @@ function MilestonesRoute() {
                       </div>
 
                       {isUnlocked ? (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-success bg-success-light px-2 py-0.5 rounded-full border border-success/20">
+                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-success bg-success-light px-2 py-0.5 rounded-full border border-emerald-500/30">
                           <CheckCircle2 size={11} strokeWidth={2.5} /> Unlocked
                         </span>
                       ) : (
@@ -274,7 +274,7 @@ function MilestonesRoute() {
                   </div>
 
                   {/* Footer */}
-                  <div className="pt-3 border-t border-border/40 mt-3 flex items-center justify-between text-[11px] text-text-muted font-mono">
+                  <div className="pt-3 border-t border-border mt-3 flex items-center justify-between text-[11px] text-text-muted font-mono">
                     {isUnlocked && studentUnlocked?.awardedAt ? (
                       <span>Awarded {new Date(studentUnlocked.awardedAt).toLocaleDateString(undefined, { dateStyle: 'short' })}</span>
                     ) : (

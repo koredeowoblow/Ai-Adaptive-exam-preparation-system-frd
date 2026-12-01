@@ -109,7 +109,7 @@ const LevelStep: React.FC<LevelStepProps> = ({ onSelect, departmentId, studentLe
               return (
                 <div
                   key={level.value}
-                  className="rounded-xl border border-dashed border-border/80 bg-surface-raised/40 p-4 flex flex-col justify-between select-none opacity-50"
+                  className="rounded-xl border border-dashed border-border bg-surface-raised/40 p-4 flex flex-col justify-between select-none opacity-50"
                   aria-disabled="true"
                 >
                   <div>
@@ -162,7 +162,7 @@ const LevelStep: React.FC<LevelStepProps> = ({ onSelect, departmentId, studentLe
                   </p>
                 </div>
 
-                <div className="mt-3 pt-2.5 border-t border-border/60 flex items-center justify-between text-xs text-text-muted">
+                <div className="mt-3 pt-2.5 border-t border-border flex items-center justify-between text-xs text-text-muted">
                   <span className="font-mono text-[11px] truncate">
                     {levelCourses.slice(0, 2).map((c) => c.code).join(', ')}
                   </span>
@@ -188,7 +188,7 @@ const LevelStep: React.FC<LevelStepProps> = ({ onSelect, departmentId, studentLe
             Your university program organizes curricula by academic level. Questions match current coursework benchmarks.
           </p>
 
-          <div className="space-y-2 text-xs divide-y divide-border/60 pt-1">
+          <div className="space-y-2 text-xs divide-y divide-border pt-1">
             {LEVELS.slice(0, 4).map((lvl) => (
               <div key={lvl.value} className="pt-2 first:pt-0 flex gap-2 items-start">
                 <span className="font-semibold text-text-primary shrink-0 w-10">
@@ -201,7 +201,7 @@ const LevelStep: React.FC<LevelStepProps> = ({ onSelect, departmentId, studentLe
             ))}
           </div>
 
-          <div className="pt-2 border-t border-border/60 flex items-center gap-2 text-[11px] text-text-muted">
+          <div className="pt-2 border-t border-border flex items-center gap-2 text-[11px] text-text-muted">
             <Info size={13} className="shrink-0 text-text-secondary" />
             <span>Select your current year or review previous levels anytime.</span>
           </div>
@@ -281,7 +281,7 @@ const CourseStep: React.FC<CourseStepProps> = ({
 
       {/* ── Toolbar: Level Header + Mode Controls ── */}
       <Card compact className="space-y-4">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-3 border-b border-border/70">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-3 border-b border-border">
           <div className="flex items-center gap-3">
             <Button variant="ghost" size="sm" onClick={onBack} className="h-8 px-2.5 text-xs">
               <ArrowLeft size={14} className="mr-1" /> Change Level
@@ -344,7 +344,7 @@ const CourseStep: React.FC<CourseStepProps> = ({
 
         {/* Dynamic Parameter Bar */}
         {sessionMode === 'quick' ? (
-          <div className="pt-2 border-t border-border/60">
+          <div className="pt-2 border-t border-border">
             <QuestionCountPicker
               value={questionCount}
               onChange={setQuestionCount}
@@ -354,7 +354,7 @@ const CourseStep: React.FC<CourseStepProps> = ({
             />
           </div>
         ) : (
-          <div className="pt-2 border-t border-border/60 flex items-center justify-between text-xs text-text-secondary bg-warning-light/30 p-2.5 rounded-lg border border-warning/20">
+          <div className="pt-2 border-t border-border flex items-center justify-between text-xs text-text-secondary bg-warning-light p-2.5 rounded-lg border border-amber-500/30">
             <span className="flex items-center gap-1.5 font-medium text-warning">
               <Timer size={14} /> Proctored Full-Length Simulation
             </span>
@@ -408,7 +408,7 @@ const CourseStep: React.FC<CourseStepProps> = ({
                 )}
               </div>
 
-              <div className="pt-3.5 mt-3 border-t border-border/60 flex items-center justify-between gap-2">
+              <div className="pt-3.5 mt-3 border-t border-border flex items-center justify-between gap-2">
                 <span className="text-xs text-text-muted">
                   {sessionMode === 'mock' ? 'Timed Exam' : `${questionCount} Qs Session`}
                 </span>

@@ -92,7 +92,7 @@ const QuestionPalette = React.memo(({
           <h3 className="font-sans text-sm font-semibold text-text-primary tracking-tight m-0">
             Question Palette
           </h3>
-          <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 tabular-nums">
+          <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary-border tabular-nums">
             {answeredCount} / {questionsList.length} answered
           </span>
         </div>
@@ -143,7 +143,7 @@ const QuestionPalette = React.memo(({
             const isFlagged = flaggedIds?.has(qId);
             const isCurrent = i === currentIndex;
 
-            let btnClasses = "bg-surface-0 border-border text-text-secondary hover:border-primary/50 hover:bg-surface-1";
+            let btnClasses = "bg-surface-0 border-border text-text-secondary hover:border-primary-border hover:bg-surface-1";
             if (isCurrent && isAnswered) {
               btnClasses = "bg-primary border-primary text-white font-bold ring-2 ring-primary/40 shadow-sm";
             } else if (isCurrent) {
@@ -906,7 +906,7 @@ function ExamSessionRoute() {
               </span>
             ) : (
               <span
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/20"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary-border"
                 title="Adaptive Practice Session"
               >
                 <span>Practice</span>
@@ -1212,7 +1212,7 @@ function ExamSessionRoute() {
                     </p>
                   </div>
 
-                  <div className="p-3.5 rounded-2xl bg-surface-1 border border-border/80 text-xs text-text-secondary leading-relaxed text-left flex items-start gap-2.5">
+                  <div className="p-3.5 rounded-2xl bg-surface-1 border border-border text-xs text-text-secondary leading-relaxed text-left flex items-start gap-2.5">
                     <Sparkles size={16} className="text-primary shrink-0 mt-0.5" />
                     <span>
                       <strong>No need to wait:</strong> You can return to your dashboard now. A notification popup will alert you the moment your score is ready!

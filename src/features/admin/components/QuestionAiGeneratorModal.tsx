@@ -131,7 +131,7 @@ export const QuestionAiGeneratorModal: React.FC<QuestionAiGeneratorModalProps> =
         {/* Modal Header */}
         <div className="px-6 py-4 border-b border-border flex items-center justify-between bg-card">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shadow-sm">
+            <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary-border flex items-center justify-center text-primary shadow-sm">
               <Sparkles className="w-5 h-5 text-primary" />
             </div>
             <div>
@@ -291,7 +291,7 @@ export const QuestionAiGeneratorModal: React.FC<QuestionAiGeneratorModalProps> =
                       onClick={() => toggleSelectIndex(idx)}
                       className={`p-4 rounded-xl border transition-all cursor-pointer ${
                         isChecked
-                          ? 'border-primary/50 bg-primary/5 shadow-xs'
+                          ? 'border-primary-border bg-primary/5 shadow-xs'
                           : 'border-border bg-card/50 opacity-70 hover:opacity-100'
                       }`}
                     >
@@ -353,7 +353,7 @@ export const QuestionAiGeneratorModal: React.FC<QuestionAiGeneratorModalProps> =
                                     <FormattedMathText text={sp.prompt} />
                                   </div>
                                   {sp.modelAnswer && (
-                                    <div className="text-[11px] text-muted-foreground pt-1 border-t border-border/50">
+                                    <div className="text-[11px] text-muted-foreground pt-1 border-t border-border">
                                       <span className="font-semibold text-foreground">Model Answer: </span>
                                       {sp.modelAnswer}
                                     </div>

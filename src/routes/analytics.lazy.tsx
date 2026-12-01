@@ -163,7 +163,7 @@ function AnalyticsRoute() {
                       <h2 className="text-base font-semibold text-text-primary m-0 truncate">
                         Baseline Calibration in Progress
                       </h2>
-                      <span className="text-[11px] font-semibold text-primary bg-primary-light px-2 py-0.2 rounded-full border border-primary/20">
+                      <span className="text-[11px] font-semibold text-primary bg-primary-light px-2 py-0.2 rounded-full border border-primary-border">
                         {numSessions} of 3 Sessions
                       </span>
                     </div>
@@ -210,7 +210,7 @@ function AnalyticsRoute() {
                       { title: 'Automated Weak Concept Discovery', desc: 'Identifies topics needing spaced flashcard repetition before exams.' },
                       { title: 'Objective vs Theory Strengths', desc: 'Format breakdown to highlight structured answer writing gaps.' },
                     ].map((item, idx) => (
-                      <div key={idx} className="flex items-start gap-2.5 p-2.5 rounded-lg bg-surface-raised border border-border/70 text-xs">
+                      <div key={idx} className="flex items-start gap-2.5 p-2.5 rounded-lg bg-surface-raised border border-border text-xs">
                         <CheckCircle2 size={15} className="text-primary shrink-0 mt-0.5" />
                         <div>
                           <p className="font-semibold text-text-primary m-0">{item.title}</p>
@@ -220,7 +220,7 @@ function AnalyticsRoute() {
                     ))}
                   </div>
 
-                  <div className="pt-2 border-t border-border/70 flex items-center justify-between text-xs text-text-muted">
+                  <div className="pt-2 border-t border-border flex items-center justify-between text-xs text-text-muted">
                     <span>Current progress: {numSessions} of 3 sessions completed</span>
                     <Link to="/exam-prep" className="text-primary font-medium hover:underline">
                       Practice now →
@@ -405,7 +405,7 @@ function AnalyticsRoute() {
                   />
 
                   {subjectData.length > 0 ? (
-                    <div className="divide-y divide-border/60">
+                    <div className="divide-y divide-border">
                       {subjectData.map((subject: any) => {
                         const isExpanded = expandedSubject === subject.name;
                         const avg = Math.round(subject.avg ?? subject.averageScore ?? 0);
@@ -426,7 +426,7 @@ function AnalyticsRoute() {
                                     {subject.comparativeBadge}
                                   </span>
                                 </div>
-                                <div className="w-full h-1.5 bg-surface-raised rounded-full overflow-hidden mt-1.5 border border-border/50">
+                                <div className="w-full h-1.5 bg-surface-raised rounded-full overflow-hidden mt-1.5 border border-border">
                                   <div
                                     className={`h-full rounded-full ${avg >= 70 ? 'bg-success' : 'bg-warning'}`}
                                     style={{ width: `${avg}%` }}
@@ -443,7 +443,7 @@ function AnalyticsRoute() {
                             </button>
 
                             {isExpanded && subject.topicBreakdown?.length > 0 && (
-                              <div className="pl-2 space-y-1 pt-1 text-xs text-text-secondary border-l-2 border-primary/30">
+                              <div className="pl-2 space-y-1 pt-1 text-xs text-text-secondary border-l-2 border-primary-border">
                                 {subject.topicBreakdown.map((tb: any, i: number) => (
                                   <div key={i} className="flex justify-between items-center py-0.5">
                                     <span className="truncate">{tb.name}</span>
@@ -490,7 +490,7 @@ function AnalyticsRoute() {
                         </span>
                       </div>
 
-                      <div className="pt-2 border-t border-border/50 flex items-center justify-between">
+                      <div className="pt-2 border-t border-border flex items-center justify-between">
                         <span className="text-xs font-semibold text-warning tabular-nums">
                           Mastery Rating: {Math.round(topic.elo || 0)}
                         </span>

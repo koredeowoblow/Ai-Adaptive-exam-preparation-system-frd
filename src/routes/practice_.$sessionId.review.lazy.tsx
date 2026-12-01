@@ -275,7 +275,7 @@ function SessionReviewRoute() {
             </div>
 
             {/* Live Multi-Stage Progress Stepper */}
-            <div className="p-4 rounded-2xl bg-surface-1 border border-border/80 text-left space-y-3">
+            <div className="p-4 rounded-2xl bg-surface-1 border border-border text-left space-y-3">
               <div className="flex items-center gap-3">
                 <div className="w-6 h-6 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-xs shrink-0">
                   <CheckCircle2 size={14} />
@@ -546,9 +546,9 @@ function SessionReviewRoute() {
 
           {/* Leitner Spaced Repetition Alert Banner */}
           {incorrectIndices.length > 0 && (
-            <Card className="p-4 rounded-xl border-primary/30 bg-gradient-to-r from-primary/10 via-surface to-primary/5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
+            <Card className="p-4 rounded-xl border-primary-border bg-gradient-to-r from-primary/10 via-surface to-primary/5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-primary-light border border-primary/25 text-primary flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-primary-light border border-primary-border text-primary flex items-center justify-center shrink-0">
                   <Brain size={20} />
                 </div>
                 <div>
@@ -660,7 +660,7 @@ function SessionReviewRoute() {
                         variant="outline"
                         size="sm"
                         onClick={() => openAutopsyForQuestion(q, ans)}
-                        className="text-xs gap-1.5 h-8 text-danger border-danger/30 bg-danger/5 hover:bg-danger/10"
+                        className="text-xs gap-1.5 h-8 text-danger border-rose-500/30 bg-danger/5 hover:bg-danger/10"
                       >
                         <Brain size={13} />
                         <span>Why Did I Miss This?</span>
@@ -857,7 +857,7 @@ function SessionReviewRoute() {
                                         variant="outline"
                                         size="sm"
                                         onClick={() => openAutopsyForQuestion(q, ans, sp)}
-                                        className="text-[11px] h-6 px-2 text-danger border-danger/30 hover:bg-danger/10"
+                                        className="text-[11px] h-6 px-2 text-danger border-rose-500/30 hover:bg-danger/10"
                                       >
                                         <Brain size={11} className="mr-1" />
                                         <span>Check Mistake</span>
@@ -923,7 +923,7 @@ function SessionReviewRoute() {
                                     <summary className="cursor-pointer font-semibold text-primary hover:underline select-none inline-flex items-center gap-1">
                                       View Model Answer
                                     </summary>
-                                    <div className="mt-2 p-3 rounded-lg bg-primary-light/50 border border-primary/20 text-text-primary leading-relaxed">
+                                    <div className="mt-2 p-3 rounded-lg bg-primary-light border border-primary-border text-text-primary leading-relaxed">
                                       <FormattedMathText text={sp.modelAnswer} />
                                     </div>
                                   </details>
@@ -976,7 +976,7 @@ function SessionReviewRoute() {
                           <summary className="cursor-pointer font-semibold text-primary hover:underline select-none">
                             View Model Answer
                           </summary>
-                          <div className="mt-2 p-3 rounded-lg bg-primary-light/50 border border-primary/20 text-text-primary leading-relaxed">
+                          <div className="mt-2 p-3 rounded-lg bg-primary-light border border-primary-border text-text-primary leading-relaxed">
                             <FormattedMathText text={q.modelAnswer} />
                           </div>
                         </details>
@@ -989,7 +989,7 @@ function SessionReviewRoute() {
                 {!isTheory && (
                   <div className="border-t border-border pt-4">
                     {ans.explanationStatus === 'READY' && ans.aiExplanation ? (
-                      <div className="p-4 rounded-xl bg-primary-light/50 border border-primary/25 space-y-1.5">
+                      <div className="p-4 rounded-xl bg-primary-light border border-primary-border space-y-1.5">
                         <div className="flex items-center gap-1.5 text-primary font-bold text-xs uppercase tracking-wider">
                           <Sparkles size={15} />
                           <span>AI Tutor Explanation</span>
@@ -1024,7 +1024,7 @@ function SessionReviewRoute() {
 
                 {/* Single Help Panel */}
                 {isHelpOpen && (
-                  <div className="mt-4 p-4 rounded-xl bg-surface border border-primary/30 shadow-md space-y-3">
+                  <div className="mt-4 p-4 rounded-xl bg-surface border border-primary-border shadow-md space-y-3">
                     <div className="flex items-center justify-between flex-wrap gap-2">
                       <div className="flex items-center gap-2">
                         <Sparkles size={16} className="text-primary" />
@@ -1038,7 +1038,7 @@ function SessionReviewRoute() {
                           variant="outline"
                           size="sm"
                           onClick={() => openTutorForQuestion(q, ans)}
-                          className="text-xs gap-1.5 h-7 border-primary text-primary bg-primary-light/40"
+                          className="text-xs gap-1.5 h-7 border-primary text-primary bg-primary-light"
                         >
                           <Bot size={13} />
                           <span>Walk me through it</span>
@@ -1071,7 +1071,7 @@ function SessionReviewRoute() {
                 )}
 
                 {/* Grounded Adaptive AI Tutor Layer with the 3 Level Buttons */}
-                <div className="pt-3 border-t border-border/60">
+                <div className="pt-3 border-t border-border">
                   <TutorExplanationPanel
                     key={String((q as any)._id || (q as any).questionId || answerId)}
                     questionId={String((q as any)._id || (q as any).questionId || '')}

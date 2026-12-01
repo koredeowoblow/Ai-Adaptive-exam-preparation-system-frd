@@ -147,7 +147,7 @@ function LeaderboardRoute() {
 
             {/* Rank 1 (Gold - Center and Elevated) */}
             {topThree[0] && (
-              <Card className="text-center p-5 border-primary/40 bg-surface shadow-md order-1 md:order-2 relative">
+              <Card className="text-center p-5 border-primary-border bg-surface shadow-md order-1 md:order-2 relative">
                 <div className="w-12 h-12 rounded-full bg-amber-500/20 text-amber-500 flex items-center justify-center mx-auto mb-2 border border-amber-500/30">
                   <Crown size={26} />
                 </div>
@@ -158,7 +158,7 @@ function LeaderboardRoute() {
                   {topThree[0].studentId?.name || 'Anonymous Student'}
                 </h3>
                 <p className="text-xs text-text-muted mb-3 font-mono">Rank #1 Leader</p>
-                <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary-light border border-primary/30">
+                <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary-light border border-primary-border">
                   <Zap size={15} className="text-primary" />
                   <span className="font-bold font-mono text-base text-primary">{Math.round(topThree[0].score)}</span>
                   <span className="text-xs text-primary/80">pts</span>
@@ -242,7 +242,7 @@ function LeaderboardRoute() {
                     key={entry._id || index}
                     className={`grid grid-cols-12 gap-4 px-4 sm:px-6 py-3.5 items-center transition-colors ${
                       isUser
-                        ? 'bg-primary-light/15 hover:bg-primary-light/25 font-semibold'
+                        ? 'bg-primary-light hover:bg-primary-light font-semibold'
                         : 'hover:bg-surface-raised/50'
                     }`}
                   >
@@ -318,7 +318,7 @@ function LeaderboardRoute() {
                 </span>
               </div>
 
-              <div className="space-y-2 text-xs divide-y divide-border/60">
+              <div className="space-y-2 text-xs divide-y divide-border">
                 <div className="flex justify-between py-2">
                   <span className="text-text-secondary">Total Mastery Score</span>
                   <span className="font-mono font-bold text-primary">{Math.round(viewingStudent.score)} pts</span>

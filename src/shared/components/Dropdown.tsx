@@ -155,7 +155,7 @@ export const Dropdown: React.FC<DropdownProps> = ({
           style={{ backgroundColor: 'var(--color-surface, #ffffff)' }}
         >
           {header && (
-            <div className="px-3 py-2.5 border-b border-border/70 mb-1">
+            <div className="px-3 py-2.5 border-b border-border mb-1">
               {header}
             </div>
           )}
@@ -164,7 +164,7 @@ export const Dropdown: React.FC<DropdownProps> = ({
             const itemKey = item.id || `dropdown-item-${index}`;
             return (
               <React.Fragment key={itemKey}>
-                {item.divider && <div className="my-1 border-t border-border/60" role="separator" />}
+                {item.divider && <div className="my-1 border-t border-border" role="separator" />}
                 <button
                   type="button"
                   role="menuitem"

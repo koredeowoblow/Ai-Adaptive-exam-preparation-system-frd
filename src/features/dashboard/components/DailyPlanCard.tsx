@@ -86,7 +86,7 @@ export const DailyPlanCard: React.FC = () => {
   const countdown = plan.countdown;
 
   return (
-    <Card className="p-5 border border-primary/20 bg-gradient-to-br from-surface-0 to-primary/5 rounded-2xl shadow-xs space-y-4">
+    <Card className="p-5 border border-primary-border bg-gradient-to-br from-surface-0 to-primary/5 rounded-2xl shadow-xs space-y-4">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
@@ -161,7 +161,7 @@ export const DailyPlanCard: React.FC = () => {
                 className={`flex items-start gap-3 p-2.5 rounded-xl border text-xs cursor-pointer transition-all ${
                   isChecked
                     ? 'bg-emerald-500/5 border-emerald-500/20 text-emerald-800 dark:text-emerald-300 line-through opacity-80'
-                    : 'bg-surface-0 border-border text-text-secondary hover:border-primary/40'
+                    : 'bg-surface-0 border-border text-text-secondary hover:border-primary-border'
                 }`}
               >
                 <div className={`mt-0.5 w-4 h-4 rounded flex items-center justify-center border transition-colors ${

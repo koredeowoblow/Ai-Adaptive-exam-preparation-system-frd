@@ -71,7 +71,7 @@ export const Dialog: React.FC<DialogProps> = ({
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
-          <div className="flex items-start justify-between p-5 sm:p-6 border-b border-border/70 shrink-0">
+          <div className="flex items-start justify-between p-5 sm:p-6 border-b border-border shrink-0">
             <div className="flex-1 pr-3">
               <h2
                 id="dialog-heading"
@@ -117,7 +117,7 @@ export interface DialogFooterProps {
 }
 
 export const DialogFooter: React.FC<DialogFooterProps> = ({ children, className = '' }) => (
-  <div className={`flex items-center justify-end gap-3 pt-4 border-t border-border/70 mt-4 ${className}`}>
+  <div className={`flex items-center justify-end gap-3 pt-4 border-t border-border mt-4 ${className}`}>
     {children}
   </div>
 );

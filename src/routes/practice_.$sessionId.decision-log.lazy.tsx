@@ -194,7 +194,7 @@ function PracticeDecisionLogRoute() {
             {(decisions || []).map((d: any) => (
               <div
                 key={d.step}
-                className="p-4 bg-surface-0 border border-border rounded-xl space-y-2.5 hover:border-primary/40 transition-colors"
+                className="p-4 bg-surface-0 border border-border rounded-xl space-y-2.5 hover:border-primary-border transition-colors"
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div className="flex items-center gap-2">

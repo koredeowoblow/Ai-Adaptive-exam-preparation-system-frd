@@ -94,7 +94,7 @@ export const FlashcardReviewSession: React.FC<FlashcardReviewSessionProps> = Rea
           </p>
         </div>
 
-        <div className="grid grid-cols-3 gap-3 p-4 rounded-2xl bg-card border border-border/80">
+        <div className="grid grid-cols-3 gap-3 p-4 rounded-2xl bg-card border border-border">
           <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20">
             <span className="text-xs font-semibold text-rose-500">Again (Box 1)</span>
             <p className="text-2xl font-black text-rose-600 dark:text-rose-400 mt-0.5">
@@ -153,7 +153,7 @@ export const FlashcardReviewSession: React.FC<FlashcardReviewSessionProps> = Rea
             <BookOpen size={12} className="text-primary shrink-0" />
             {activeCard?.courseId?.code || 'Course'}
           </span>
-          <span className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-primary/10 border border-primary/20 text-primary shrink-0">
+          <span className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-primary/10 border border-primary-border text-primary shrink-0">
             Box {activeCard?.box || 1}
           </span>
         </div>
@@ -164,7 +164,7 @@ export const FlashcardReviewSession: React.FC<FlashcardReviewSessionProps> = Rea
         tabIndex={0}
         role="region"
         aria-label="Interactive Flashcard - press Space or click to reveal answer"
-        className="card min-h-[380px] p-6 sm:p-8 border border-border bg-card/90 backdrop-blur-md rounded-3xl shadow-xl flex flex-col justify-between cursor-pointer transition-all hover:border-primary/40 focus:outline-none focus:ring-2 focus:ring-primary/50 overflow-hidden break-words"
+        className="card min-h-[380px] p-6 sm:p-8 border border-border bg-card/90 backdrop-blur-md rounded-3xl shadow-xl flex flex-col justify-between cursor-pointer transition-all hover:border-primary-border focus:outline-none focus:ring-2 focus:ring-primary/50 overflow-hidden break-words"
         onClick={() => !isFlipped && setIsFlipped(true)}
         onKeyDown={(e) => {
           if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
@@ -175,9 +175,9 @@ export const FlashcardReviewSession: React.FC<FlashcardReviewSessionProps> = Rea
       >
         {/* Card Header & Topic */}
         <div>
-          <div className="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-border/60">
+          <div className="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-border">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="px-2 py-0.5 text-xs font-medium rounded-md bg-accent/15 text-accent border border-accent/20 truncate max-w-[200px]">
+              <span className="px-2 py-0.5 text-xs font-medium rounded-md bg-accent/15 text-accent border border-primary-border truncate max-w-[200px]">
                 {activeCard?.topicId?.name || 'Topic'}
               </span>
               <span className="text-xs text-text-secondary">
@@ -207,7 +207,7 @@ export const FlashcardReviewSession: React.FC<FlashcardReviewSessionProps> = Rea
                     className={`p-3 rounded-xl border text-sm transition-colors flex items-start gap-2.5 break-words overflow-hidden ${
                       isCorrect
                         ? 'border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 font-semibold'
-                        : 'border-border/70 bg-card/40 text-text-secondary'
+                        : 'border-border bg-card/40 text-text-secondary'
                     }`}
                   >
                     <span
@@ -230,7 +230,7 @@ export const FlashcardReviewSession: React.FC<FlashcardReviewSessionProps> = Rea
 
           {/* Flipped Section: Answer & Explanation */}
           {isFlipped && (
-            <div className="mt-6 pt-5 border-t border-border/80 space-y-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
+            <div className="mt-6 pt-5 border-t border-border space-y-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
               {correctOption && (
                 <div className="flex items-center gap-2 text-sm text-emerald-600 dark:text-emerald-400 font-bold bg-emerald-500/10 border border-emerald-500/20 p-3 rounded-xl break-words">
                   <CheckCircle2 size={16} className="shrink-0" />
@@ -241,7 +241,7 @@ export const FlashcardReviewSession: React.FC<FlashcardReviewSessionProps> = Rea
               )}
 
               {q?.explanation && (
-                <div className="p-4 rounded-xl bg-primary/5 border border-primary/15 text-sm text-text leading-relaxed break-words overflow-x-auto">
+                <div className="p-4 rounded-xl bg-primary/5 border border-primary-border text-sm text-text leading-relaxed break-words overflow-x-auto">
                   <p className="text-xs font-bold text-primary uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
                     <Sparkles size={12} /> Concept Explanation
                   </p>
@@ -253,7 +253,7 @@ export const FlashcardReviewSession: React.FC<FlashcardReviewSessionProps> = Rea
         </div>
 
         {/* Footer Action Buttons */}
-        <div className="pt-6 mt-4 border-t border-border/60" onClick={(e) => e.stopPropagation()}>
+        <div className="pt-6 mt-4 border-t border-border" onClick={(e) => e.stopPropagation()}>
           {!isFlipped ? (
             <Button
               fullWidth

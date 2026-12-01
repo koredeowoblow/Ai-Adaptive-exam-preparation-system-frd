@@ -107,7 +107,7 @@ export const Topbar: React.FC<TopbarProps> = React.memo(
           <div
             role="region"
             aria-label="Compact workspace controls"
-            className="app-topbar-pill fixed top-3 right-4 z-40 flex items-center gap-1.5 px-2 py-1 rounded-full border border-border/90 shadow-[0_6px_20px_rgba(15,23,42,0.12)]"
+            className="app-topbar-pill fixed top-3 right-4 z-40 flex items-center gap-1.5 px-2 py-1 rounded-full border border-border shadow-[0_6px_20px_rgba(15,23,42,0.12)]"
           >
             {onMenuClick && (
               <button

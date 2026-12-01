@@ -45,7 +45,7 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
         aria-valuenow={safeProgress}
         aria-valuemin={0}
         aria-valuemax={100}
-        className={`w-full overflow-hidden rounded-full bg-surface-1 border border-border/40 ${sizeClasses[size]}`}
+        className={`w-full overflow-hidden rounded-full bg-surface-1 border border-transparent ${sizeClasses[size]}`}
       >
         <div
           className={`h-full rounded-full transition-all duration-300 ease-out ${fillColors[variant]}`}

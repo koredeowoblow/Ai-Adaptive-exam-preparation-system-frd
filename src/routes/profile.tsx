@@ -198,7 +198,7 @@ function ProfileRoute() {
         {/* SLIM BANNER WITH OVERLAPPING AVATAR */}
         <div className="relative mb-6">
           {/* Banner: Reduced height by ~50% (90px) */}
-          <div className="h-24 sm:h-28 rounded-2xl bg-gradient-to-r from-primary via-primary/90 to-accent/80 relative overflow-hidden border border-primary/20 shadow-sm flex items-center justify-end px-4 sm:px-6">
+          <div className="h-24 sm:h-28 rounded-2xl bg-gradient-to-r from-primary via-primary/90 to-accent/80 relative overflow-hidden border border-primary-border shadow-sm flex items-center justify-end px-4 sm:px-6">
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -233,7 +233,7 @@ function ProfileRoute() {
                   <h1 className="text-xl sm:text-2xl font-bold text-text-primary tracking-tight">
                     {displayName}
                   </h1>
-                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary-light text-primary border border-primary/20">
+                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary-light text-primary border border-primary-border">
                     {profile?.level || user?.level || '100L'} Student
                   </span>
                 </div>
@@ -281,7 +281,7 @@ function ProfileRoute() {
                   </Button>
                 </div>
 
-                <div className="divide-y divide-border/60">
+                <div className="divide-y divide-border">
                   <ProfileRecordRow label="Full Legal Name" value={displayName} icon={<Hash size={14} />} loading={isLoading} />
                   <ProfileRecordRow label="Email Address" value={displayEmail} icon={<Mail size={14} />} loading={isLoading} />
                   <ProfileRecordRow label="Enrollment Term" value="Active Cohort" icon={<Calendar size={14} />} loading={isLoading} />
@@ -307,7 +307,7 @@ function ProfileRoute() {
                   </div>
                 </div>
 
-                <div className="divide-y divide-border/60">
+                <div className="divide-y divide-border">
                   <ProfileRecordRow 
                     label="Department" 
                     value={profile?.departmentId?.name || (typeof profile?.departmentId === 'string' ? profile.departmentId : 'Undeclared')} 
@@ -325,7 +325,7 @@ function ProfileRoute() {
                     value={
                       <div className="flex items-center gap-2">
                         <span className="font-semibold">{profile?.level || user?.level || '100L'}</span>
-                        <span className="text-[10px] font-semibold px-2 py-0.2 rounded-full bg-success-light text-success border border-success/20">
+                        <span className="text-[10px] font-semibold px-2 py-0.2 rounded-full bg-success-light text-success border border-emerald-500/30">
                           Active
                         </span>
                       </div>
@@ -511,7 +511,7 @@ function ProfileRoute() {
           size="lg"
         >
           <form onSubmit={handleSavePromotion} className="space-y-4">
-            <div className="flex items-center justify-between p-3.5 bg-primary-light/30 rounded-xl border border-primary/20">
+            <div className="flex items-center justify-between p-3.5 bg-primary-light rounded-xl border border-primary-border">
               <div>
                 <p className="text-[11px] uppercase tracking-wider font-semibold text-text-secondary mb-0.5">
                   Current Level

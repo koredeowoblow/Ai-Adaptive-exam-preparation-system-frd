@@ -377,11 +377,11 @@ function CourseDetails() {
                     type="button"
                     onClick={handleStartPractice}
                     disabled={isStarting || isImmediateStarting}
-                    className="w-full text-left p-4 rounded-xl border border-border bg-surface hover:bg-surface-raised hover:border-primary/40 transition-all flex items-center justify-between gap-4 group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50 shadow-xs"
+                    className="w-full text-left p-4 rounded-xl border border-border bg-surface hover:bg-surface-raised hover:border-primary-border transition-all flex items-center justify-between gap-4 group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50 shadow-xs"
                   >
                     {/* Left: Index badge & topic name */}
                     <div className="flex items-center gap-3.5 flex-1 min-w-0">
-                      <span className="w-8 h-8 rounded-lg bg-surface-raised border border-border flex items-center justify-center text-xs font-bold font-mono text-text-secondary shrink-0 group-hover:bg-primary-light group-hover:text-primary group-hover:border-primary/40 transition-colors">
+                      <span className="w-8 h-8 rounded-lg bg-surface-raised border border-border flex items-center justify-center text-xs font-bold font-mono text-text-secondary shrink-0 group-hover:bg-primary-light group-hover:text-primary group-hover:border-primary-border transition-colors">
                         {topicOrder}
                       </span>
                       <div className="min-w-0 flex-1">
