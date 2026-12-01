@@ -8,6 +8,20 @@ export interface GuardOptions {
   requireOnboarded?: boolean;
 }
 
+const PUBLIC_AUTH_PATHS = new Set(['/', '/login', '/register', '/forgot-password', '/reset-password']);
+
+function saveReturnPath() {
+  if (typeof window === 'undefined') return;
+  const pathname = window.location.pathname === '/' ? '/' : window.location.pathname.replace(/\/+$/, '');
+  if (!PUBLIC_AUTH_PATHS.has(pathname)) {
+    try {
+      sessionStorage.setItem('auth_redirect', `${window.location.pathname}${window.location.search}`);
+    } catch {
+      // Ignore storage errors
+    }
+  }
+}
+
 export async function requireAuth(context: RouterContext, options: GuardOptions = {}) {
   try {
     const authData = await context.queryClient.fetchQuery({
@@ -20,11 +34,8 @@ export async function requireAuth(context: RouterContext, options: GuardOptions 
       staleTime: 5 * 60 * 1000,
     });
 
-    const currentPath = typeof window !== 'undefined' ? window.location.pathname : undefined;
     if (!authData || !authData.id) {
-      if (currentPath && currentPath !== '/login' && currentPath !== '/') {
-        try { sessionStorage.setItem('auth_redirect', currentPath); } catch {}
-      }
+      saveReturnPath();
       throw redirect({ to: '/login' });
     }
 
@@ -42,10 +53,7 @@ export async function requireAuth(context: RouterContext, options: GuardOptions 
     return authData;
   } catch (error: any) {
     if (isRedirect(error)) throw error;
-    const currentPath = typeof window !== 'undefined' ? window.location.pathname : undefined;
-    if (currentPath && currentPath !== '/login' && currentPath !== '/') {
-      try { sessionStorage.setItem('auth_redirect', currentPath); } catch {}
-    }
+    saveReturnPath();
     throw redirect({ to: '/login' });
   }
 }

@@ -98,7 +98,16 @@ export const LoginForm: React.FC = () => {
           sessionStorage.removeItem('auth_redirect');
         }
 
-        const destination = redirectParam || savedRedirect;
+        const rawDestination = redirectParam || savedRedirect;
+        const normalizedDestPath = rawDestination ? rawDestination.split(/[?#]/)[0].replace(/\/+$/, '') : '';
+        const publicAuthPaths = new Set(['', '/', '/login', '/register', '/forgot-password', '/reset-password']);
+        const destination =
+          rawDestination &&
+          rawDestination.startsWith('/') &&
+          !rawDestination.startsWith('//') &&
+          !publicAuthPaths.has(normalizedDestPath)
+            ? rawDestination
+            : null;
         const isStaff = user?.role === 'admin' || user?.role === 'superAdmin' || user?.role === 'lecturer';
 
         if (isStaff) {
@@ -108,7 +117,7 @@ export const LoginForm: React.FC = () => {
             navigate({ to: '/admin' });
           }
         } else {
-          if (destination && !destination.startsWith('/admin') && destination !== '/login' && destination !== '/') {
+          if (destination && !destination.startsWith('/admin')) {
             navigate({ to: destination as any });
           } else if (user?.isOnboarded || user?.departmentId) {
             navigate({ to: '/dashboard' });

@@ -6,7 +6,10 @@ import { requireAuth } from '../features/auth/utils/authGuard';
 export const Route = createFileRoute('/onboarding')({
   beforeLoad: async ({ context }) => {
     const authData = await requireAuth(context);
-    if (authData?.isOnboarded || authData?.departmentId || (authData?.role && authData.role !== 'student')) {
+    if (authData?.role && authData.role !== 'student') {
+      throw redirect({ to: '/admin' });
+    }
+    if (authData?.isOnboarded || authData?.departmentId) {
       throw redirect({ to: '/dashboard' });
     }
     return { authData };

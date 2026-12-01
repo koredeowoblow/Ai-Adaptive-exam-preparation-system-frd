@@ -93,7 +93,7 @@ function RootComponent() {
 
 function NotFoundFallback() {
   return (
-    <div className="min-h-screen bg-bg text-text-primary flex items-center justify-center p-6">
+    <div className="min-h-screen bg-background text-text-primary flex items-center justify-center p-6">
       <div className="max-w-md w-full rounded-2xl border border-border bg-surface p-8 text-center shadow-sm space-y-4">
         <div className="w-12 h-12 rounded-xl bg-primary-light text-primary flex items-center justify-center mx-auto">
           <Compass size={24} />

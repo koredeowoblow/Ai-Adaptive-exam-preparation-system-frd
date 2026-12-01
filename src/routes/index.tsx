@@ -17,7 +17,7 @@ export const Route = createFileRoute('/')({
 
       // Already authenticated
       if (authData?.id) {
-        if (authData.role === 'admin' || authData.role === 'superAdmin') {
+        if (authData.role === 'admin' || authData.role === 'superAdmin' || authData.role === 'lecturer') {
           throw redirect({ to: '/admin' });
         }
         if (authData.role === 'student' && !authData.isOnboarded && !authData.departmentId) {

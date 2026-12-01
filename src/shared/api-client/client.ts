@@ -38,8 +38,10 @@ apiClient.interceptors.response.use(
     const status = error.response?.status;
 
     if (status === 401) {
-      const pathname = typeof window !== 'undefined' ? window.location.pathname : '';
-      const isPublicRoute = pathname === '/login' || pathname === '/register';
+      const rawPath = typeof window !== 'undefined' ? window.location.pathname : '';
+      const pathname = rawPath === '/' ? '/' : rawPath.replace(/\/+$/, '');
+      const publicPaths = new Set(['/', '/login', '/register', '/forgot-password', '/reset-password']);
+      const isPublicRoute = publicPaths.has(pathname);
       const isAuthCheck = error.config?.url?.includes('/auth/me');
 
       localStorage.removeItem('accessToken');
