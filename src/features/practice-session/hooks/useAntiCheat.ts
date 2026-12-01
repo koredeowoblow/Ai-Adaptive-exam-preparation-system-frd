@@ -271,13 +271,10 @@ export const useAntiCheat = (
         return;
       }
 
-      // DevTools Shortcuts (F12, Ctrl+Shift+I/J/C)
-      if (
-        e.key === 'F12' ||
-        ((e.ctrlKey || e.metaKey) && e.shiftKey && ['I', 'i', 'J', 'j', 'C', 'c'].includes(e.key))
-      ) {
+      // DevTools & View-Source Shortcuts (F12, Ctrl+Shift+I/J/C/K, Cmd+Opt+I/J/C/U, Ctrl/Cmd+U)
+      if (isInspectShortcut(e)) {
         e.preventDefault();
-        pushEvent('DEVTOOLS_DETECTED', { key: e.key });
+        pushEvent('DEVTOOLS_DETECTED', { key: e.key || e.code });
         setLastViolationType('tab_switch');
         setViolationCount((prev) => prev + 1);
         return;

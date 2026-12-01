@@ -9,6 +9,7 @@ import { Toaster } from 'sonner';
 import { AuthRedirect } from '../features/auth/components/AuthRedirect';
 
 import { useTheme } from '../shared/hooks/useTheme';
+import { useInspectGuard } from '../shared/hooks/useInspectGuard';
 
 const TanStackRouterDevtools = import.meta.env.DEV && import.meta.env.VITE_SHOW_DEVTOOLS === 'true'
   ? React.lazy(() =>
@@ -70,6 +71,7 @@ function OfflineBanner() {
 
 function RootComponent() {
   useTheme();
+  useInspectGuard();
 
   return (
     <>
