@@ -58,7 +58,7 @@ function PracticeDecisionLogRoute() {
   if (loading) {
     return (
       <AppLayout>
-        <div className="max-w-6xl mx-auto space-y-6 p-6 animate-pulse">
+        <div className="w-full space-y-6 animate-pulse">
           <Skeleton className="h-10 w-64 rounded-lg" />
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             {[1, 2, 3, 4].map((i) => (
@@ -74,7 +74,7 @@ function PracticeDecisionLogRoute() {
   if (error || !logData) {
     return (
       <AppLayout>
-        <div className="max-w-4xl mx-auto p-6">
+        <div className="w-full py-4">
           <ErrorState message={error || 'Decision logs not available for this session.'} />
           <div className="mt-4 text-center">
             <Button variant="outline" onClick={() => navigate({ to: `/practice/${sessionId}/review` as any })}>
@@ -108,7 +108,7 @@ function PracticeDecisionLogRoute() {
 
   return (
     <AppLayout>
-      <div className="max-w-6xl mx-auto space-y-6 p-4 sm:p-6">
+      <div className="w-full space-y-6">
         {/* Header with Navigation */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>

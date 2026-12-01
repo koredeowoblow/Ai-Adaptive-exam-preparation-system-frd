@@ -46,8 +46,8 @@
   --color-info: #0284c7;
   --color-info-light: #f0f9ff;
 
-  /* ── Surfaces & Backgrounds (Slightly off-white, low-contrast borders) ── */
-  --color-background: #f8fafc;
+  /* ── Surfaces & Backgrounds (Subtle slate canvas so white cards stand out crisply) ── */
+  --color-background: #f3f6fa;
   --color-background-soft: #f1f5f9;
   --color-surface: #ffffff;
   --color-surface-raised: #ffffff;
@@ -523,32 +523,32 @@ button {
   font-weight: 500;
 }
 
-/* ── Unified Page Container (Balanced max-width + responsive padding) ── */
+/* ── Unified Page Container (Full-bleed responsive fluid width) ── */
 .page-container {
   width: 100%;
-  max-width: 1480px;
-  margin-left: auto;
-  margin-right: auto;
-  padding-left: 1.25rem; /* 20px mobile */
-  padding-right: 1.25rem;
-  padding-top: 1.5rem;   /* 24px */
+  max-width: 100%;
+  margin-left: 0;
+  margin-right: 0;
+  padding-left: 1rem; /* 16px mobile */
+  padding-right: 1rem;
+  padding-top: 1.25rem; /* 20px */
   padding-bottom: 2rem;
   box-sizing: border-box;
 }
 
 @media (min-width: 768px) {
   .page-container {
-    padding-left: 1.75rem; /* 28px tablet */
-    padding-right: 1.75rem;
-    padding-top: 1.75rem;
+    padding-left: 1.5rem; /* 24px tablet */
+    padding-right: 1.5rem;
+    padding-top: 1.5rem;
   }
 }
 
 @media (min-width: 1280px) {
   .page-container {
-    padding-left: 2rem; /* 32px desktop */
-    padding-right: 2rem;
-    padding-top: 2rem;
+    padding-left: 1.75rem; /* 28px desktop */
+    padding-right: 1.75rem;
+    padding-top: 1.5rem;
   }
 }
 
@@ -1100,22 +1100,22 @@ select:-webkit-autofill {
 /* 2. Unified Page Container */
 .page-container {
   width: 100%;
-  max-width: 1480px;
-  margin-left: auto;
-  margin-right: auto;
-  padding: 1.5rem 1.25rem 2rem;
+  max-width: 100%;
+  margin-left: 0;
+  margin-right: 0;
+  padding: 1.25rem 1rem 2rem;
   box-sizing: border-box;
 }
 
 @media (min-width: 768px) {
   .page-container {
-    padding: 1.75rem 1.75rem 2.5rem;
+    padding: 1.5rem 1.5rem 2.25rem;
   }
 }
 
 @media (min-width: 1280px) {
   .page-container {
-    padding: 2rem 2rem 3rem;
+    padding: 1.5rem 1.75rem 2.5rem;
   }
 }
 
@@ -1456,16 +1456,16 @@ select:-webkit-autofill {
 
 .admin-content {
   flex: 1;
-  padding: 84px 36px 48px;
-  max-width: 1480px;
-  margin: 0 auto;
+  padding: 76px 28px 40px;
+  max-width: 100%;
+  margin: 0;
   width: 100%;
   box-sizing: border-box;
   transition: padding-top 0.2s ease;
 }
 
 .admin-layout.topbar-collapsed .admin-content {
-  padding-top: 32px;
+  padding-top: 24px;
 }
 
 .admin-topbar {
