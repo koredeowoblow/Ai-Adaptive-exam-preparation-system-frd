@@ -31,9 +31,16 @@ export default {
         surface: {
           DEFAULT: 'var(--color-surface)',
           raised: 'var(--color-surface-raised)',
+          0: 'var(--color-surface-0)',
+          1: 'var(--color-surface-1)',
+          2: 'var(--color-surface-2)',
+          hover: 'var(--color-surface-hover)',
         },
         text: {
           DEFAULT: 'var(--color-text)',
+          primary: 'var(--color-text-primary)',
+          secondary: 'var(--color-text-secondary)',
+          tertiary: 'var(--color-text-tertiary)',
           muted: 'var(--color-text-muted)',
           light: 'var(--color-text-light)',
         },

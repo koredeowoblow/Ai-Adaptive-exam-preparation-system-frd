@@ -87,12 +87,12 @@ const QuestionPalette = React.memo(({
   return (
     <div className="flex flex-col h-full space-y-4">
       {/* Header & Stats */}
-      <div className="space-y-3 pb-3 border-b border-border">
+      <div className="space-y-3.5 pb-4 border-b border-border">
         <div className="flex items-center justify-between">
-          <h3 className="font-heading text-sm font-bold text-text-primary tracking-tight">
+          <h3 className="font-sans text-sm font-semibold text-text-primary tracking-tight m-0">
             Question Palette
           </h3>
-          <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
+          <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 tabular-nums">
             {answeredCount} / {questionsList.length} answered
           </span>
         </div>
@@ -862,11 +862,11 @@ function ExamSessionRoute() {
         }}
       />
 
-      <header className="sticky top-0 z-30 bg-[var(--color-surface-0)] border-b border-[var(--color-border)] shadow-xs h-[58px] px-4 md:px-6 flex items-center justify-between">
+      <header className="sticky top-0 z-30 bg-surface/95 backdrop-blur-md border-b border-border shadow-1 h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
         {/* Left: Course title and status cluster */}
-        <div className="flex items-center gap-2.5 min-w-0">
+        <div className="flex items-center gap-3 min-w-0">
           <h1
-            className="text-sm md:text-base font-bold text-[var(--color-text)] tracking-tight truncate max-w-[150px] sm:max-w-[220px] lg:max-w-xs"
+            className="text-sm sm:text-base font-semibold text-text-primary tracking-tight truncate max-w-[160px] sm:max-w-[240px] lg:max-w-sm m-0"
             title={courseTitle}
           >
             {courseTitle}
@@ -875,7 +875,7 @@ function ExamSessionRoute() {
           <div className="flex items-center gap-1.5 shrink-0">
             {isMockMode ? (
               <span
-                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30"
                 title="Mock Examination Simulation"
               >
                 <Timer size={12} />
@@ -883,7 +883,7 @@ function ExamSessionRoute() {
               </span>
             ) : (
               <span
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/20"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/20"
                 title="Adaptive Practice Session"
               >
                 <span>Practice</span>
@@ -892,7 +892,7 @@ function ExamSessionRoute() {
 
             {isMonitoring && (
               <span
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
                 title="Proctored Session"
               >
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -903,22 +903,22 @@ function ExamSessionRoute() {
         </div>
 
         {/* Center: Current question badge & compact progress indicator */}
-        <div className="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full bg-surface-1 border border-border text-xs font-semibold text-text-secondary">
-          <span>Question {currentIndex + 1} of {questionsList.length}</span>
+        <div className="hidden sm:flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-surface-1 border border-border text-xs font-medium text-text-secondary tabular-nums">
+          <span className="font-semibold text-text-primary">Question {currentIndex + 1} of {questionsList.length}</span>
           <span className="w-1 h-1 rounded-full bg-border" />
           <span className="text-text-muted">{answeredCount} answered</span>
         </div>
 
         {/* Right: Tools & Controls */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2.5 shrink-0">
           {/* Simple On-Screen Calculator Toggle */}
           <button
             type="button"
             onClick={() => setIsCalculatorOpen(prev => !prev)}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
               isCalculatorOpen
                 ? "bg-primary text-white border-primary shadow-xs"
-                : "bg-surface-1 border-border text-text-primary hover:bg-surface-2"
+                : "bg-surface-1 border-border text-text-primary hover:bg-surface-hover"
             }`}
             title="Toggle On-Screen Calculator"
           >
@@ -932,10 +932,10 @@ function ExamSessionRoute() {
             onClick={isFullscreen ? undefined : requestFullscreen}
             disabled={isFullscreen}
             title={isFullscreen ? "Fullscreen active" : "Enable full screen"}
-            className={`hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+            className={`hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
               isFullscreen
                 ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 cursor-default"
-                : "bg-surface-1 text-text-secondary border-border hover:bg-surface-2 cursor-pointer"
+                : "bg-surface-1 text-text-secondary border-border hover:bg-surface-hover cursor-pointer"
             }`}
           >
             <Maximize2 size={13} />
@@ -949,11 +949,11 @@ function ExamSessionRoute() {
           <button
             type="button"
             onClick={() => setIsMobilePaletteOpen(true)}
-            className="lg:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-surface-1 border border-border text-text-primary hover:bg-surface-2 transition-colors cursor-pointer"
+            className="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-surface-1 border border-border text-text-primary hover:bg-surface-hover transition-colors cursor-pointer"
             title="View Question Palette"
           >
             <Menu size={14} />
-            <span className="text-xs font-mono">{currentIndex + 1}/{questionsList.length}</span>
+            <span className="text-xs font-mono tabular-nums">{currentIndex + 1}/{questionsList.length}</span>
           </button>
 
           {/* Direct Submit Button in Header */}
@@ -963,7 +963,7 @@ function ExamSessionRoute() {
             onClick={handleSubmit}
             disabled={isSubmitting || isSubmittingLocal}
             isLoading={isSubmitting || isSubmittingLocal}
-            className="hidden sm:inline-flex font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs text-xs px-3"
+            className="hidden sm:inline-flex font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs text-xs px-3.5"
           >
             Submit
           </Button>
@@ -988,20 +988,20 @@ function ExamSessionRoute() {
       )}
 
       {/* 2-Column Workstation Layout */}
-      <div className="flex-1 flex max-w-7xl w-full mx-auto">
+      <div className="flex-1 flex max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 gap-6 lg:gap-8">
         {/* Main Question Workstation (Left/Center) */}
-        <main className="flex-1 min-w-0 px-4 sm:px-8 py-6 pb-28 flex justify-center">
-          <div className="w-full max-w-3xl space-y-5">
+        <main className="flex-1 min-w-0 py-8 sm:py-10 lg:py-12 pb-16 flex flex-col items-center justify-center">
+          <div className="w-full max-w-3xl space-y-6 my-auto">
             {/* Live Proctor Warning Banner */}
             {responseData?.session?.proctorWarning && (
               <div
                 role="alert"
-                className="flex items-center gap-3 p-3.5 rounded-xl bg-amber-500/15 border-2 border-amber-500/50 text-amber-800 dark:text-amber-300 text-xs sm:text-sm shadow-xs"
+                className="flex items-center gap-3 p-4 rounded-2xl bg-amber-500/15 border border-amber-500/40 text-amber-800 dark:text-amber-300 text-xs sm:text-sm shadow-1"
               >
                 <AlertTriangle size={20} className="shrink-0 text-amber-600 dark:text-amber-400" />
-                <div className="flex-1">
-                  <strong className="block text-[10px] uppercase font-bold tracking-wider mb-0.5">
-                    ⚠️ Official Invigilator Warning
+                <div className="flex-1 leading-relaxed">
+                  <strong className="block text-[11px] uppercase font-bold tracking-wider mb-0.5">
+                    Official Invigilator Warning
                   </strong>
                   <span>{responseData.session.proctorWarning}</span>
                 </div>
@@ -1012,18 +1012,20 @@ function ExamSessionRoute() {
             {isMonitoring && !isFullscreen && (
               <div
                 role="alert"
-                className="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-danger/10 border border-danger/30 text-danger text-xs sm:text-sm shadow-xs"
+                className="flex items-center justify-between gap-4 px-4 py-3 rounded-2xl bg-surface border border-amber-500/30 text-text-secondary text-xs sm:text-sm shadow-1"
               >
-                <div className="flex items-center gap-2.5">
-                  <ShieldAlert size={20} className="shrink-0" />
-                  <div>
-                    <strong className="block text-xs font-bold">Anti-Cheat Proctoring Active</strong>
-                    <span className="text-[11px] opacity-90">
-                      This exam requires full screen mode. Leaving fullscreen or switching windows is logged.
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                    <ShieldAlert size={16} />
+                  </div>
+                  <div className="leading-snug">
+                    <strong className="block text-xs font-semibold text-text-primary">Anti-Cheat Proctoring Active</strong>
+                    <span className="text-xs text-text-secondary">
+                      Full screen is recommended. Leaving this window or switching tabs is recorded.
                     </span>
                   </div>
                 </div>
-                <Button variant="danger" size="sm" onClick={requestFullscreen} className="text-xs shrink-0">
+                <Button variant="outline" size="sm" onClick={requestFullscreen} className="text-xs shrink-0">
                   <Maximize2 size={13} className="mr-1.5" /> Full Screen
                 </Button>
               </div>
@@ -1040,7 +1042,7 @@ function ExamSessionRoute() {
             {clampedMessage && (
               <div
                 role="alert"
-                className="flex items-center gap-2.5 p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs sm:text-sm shadow-xs"
+                className="flex items-center gap-3 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs sm:text-sm shadow-1 leading-relaxed"
               >
                 <AlertTriangle size={18} className="shrink-0 text-amber-600 dark:text-amber-400" />
                 <span>{clampedMessage}</span>
@@ -1096,21 +1098,21 @@ function ExamSessionRoute() {
             )}
 
             {/* Bottom Question Controls & Modern Floating Action Dock */}
-            <div className="sticky bottom-4 z-20 mt-8 rounded-2xl bg-surface-0/95 backdrop-blur-md border border-border/80 p-3 sm:p-4 shadow-lg flex items-center justify-between gap-3 flex-wrap">
+            <div className="sticky bottom-5 z-20 mt-8 rounded-2xl bg-surface/95 backdrop-blur-md border border-border px-4 py-3.5 sm:px-5 sm:py-4 shadow-2 flex items-center justify-between gap-3 flex-wrap">
               <Button
                 variant="outline"
                 size="sm"
                 disabled={currentIndex === 0 || isSubmitting || isSubmittingLocal}
                 onClick={handlePrev}
-                className="text-xs font-medium px-3.5"
+                className="h-10 px-4 text-xs sm:text-sm font-semibold"
               >
                 <ChevronLeft size={15} className="mr-1" /> Previous
               </Button>
 
-              <div className="flex items-center gap-2.5">
-                <span className="text-xs sm:text-sm font-semibold text-text-secondary font-mono">
+              <div className="flex items-center gap-3">
+                <span className="text-xs sm:text-sm font-semibold text-text-secondary tabular-nums">
                   {currentIndex + 1} / {questionsList.length}
-                  <span className="hidden sm:inline text-text-tertiary ml-1 font-normal">
+                  <span className="hidden sm:inline text-text-muted ml-1.5 font-normal">
                     ({answeredCount} answered)
                   </span>
                 </span>
@@ -1119,10 +1121,10 @@ function ExamSessionRoute() {
                   disabled={isSubmitting || isSubmittingLocal}
                   onClick={() => toggleFlag(activeQuestionId)}
                   title={flaggedIds.has(activeQuestionId) ? "Remove flag" : "Flag question for review"}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
                     flaggedIds.has(activeQuestionId)
                       ? "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30 shadow-xs"
-                      : "bg-surface-0 text-text-secondary border-border hover:bg-surface-1"
+                      : "bg-surface-1 text-text-secondary border-border hover:bg-surface-hover hover:text-text-primary"
                   }`}
                 >
                   <Flag size={12} className={flaggedIds.has(activeQuestionId) ? "fill-amber-500 text-amber-500" : ""} />
@@ -1136,7 +1138,7 @@ function ExamSessionRoute() {
                   size="sm"
                   disabled={isSubmitting || isSubmittingLocal}
                   onClick={handleNext}
-                  className="text-xs font-semibold px-4"
+                  className="h-10 px-5 text-xs sm:text-sm font-semibold"
                 >
                   Next <ChevronRight size={15} className="ml-1" />
                 </Button>
@@ -1147,9 +1149,9 @@ function ExamSessionRoute() {
                   disabled={isSubmitting || isSubmittingLocal}
                   isLoading={isSubmitting || isSubmittingLocal}
                   onClick={handleSubmit}
-                  className="text-xs font-bold px-4 bg-emerald-600 hover:bg-emerald-700 text-white ring-2 ring-emerald-500/30 shadow-md flex items-center gap-1.5"
+                  className="h-10 px-5 text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white ring-2 ring-emerald-500/30 shadow-md flex items-center gap-1.5"
                 >
-                  <CheckCircle2 size={14} />
+                  <CheckCircle2 size={15} />
                   <span>Submit Assessment</span>
                 </Button>
               )}
@@ -1231,7 +1233,7 @@ function ExamSessionRoute() {
         </main>
 
         {/* Dedicated Desktop Question Palette Sidebar (Right) */}
-        <aside className="hidden lg:flex flex-col w-72 shrink-0 border-l border-border bg-surface-0/70 backdrop-blur-sm p-4 sticky top-[58px] h-[calc(100vh-58px)] overflow-hidden">
+        <aside className="hidden lg:flex flex-col w-80 shrink-0 my-8 rounded-2xl border border-border bg-surface p-5 shadow-1 sticky top-[88px] h-[calc(100vh-120px)] overflow-hidden">
           <QuestionPalette
             questionsList={questionsList}
             currentIndex={currentIndex}
