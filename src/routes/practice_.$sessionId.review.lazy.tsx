@@ -218,6 +218,7 @@ function SessionReviewRoute() {
 
   const goToPage = (idx: number) => {
     setSelectedPage(idx);
+    setIsHelpOpen(false);
     questionCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   };
 
@@ -1054,6 +1055,7 @@ function SessionReviewRoute() {
                     </div>
 
                     <ExplainBetterWidget
+                      key={String((q as any)._id || (q as any).questionId || answerId)}
                       questionText={q.questionText ? q.questionText.replace(/\s*\[Variant\s+\d+\]\s*$/i, '').trim() : ''}
                       studentAnswer={
                         ans.writtenAnswer ||
@@ -1071,6 +1073,7 @@ function SessionReviewRoute() {
                 {/* Grounded Adaptive AI Tutor Layer with the 3 Level Buttons */}
                 <div className="pt-3 border-t border-border/60">
                   <TutorExplanationPanel
+                    key={String((q as any)._id || (q as any).questionId || answerId)}
                     questionId={String((q as any)._id || (q as any).questionId || '')}
                     studentAnswer={
                       ans.writtenAnswer ||

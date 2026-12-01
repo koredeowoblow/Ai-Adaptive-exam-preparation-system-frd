@@ -20,8 +20,20 @@ export const TutorExplanationPanel: React.FC<TutorExplanationPanelProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [explanationData, setExplanationData] = useState<TutorExplanationData | null>(null);
   const [showSimilarSolution, setShowSimilarSolution] = useState(false);
+  const requestSeqRef = React.useRef(0);
+
+  // Reset AI tutor panel whenever the user switches to a different question
+  React.useEffect(() => {
+    requestSeqRef.current += 1;
+    setActiveMode('standard');
+    setLoading(false);
+    setError(null);
+    setExplanationData(null);
+    setShowSimilarSolution(false);
+  }, [questionId]);
 
   const fetchExplanation = async (mode: TutorMode) => {
+    const seq = ++requestSeqRef.current;
     setActiveMode(mode);
     setLoading(true);
     setError(null);
@@ -34,15 +46,19 @@ export const TutorExplanationPanel: React.FC<TutorExplanationPanelProps> = ({
         studentAnswer,
       });
 
+      if (seq !== requestSeqRef.current) return;
       if (res && res.data) {
         setExplanationData(res.data);
       }
     } catch (err: any) {
+      if (seq !== requestSeqRef.current) return;
       console.error('Failed to fetch AI tutor explanation:', err);
       const msg = err?.response?.data?.message || err?.message || 'Failed to load tutor explanation. Please try again.';
       setError(msg);
     } finally {
-      setLoading(false);
+      if (seq === requestSeqRef.current) {
+        setLoading(false);
+      }
     }
   };
 

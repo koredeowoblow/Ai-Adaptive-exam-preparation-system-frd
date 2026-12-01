@@ -28,6 +28,15 @@ export const ExplainBetterWidget: React.FC<ExplainBetterWidgetProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<{ title: string; text: string } | null>(null);
 
+  React.useEffect(() => {
+    setActiveStyle(null);
+    setCustomQuery('');
+    setShowCustomInput(false);
+    setLoading(false);
+    setError(null);
+    setResult(null);
+  }, [questionText]);
+
   const handleRequestRefinement = async (style: ExplainStyle, queryText?: string) => {
     setActiveStyle(style);
     setLoading(true);
