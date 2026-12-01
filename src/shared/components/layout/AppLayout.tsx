@@ -108,8 +108,20 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children, title }) => {
       }
     };
 
+    const handleResize = () => {
+      if (window.innerWidth < 768 && isDrawerOpen) {
+        setIsDrawerOpen(false);
+      } else if (window.innerWidth >= 768 && isMoreSheetOpen) {
+        setIsMoreSheetOpen(false);
+      }
+    };
+
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener('resize', handleResize);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('resize', handleResize);
+    };
   }, [isDrawerOpen, isMoreSheetOpen, toggleSidebarCollapse, toggleTopbarCollapse]);
 
   const handleLogout = async () => {

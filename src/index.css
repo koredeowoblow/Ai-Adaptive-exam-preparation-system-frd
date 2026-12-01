@@ -2532,8 +2532,9 @@ dialog::backdrop {
 }
 
 html, body {
-  overflow-x: hidden;
+  overflow-x: clip;
   max-width: 100%;
+  min-height: 100%;
 }
 
 /* â”€â”€ Stat grid layout â”€â”€ */

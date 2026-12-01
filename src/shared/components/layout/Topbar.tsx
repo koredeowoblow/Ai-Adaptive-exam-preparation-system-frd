@@ -114,7 +114,7 @@ export const Topbar: React.FC<TopbarProps> = React.memo(
                 type="button"
                 aria-label="Open navigation drawer"
                 onClick={onMenuClick}
-                className="md:inline-flex lg:hidden items-center justify-center w-8 h-8 rounded-full text-text-secondary hover:text-text-primary hover:bg-surface-1 transition-colors"
+                className="hidden md:inline-flex lg:hidden items-center justify-center w-8 h-8 rounded-full text-text-secondary hover:text-text-primary hover:bg-surface-1 transition-colors"
               >
                 <Menu size={16} />
               </button>
@@ -176,7 +176,7 @@ export const Topbar: React.FC<TopbarProps> = React.memo(
             <button
               type="button"
               aria-label="Toggle navigation drawer"
-              className="md:inline-flex lg:hidden items-center justify-center w-9 h-9 rounded-md border border-transparent text-text-secondary hover:text-text-primary hover:bg-surface-1 transition-colors shrink-0"
+              className="hidden md:inline-flex lg:hidden items-center justify-center w-9 h-9 rounded-md border border-transparent text-text-secondary hover:text-text-primary hover:bg-surface-1 transition-colors shrink-0"
               onClick={onMenuClick}
             >
               <Menu size={18} />
