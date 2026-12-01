@@ -1933,7 +1933,11 @@ select:-webkit-autofill {
 
 @media (max-width: 767px) {
   .app-main-content {
-    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .page-container {
+    padding: 1.125rem 1rem 1.5rem;
   }
 }
 
@@ -2218,7 +2222,7 @@ select:-webkit-autofill {
   }
 
   .app-topbar {
-    padding: 0 var(--space-24);
+    padding: 0 var(--space-16);
   }
 
   .fab-button {
@@ -2226,12 +2230,8 @@ select:-webkit-autofill {
     right: var(--space-12);
   }
 
-  .app-main-content {
-    padding: 0;
-  }
-
   .page-container {
-    padding: var(--space-24) var(--space-24);
+    padding: 1.25rem 1.25rem 1.75rem;
   }
 
   .admin-hamburger-btn {
