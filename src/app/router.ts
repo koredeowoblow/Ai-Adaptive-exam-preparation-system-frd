@@ -2,7 +2,7 @@ import { createRouter } from '@tanstack/react-router';
 import { routeTree } from '../routeTree.gen';
 import { queryClient } from './queryClient';
 
-import { PageLoader } from '../shared/components/PageLoader';
+import { RoutePendingLoader } from '../shared/components/PageLoader';
 
 export const router = createRouter({
   routeTree,
@@ -10,10 +10,13 @@ export const router = createRouter({
     queryClient,
   },
   defaultPreload: 'intent',
+  defaultPreloadDelay: 40,
   // Since we're using React Query, we don't want TanStack Router to also aggressively cache
   // data loaders since React Query already handles it.
   defaultPreloadStaleTime: 0,
-  defaultPendingComponent: PageLoader,
+  defaultPendingComponent: RoutePendingLoader,
+  defaultPendingMs: 140,
+  defaultPendingMinMs: 120,
 });
 
 // Register the router instance for type safety

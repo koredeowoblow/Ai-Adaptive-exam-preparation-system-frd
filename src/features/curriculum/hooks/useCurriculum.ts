@@ -2,6 +2,9 @@ import { useQuery, useInfiniteQuery, useSuspenseQuery } from '@tanstack/react-qu
 import { curriculumApi } from '../api/curriculum.api';
 import { queryKeys } from '../../../shared/queryKeys';
 
+const CURRICULUM_STALE_MS = 10 * 60 * 1000; // 10 minutes
+const CURRICULUM_GC_MS = 30 * 60 * 1000;
+
 export const useDepartments = () => {
   return useQuery({
     queryKey: queryKeys.departments.all(),
@@ -9,6 +12,8 @@ export const useDepartments = () => {
       const response = await curriculumApi.getDepartments();
       return response.data.items || response.data;
     },
+    staleTime: CURRICULUM_STALE_MS,
+    gcTime: CURRICULUM_GC_MS,
   });
 };
 
@@ -19,6 +24,8 @@ export const useSuspenseDepartments = () => {
       const response = await curriculumApi.getDepartments();
       return response.data.items || response.data;
     },
+    staleTime: CURRICULUM_STALE_MS,
+    gcTime: CURRICULUM_GC_MS,
   });
 };
 
@@ -32,6 +39,8 @@ export const useDepartmentCourses = (departmentId: string) => {
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) => lastPage.nextCursor || undefined,
     enabled: !!departmentId,
+    staleTime: CURRICULUM_STALE_MS,
+    gcTime: CURRICULUM_GC_MS,
   });
 };
 
@@ -45,6 +54,8 @@ export const useCourseTopics = (courseId: string) => {
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) => lastPage.nextCursor || undefined,
     enabled: !!courseId,
+    staleTime: CURRICULUM_STALE_MS,
+    gcTime: CURRICULUM_GC_MS,
   });
 };
 
@@ -56,5 +67,7 @@ export const useCourse = (courseId: string) => {
       return response.data;
     },
     enabled: !!courseId,
+    staleTime: CURRICULUM_STALE_MS,
+    gcTime: CURRICULUM_GC_MS,
   });
 };

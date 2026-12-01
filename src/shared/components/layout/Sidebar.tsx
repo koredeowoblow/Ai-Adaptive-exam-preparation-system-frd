@@ -87,7 +87,7 @@ export interface SidebarProps {
   className?: string;
 }
 
-export const Sidebar: React.FC<SidebarProps> = ({ onClose, className = '' }) => {
+export const Sidebar: React.FC<SidebarProps> = React.memo(({ onClose, className = '' }) => {
   const { logout, user } = useAuth();
   const location = useLocation();
 
@@ -96,16 +96,18 @@ export const Sidebar: React.FC<SidebarProps> = ({ onClose, className = '' }) => 
     return localStorage.getItem('visited_ai_tutor') === 'true';
   });
 
-  if (location.pathname === '/ai-chat' && !hasVisitedAiTutor) {
-    setHasVisitedAiTutor(true);
-    if (typeof window !== 'undefined') {
-      try {
-        localStorage.setItem('visited_ai_tutor', 'true');
-      } catch {
-        // Ignore storage errors
+  React.useEffect(() => {
+    if (location.pathname === '/ai-chat' && !hasVisitedAiTutor) {
+      setHasVisitedAiTutor(true);
+      if (typeof window !== 'undefined') {
+        try {
+          localStorage.setItem('visited_ai_tutor', 'true');
+        } catch {
+          // Ignore storage errors
+        }
       }
     }
-  }
+  }, [location.pathname, hasVisitedAiTutor]);
 
   const handleAiTutorClick = () => {
     if (!hasVisitedAiTutor) {
@@ -270,4 +272,4 @@ export const Sidebar: React.FC<SidebarProps> = ({ onClose, className = '' }) => 
       </nav>
     </div>
   );
-};
+});

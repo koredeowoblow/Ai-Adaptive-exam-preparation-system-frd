@@ -9,6 +9,7 @@ export const useStudentProfile = () =>
       const res = await studentApi.getProfile();
       return res.data;
     },
+    staleTime: 5 * 60 * 1000,
   });
 
 export const useEnrolledCourses = () =>
@@ -18,6 +19,7 @@ export const useEnrolledCourses = () =>
       const res = await studentApi.getEnrolledCourses();
       return res.data;
     },
+    staleTime: 5 * 60 * 1000,
   });
 
 export const useUpdateProfile = () => {

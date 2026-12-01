@@ -8,12 +8,16 @@ export default defineConfig({
   plugins: [
     TanStackRouterVite(),
     react(),
-    visualizer({
-      filename: 'dist/stats.json',
-      template: 'raw-data',
-      gzipSize: true,
-      brotliSize: true,
-    }),
+    ...(process.env.ANALYZE === 'true'
+      ? [
+          visualizer({
+            filename: 'dist/stats.json',
+            template: 'raw-data',
+            gzipSize: true,
+            brotliSize: true,
+          }),
+        ]
+      : []),
   ],
   server: {
     port: 5173,

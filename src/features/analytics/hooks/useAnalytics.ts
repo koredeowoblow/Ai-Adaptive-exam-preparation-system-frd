@@ -8,5 +8,6 @@ export const useStudentAnalytics = () => {
       const response = await analyticsApi.getStudentAnalytics();
       return response.data as StudentAnalyticsData;
     },
+    staleTime: 3 * 60 * 1000, // 3 minutes
   });
 };

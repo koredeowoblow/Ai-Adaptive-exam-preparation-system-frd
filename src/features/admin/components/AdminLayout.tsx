@@ -37,8 +37,8 @@ export const AdminLayout: React.FC = () => {
   const { data: deptData } = useDepartments();
   const { data: courseData } = useCourses();
   const { data: topicData } = useTopics();
-  const { data: questionData } = useQuestions();
-  const { data: userData } = useUsers();
+  const { data: questionData } = useQuestions({ limit: 1 });
+  const { data: userData } = useUsers({ limit: 1 });
 
   const departments = Array.isArray(deptData) ? deptData : [];
   const deptCount = departments.length;

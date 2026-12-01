@@ -8,10 +8,19 @@ import { ErrorBoundary } from '../shared/components/ErrorBoundary';
 import { Toaster } from 'sonner';
 import { AuthRedirect } from '../features/auth/components/AuthRedirect';
 
-import { TanStackRouterDevtools } from '@tanstack/react-router-devtools';
-import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
-
 import { useTheme } from '../shared/hooks/useTheme';
+
+const TanStackRouterDevtools = import.meta.env.DEV && import.meta.env.VITE_SHOW_DEVTOOLS === 'true'
+  ? React.lazy(() =>
+      import('@tanstack/react-router-devtools').then((m) => ({ default: m.TanStackRouterDevtools }))
+    )
+  : () => null;
+
+const ReactQueryDevtools = import.meta.env.DEV && import.meta.env.VITE_SHOW_DEVTOOLS === 'true'
+  ? React.lazy(() =>
+      import('@tanstack/react-query-devtools').then((m) => ({ default: m.ReactQueryDevtools }))
+    )
+  : () => null;
 
 export interface RouterContext {
   queryClient: QueryClient;
@@ -73,10 +82,10 @@ function RootComponent() {
       
       {/* Devtools gated behind explicit env flag */}
       {import.meta.env.DEV && import.meta.env.VITE_SHOW_DEVTOOLS === 'true' && (
-        <>
+        <React.Suspense fallback={null}>
           <TanStackRouterDevtools position="bottom-right" />
           <ReactQueryDevtools buttonPosition="bottom-left" />
-        </>
+        </React.Suspense>
       )}
     </>
   );

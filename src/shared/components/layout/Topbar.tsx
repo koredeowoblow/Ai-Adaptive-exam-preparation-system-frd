@@ -14,7 +14,7 @@ export interface TopbarProps {
   breadcrumbs?: BreadcrumbItem[];
 }
 
-export const Topbar: React.FC<TopbarProps> = ({
+export const Topbar: React.FC<TopbarProps> = React.memo(({
   onMenuClick,
   title: propTitle,
   breadcrumbs: propBreadcrumbs,
@@ -131,4 +131,4 @@ export const Topbar: React.FC<TopbarProps> = ({
       </div>
     </header>
   );
-};
+});

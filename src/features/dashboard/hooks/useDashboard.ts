@@ -10,5 +10,6 @@ export const useStudentDashboard = (studentId: string) => {
       return response.data;
     },
     enabled: !!studentId,
+    staleTime: 2 * 60 * 1000, // 2 minutes
   });
 };

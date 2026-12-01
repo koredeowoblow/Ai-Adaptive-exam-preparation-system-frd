@@ -12,9 +12,11 @@ export const useAuth = () => {
       const response = await authApi.getMe();
       return response.data;
     },
-    // Prevent retries on 401s
+    // Prevent retries on 401s and avoid duplicate /auth/me refetches across mounted layout parts
     retry: false,
     staleTime: 5 * 60 * 1000, // 5 minutes
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
   });
 
   const user = data as AuthUser | undefined;
