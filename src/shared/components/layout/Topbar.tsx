@@ -153,7 +153,7 @@ export const Topbar: React.FC<TopbarProps> = React.memo(
               align="right"
               trigger={
                 <div
-                  className="w-8 h-8 rounded-full bg-primary/12 border border-primary/25 text-primary flex items-center justify-center font-semibold text-xs transition-transform hover:scale-105"
+                  className="w-8 h-8 rounded-full bg-primary/15 border border-primary/25 text-primary flex items-center justify-center font-semibold text-xs transition-transform hover:scale-105"
                   title={user?.name || 'User Account'}
                   aria-label="User account menu"
                 >
@@ -263,7 +263,7 @@ export const Topbar: React.FC<TopbarProps> = React.memo(
                 title={user?.name || 'User Account'}
                 aria-label="User account menu"
               >
-                <div className="w-7 h-7 rounded-full bg-primary/12 border border-primary/25 text-primary flex items-center justify-center font-semibold text-xs shrink-0">
+                <div className="w-7 h-7 rounded-full bg-primary/15 border border-primary/25 text-primary flex items-center justify-center font-semibold text-xs shrink-0">
                   {userInitial}
                 </div>
                 <span className="hidden md:inline text-[13px] font-medium text-text-primary max-w-[110px] truncate">

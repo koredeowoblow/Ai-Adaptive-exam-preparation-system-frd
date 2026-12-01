@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" style="background:#0b1120; border-radius:12px; font-family:system-ui, -apple-system, sans-serif;">
+  <text x="380" y="30" fill="#f8fafc" font-size="16" font-weight="700" text-anchor="middle">FIGURE 3.1: CLASSICAL 5-STAGE RISC INSTRUCTION PIPELINE</text>
+  <rect x="20" y="45" width="720" height="260" rx="8" fill="none" stroke="#334155" stroke-width="1.5"/>
+
+  <!-- Stages Boxes -->
+  <!-- 1. IF -->
+  <g transform="translate(40, 80)">
+    <rect width="105" height="110" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+    <text x="52" y="30" fill="#38bdf8" font-size="15" font-weight="bold" text-anchor="middle">1. IF</text>
+    <text x="52" y="55" fill="#e2e8f0" font-size="11" text-anchor="middle">Instruction</text>
+    <text x="52" y="70" fill="#e2e8f0" font-size="11" text-anchor="middle">Fetch</text>
+    <text x="52" y="95" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">PC / I-Mem</text>
+  </g>
+
+  <!-- Register IF/ID -->
+  <rect x="155" y="65" width="16" height="140" fill="#475569" rx="3"/>
+
+  <!-- 2. ID -->
+  <g transform="translate(180, 80)">
+    <rect width="105" height="110" rx="8" fill="#1e293b" stroke="#818cf8" stroke-width="2"/>
+    <text x="52" y="30" fill="#818cf8" font-size="15" font-weight="bold" text-anchor="middle">2. ID</text>
+    <text x="52" y="55" fill="#e2e8f0" font-size="11" text-anchor="middle">Instruction</text>
+    <text x="52" y="70" fill="#e2e8f0" font-size="11" text-anchor="middle">Decode</text>
+    <text x="52" y="95" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">RegFile Read</text>
+  </g>
+
+  <!-- Register ID/EX -->
+  <rect x="295" y="65" width="16" height="140" fill="#475569" rx="3"/>
+
+  <!-- 3. EX -->
+  <g transform="translate(320, 80)">
+    <rect width="105" height="110" rx="8" fill="#1e293b" stroke="#fbbf24" stroke-width="2"/>
+    <text x="52" y="30" fill="#fbbf24" font-size="15" font-weight="bold" text-anchor="middle">3. EX</text>
+    <text x="52" y="55" fill="#e2e8f0" font-size="11" text-anchor="middle">Execution</text>
+    <text x="52" y="70" fill="#e2e8f0" font-size="11" text-anchor="middle">ALU Calc</text>
+    <text x="52" y="95" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">ALU / Target</text>
+  </g>
+
+  <!-- Register EX/MEM -->
+  <rect x="435" y="65" width="16" height="140" fill="#475569" rx="3"/>
+
+  <!-- 4. MEM -->
+  <g transform="translate(460, 80)">
+    <rect width="105" height="110" rx="8" fill="#1e293b" stroke="#34d399" stroke-width="2"/>
+    <text x="52" y="30" fill="#34d399" font-size="15" font-weight="bold" text-anchor="middle">4. MEM</text>
+    <text x="52" y="55" fill="#e2e8f0" font-size="11" text-anchor="middle">Memory</text>
+    <text x="52" y="70" fill="#e2e8f0" font-size="11" text-anchor="middle">Access</text>
+    <text x="52" y="95" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">D-Cache / RAM</text>
+  </g>
+
+  <!-- Register MEM/WB -->
+  <rect x="575" y="65" width="16" height="140" fill="#475569" rx="3"/>
+
+  <!-- 5. WB -->
+  <g transform="translate(600, 80)">
+    <rect width="105" height="110" rx="8" fill="#1e293b" stroke="#f43f5e" stroke-width="2"/>
+    <text x="52" y="30" fill="#f43f5e" font-size="15" font-weight="bold" text-anchor="middle">5. WB</text>
+    <text x="52" y="55" fill="#e2e8f0" font-size="11" text-anchor="middle">Write</text>
+    <text x="52" y="70" fill="#e2e8f0" font-size="11" text-anchor="middle">Back</text>
+    <text x="52" y="95" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">RegFile Write</text>
+  </g>
+
+  <!-- Forwarding Path Line -->
+  <path d="M 512 200 L 512 245 L 372 245 L 372 200" fill="none" stroke="#ec4899" stroke-width="2.5" stroke-dasharray="3 3"/>
+  <text x="442" y="262" fill="#ec4899" font-size="12" font-weight="bold" text-anchor="middle">MEM → EX Data Forwarding Bypass (RAW Hazard Mitigation)</text>
+
+  <path d="M 652 200 L 652 275 L 350 275 L 350 200" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="3 3"/>
+  <text x="500" y="292" fill="#f59e0b" font-size="11" text-anchor="middle">WB → EX Forwarding Path</text>
+</svg>

@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Maximize2, X, ZoomIn, ZoomOut, RotateCcw } from 'lucide-react';
+import { Maximize2, X, ZoomIn, ZoomOut, RotateCcw, ImageOff, RefreshCw } from 'lucide-react';
 
 export interface DiagramViewerProps {
   url?: string;
@@ -8,6 +8,29 @@ export interface DiagramViewerProps {
   alt?: string;
   className?: string;
   maxHeight?: number | string;
+}
+
+function resolveDiagramUrl(rawUrl: string): string {
+  if (!rawUrl) return '';
+  if (
+    rawUrl.startsWith('http') ||
+    rawUrl.startsWith('blob:') ||
+    rawUrl.startsWith('data:') ||
+    rawUrl.startsWith('/diagrams/')
+  ) {
+    return rawUrl;
+  }
+
+  const rawOrigin = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL || '';
+  const apiOrigin = rawOrigin.replace(/\/api\/v1\/?$/, '').replace(/\/$/, '');
+  return `${apiOrigin}${rawUrl.startsWith('/') ? '' : '/'}${rawUrl}`;
+}
+
+function getStaticFallbackUrl(rawUrl: string): string | null {
+  const match = rawUrl.match(/\/(?:api\/v1\/)?diagrams\/([^/?#]+)$/i);
+  if (!match) return null;
+  const fileName = match[1].endsWith('.svg') ? match[1] : `${match[1]}.svg`;
+  return `/diagrams/${fileName}`;
 }
 
 export const DiagramViewer: React.FC<DiagramViewerProps> = ({
@@ -22,8 +45,36 @@ export const DiagramViewer: React.FC<DiagramViewerProps> = ({
   const [scale, setScale] = React.useState(1);
 
   const rawUrl = url || src || '';
+  const primaryUrl = React.useMemo(() => resolveDiagramUrl(rawUrl), [rawUrl]);
+  const fallbackUrl = React.useMemo(() => getStaticFallbackUrl(rawUrl), [rawUrl]);
+
+  const [activeSrc, setActiveSrc] = React.useState(primaryUrl);
+  const [usedFallback, setUsedFallback] = React.useState(false);
+  const [loadFailed, setLoadFailed] = React.useState(false);
+
+  React.useEffect(() => {
+    setActiveSrc(primaryUrl);
+    setUsedFallback(false);
+    setLoadFailed(false);
+  }, [primaryUrl]);
+
+  const handleImageError = () => {
+    if (!usedFallback && fallbackUrl && activeSrc !== fallbackUrl) {
+      setUsedFallback(true);
+      setActiveSrc(fallbackUrl);
+      return;
+    }
+    setLoadFailed(true);
+  };
+
+  const handleRetry = () => {
+    setLoadFailed(false);
+    setUsedFallback(false);
+    setActiveSrc(primaryUrl);
+  };
 
   const handleOpen = () => {
+    if (loadFailed) return;
     setScale(1);
     setIsOpen(true);
   };
@@ -45,14 +96,28 @@ export const DiagramViewer: React.FC<DiagramViewerProps> = ({
 
   if (!rawUrl) return null;
 
-  // Resolve relative URLs to API host if needed (works with Vite proxy and standalone API hosts)
-  const apiOrigin = (
-    import.meta.env.VITE_API_BASE_URL ||
-    (import.meta.env.VITE_API_URL || '').replace(/\/api\/v1\/?$/, '')
-  ).replace(/\/$/, '');
-  const resolvedUrl = rawUrl.startsWith('http') || rawUrl.startsWith('blob:') || rawUrl.startsWith('data:')
-    ? rawUrl
-    : `${apiOrigin}${rawUrl.startsWith('/') ? '' : '/'}${rawUrl}`;
+  if (loadFailed) {
+    return (
+      <div style={{ marginTop: 'var(--space-12)', marginBottom: 'var(--space-16)' }} className={className}>
+        <div
+          className="flex flex-col items-center justify-center gap-2 rounded-xl border border-border bg-surface-0 p-6 text-center max-w-md"
+        >
+          <ImageOff size={24} className="text-text-muted" />
+          <p className="text-xs text-text-secondary m-0">
+            {caption || alt} could not be loaded right now.
+          </p>
+          <button
+            type="button"
+            onClick={handleRetry}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-surface text-xs font-medium text-text-primary hover:bg-surface-1 transition-colors cursor-pointer"
+          >
+            <RefreshCw size={12} />
+            <span>Retry diagram</span>
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div style={{ marginTop: 'var(--space-12)', marginBottom: 'var(--space-16)' }} className={className}>
@@ -81,9 +146,10 @@ export const DiagramViewer: React.FC<DiagramViewerProps> = ({
         }}
       >
         <img
-          src={resolvedUrl}
+          src={activeSrc}
           alt={alt}
           loading="lazy"
+          onError={handleImageError}
           style={{
             display: 'block',
             maxWidth: '100%',
@@ -247,8 +313,9 @@ export const DiagramViewer: React.FC<DiagramViewerProps> = ({
             }}
           >
             <img
-              src={resolvedUrl}
+              src={activeSrc}
               alt={alt}
+              onError={handleImageError}
               style={{
                 maxWidth: scale === 1 ? '85vw' : 'none',
                 maxHeight: scale === 1 ? '75vh' : 'none',

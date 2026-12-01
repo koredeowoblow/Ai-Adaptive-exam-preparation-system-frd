@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 360" width="740" height="360" style="background:#0f172a; border-radius:12px; font-family:system-ui, -apple-system, sans-serif;">
+  <text x="370" y="32" fill="#f8fafc" font-size="16" font-weight="700" text-anchor="middle" letter-spacing="1">FIGURE 7.1: CHEMICAL UNIT OPERATION PROCESS FLOW DIAGRAM (PFD)</text>
+  <rect x="20" y="45" width="700" height="295" rx="8" fill="none" stroke="#334155" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <!-- CSTR Reactor Vessel -->
+  <rect x="80" y="100" width="120" height="160" rx="16" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+  <text x="140" y="185" fill="#f8fafc" font-size="14" font-weight="bold" text-anchor="middle">CSTR Reactor</text>
+  <!-- Stirrer Impeller -->
+  <line x1="140" y1="80" x2="140" y2="200" stroke="#f43f5e" stroke-width="3"/>
+  <line x1="110" y1="200" x2="170" y2="200" stroke="#f43f5e" stroke-width="3"/>
+  <!-- Distillation Column -->
+  <rect x="360" y="70" width="100" height="220" rx="20" fill="#1e293b" stroke="#a78bfa" stroke-width="2"/>
+  <text x="410" y="180" fill="#f8fafc" font-size="14" font-weight="bold" text-anchor="middle">Distillation</text>
+  <line x1="200" y1="180" x2="360" y2="180" stroke="#38bdf8" stroke-width="3"/>
+  <!-- Top Overhead Distillate -->
+  <line x1="410" y1="70" x2="410" y2="50" stroke="#34d399" stroke-width="2.5"/>
+  <line x1="410" y1="50" x2="580" y2="50" stroke="#34d399" stroke-width="2.5"/>
+  <text x="590" y="55" fill="#34d399" font-size="12" font-weight="bold">Distillate (D)</text>
+  <!-- Bottoms Stream -->
+  <line x1="410" y1="290" x2="410" y2="310" stroke="#fbbf24" stroke-width="2.5"/>
+  <line x1="410" y1="310" x2="580" y2="310" stroke="#fbbf24" stroke-width="2.5"/>
+  <text x="590" y="315" fill="#fbbf24" font-size="12" font-weight="bold">Bottoms (B)</text>
+</svg>

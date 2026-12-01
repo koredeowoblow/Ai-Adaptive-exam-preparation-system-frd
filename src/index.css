@@ -19,56 +19,81 @@
 
   /* ── Primary Blue (Single confident accent, WCAG AA Compliant >= 4.5:1) ── */
   --color-primary: #0284c7;
+  --color-primary-rgb: 2 132 199;
   --color-primary-dark: #0369a1;
   --color-primary-light: rgba(2, 132, 199, 0.08);
   --color-primary-hover: #0369a1;
+  --color-primary-hover-rgb: 3 105 161;
   --color-primary-border: rgba(2, 132, 199, 0.25);
 
   /* ── Accent (Aliased to primary blue to eliminate orange as a second brand color) ── */
   --color-accent: #0284c7;
+  --color-accent-rgb: 2 132 199;
   --color-accent-hover: #0369a1;
+  --color-accent-hover-rgb: 3 105 161;
   --color-accent-light: rgba(2, 132, 199, 0.08);
 
   /* ── Semantic Colors (Used strictly for meaning) ── */
   --color-success: #059669;
+  --color-success-rgb: 5 150 105;
   --color-success-hover: #047857;
+  --color-success-hover-rgb: 4 120 87;
   --color-success-light: #ecfdf5;
 
   --color-warning: #b45309;
+  --color-warning-rgb: 180 83 9;
   --color-warning-light: #fffbeb;
 
   --color-danger: #dc2626;
+  --color-danger-rgb: 220 38 38;
   --color-danger-hover: #b91c1c;
   --color-danger-light: #fef2f2;
   --color-error: #dc2626;
   --color-error-light: #fef2f2;
 
   --color-info: #0284c7;
+  --color-info-rgb: 2 132 199;
   --color-info-light: #f0f9ff;
 
   /* ── Surfaces & Backgrounds (Subtle slate canvas so white cards stand out crisply) ── */
   --color-background: #f3f6fa;
+  --color-background-rgb: 243 246 250;
   --color-background-soft: #f1f5f9;
+  --color-background-soft-rgb: 241 245 249;
   --color-surface: #ffffff;
+  --color-surface-rgb: 255 255 255;
   --color-surface-raised: #ffffff;
+  --color-surface-raised-rgb: 255 255 255;
   --color-surface-0: #f8fafc;
+  --color-surface-0-rgb: 248 250 252;
   --color-surface-1: #f1f5f9;
+  --color-surface-1-rgb: 241 245 249;
   --color-surface-2: #ffffff;
+  --color-surface-2-rgb: 255 255 255;
   --color-surface-hover: #f1f5f9;
+  --color-surface-hover-rgb: 241 245 249;
   --color-bg-subtle: #f8fafc;
 
   /* ── Text (WCAG AA Compliant >= 4.5:1) ── */
   --color-text: #0f172a;
+  --color-text-rgb: 15 23 42;
   --color-text-primary: #0f172a;
+  --color-text-primary-rgb: 15 23 42;
   --color-text-secondary: #475569;
+  --color-text-secondary-rgb: 71 85 105;
   --color-text-muted: #64748b;
+  --color-text-muted-rgb: 100 116 139;
   --color-text-tertiary: #94a3b8;
+  --color-text-tertiary-rgb: 148 163 184;
   --color-text-disabled: #94a3b8;
   --color-text-light: #64748b;
+  --color-text-light-rgb: 100 116 139;
 
   /* ── Borders ── */
   --color-border: #e2e8f0;
+  --color-border-rgb: 226 232 240;
   --color-border-hover: #cbd5e1;
+  --color-border-hover-rgb: 203 213 225;
 
   /* ── Metric Card Backgrounds (Calm, low-saturation tints) ── */
   --color-elo-bg: #f0f9ff;
@@ -160,47 +185,72 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
   --color-background: #090d16;
+  --color-background-rgb: 9 13 22;
   --color-background-soft: #111827;
+  --color-background-soft-rgb: 17 24 39;
   --color-surface: #111827;
+  --color-surface-rgb: 17 24 39;
   --color-surface-raised: #1e293b;
+  --color-surface-raised-rgb: 30 41 59;
   --color-surface-0: #090d16;
+  --color-surface-0-rgb: 9 13 22;
   --color-surface-1: #111827;
+  --color-surface-1-rgb: 17 24 39;
   --color-surface-2: #1e293b;
+  --color-surface-2-rgb: 30 41 59;
   --color-surface-hover: #1e293b;
+  --color-surface-hover-rgb: 30 41 59;
   --color-bg-subtle: #090d16;
 
   --color-text: #f8fafc;
+  --color-text-rgb: 248 250 252;
   --color-text-primary: #f8fafc;
+  --color-text-primary-rgb: 248 250 252;
   --color-text-secondary: #94a3b8;
+  --color-text-secondary-rgb: 148 163 184;
   --color-text-muted: #94a3b8;
+  --color-text-muted-rgb: 148 163 184;
   --color-text-tertiary: #64748b;
+  --color-text-tertiary-rgb: 100 116 139;
   --color-text-disabled: #475569;
   --color-text-light: #94a3b8;
+  --color-text-light-rgb: 148 163 184;
 
-  --color-border: #1e293b;
-  --color-border-hover: #334155;
+  --color-border: #253247;
+  --color-border-rgb: 37 50 71;
+  --color-border-hover: #3b4d68;
+  --color-border-hover-rgb: 59 77 104;
 
   --color-primary: #38bdf8;
+  --color-primary-rgb: 56 189 248;
   --color-primary-hover: #0ea5e9;
+  --color-primary-hover-rgb: 14 165 233;
   --color-primary-light: rgba(56, 189, 248, 0.12);
   --color-primary-border: rgba(56, 189, 248, 0.3);
 
   --color-accent: #38bdf8;
+  --color-accent-rgb: 56 189 248;
   --color-accent-hover: #0ea5e9;
+  --color-accent-hover-rgb: 14 165 233;
   --color-accent-light: rgba(56, 189, 248, 0.12);
 
   --color-success: #34d399;
+  --color-success-rgb: 52 211 153;
   --color-success-hover: #10b981;
+  --color-success-hover-rgb: 16 185 129;
   --color-success-light: rgba(52, 211, 153, 0.12);
 
   --color-warning: #fbbf24;
+  --color-warning-rgb: 251 191 36;
   --color-warning-light: rgba(251, 191, 36, 0.12);
 
   --color-danger: #f87171;
+  --color-danger-rgb: 248 113 113;
   --color-danger-hover: #ef4444;
   --color-danger-light: rgba(248, 113, 113, 0.12);
 
   --color-info: #38bdf8;
+  --color-info-rgb: 56 189 248;
   --color-info-light: rgba(56, 189, 248, 0.12);
 
   /* Metric Card Backgrounds ── dark equivalents */
@@ -238,38 +288,63 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --color-background: #0f172a;
+    --color-background-rgb: 15 23 42;
     --color-background-soft: #1e293b;
+    --color-background-soft-rgb: 30 41 59;
     --color-surface: #1e293b;
+    --color-surface-rgb: 30 41 59;
     --color-surface-raised: #334155;
+    --color-surface-raised-rgb: 51 65 85;
     --color-surface-0: #0f172a;
+    --color-surface-0-rgb: 15 23 42;
     --color-surface-1: #1e293b;
+    --color-surface-1-rgb: 30 41 59;
     --color-surface-2: #334155;
+    --color-surface-2-rgb: 51 65 85;
     --color-text: #f1f5f9;
+    --color-text-rgb: 241 245 249;
     --color-text-primary: #f8fafc;
+    --color-text-primary-rgb: 248 250 252;
     --color-text-secondary: #cbd5e1;
+    --color-text-secondary-rgb: 203 213 225;
     --color-text-muted: #94a3b8;
+    --color-text-muted-rgb: 148 163 184;
     --color-text-disabled: #475569;
     --color-text-light: #64748b;
+    --color-text-light-rgb: 100 116 139;
     --color-border: #334155;
+    --color-border-rgb: 51 65 85;
     --color-border-hover: #475569;
+    --color-border-hover-rgb: 71 85 105;
     --color-primary: #38bdf8;
+    --color-primary-rgb: 56 189 248;
     --color-primary-hover: #0ea5e9;
+    --color-primary-hover-rgb: 14 165 233;
     --color-primary-light: rgba(56, 189, 248, 0.12);
     --color-primary-border: rgba(56, 189, 248, 0.3);
     --color-accent: #38bdf8;
+    --color-accent-rgb: 56 189 248;
     --color-accent-hover: #0ea5e9;
+    --color-accent-hover-rgb: 14 165 233;
     --color-accent-light: rgba(56, 189, 248, 0.12);
     --color-surface-hover: #334155;
+    --color-surface-hover-rgb: 51 65 85;
     --color-bg-subtle: #0f172a;
     --color-text-tertiary: #64748b;
+    --color-text-tertiary-rgb: 100 116 139;
     --color-success: #34d399;
+    --color-success-rgb: 52 211 153;
     --color-success-hover: #10b981;
+    --color-success-hover-rgb: 16 185 129;
     --color-success-light: rgba(52, 211, 153, 0.12);
     --color-warning: #fbbf24;
+    --color-warning-rgb: 251 191 36;
     --color-warning-light: rgba(251, 191, 36, 0.12);
     --color-danger: #f87171;
+    --color-danger-rgb: 248 113 113;
     --color-danger-light: rgba(248, 113, 113, 0.12);
     --color-info: #38bdf8;
+    --color-info-rgb: 56 189 248;
     --color-info-light: rgba(56, 189, 248, 0.12);
     --color-elo-bg: rgba(59, 130, 246, 0.12);
     --color-topics-bg: rgba(16, 185, 129, 0.12);

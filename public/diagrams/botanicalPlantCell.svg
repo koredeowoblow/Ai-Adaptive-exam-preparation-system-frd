@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 360" width="740" height="360" style="background:#0f172a; border-radius:12px; font-family:system-ui, -apple-system, sans-serif;">
+  <text x="370" y="32" fill="#f8fafc" font-size="16" font-weight="700" text-anchor="middle" letter-spacing="1">FIGURE 11.1: AGRONOMIC PLANT CELL ULTRASTRUCTURE</text>
+  <rect x="20" y="45" width="700" height="295" rx="8" fill="none" stroke="#334155" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <!-- Cell Wall -->
+  <rect x="120" y="75" width="500" height="235" rx="30" fill="#1e293b" stroke="#10b981" stroke-width="4"/>
+  <!-- Large Central Vacuole -->
+  <ellipse cx="400" cy="190" rx="140" ry="80" fill="#065f46" stroke="#34d399" stroke-width="2"/>
+  <text x="400" y="195" fill="#f8fafc" font-size="14" font-weight="bold" text-anchor="middle">Central Vacuole</text>
+  <!-- Nucleus -->
+  <circle cx="210" cy="150" r="35" fill="#312e81" stroke="#818cf8" stroke-width="2"/>
+  <text x="210" y="155" fill="#f8fafc" font-size="12" font-weight="bold" text-anchor="middle">Nucleus</text>
+  <!-- Chloroplasts -->
+  <ellipse cx="220" cy="240" rx="25" ry="15" fill="#047857" stroke="#6ee7b7" stroke-width="1.5"/>
+  <text x="220" y="244" fill="#f8fafc" font-size="9" font-weight="bold" text-anchor="middle">Chloroplast</text>
+</svg>

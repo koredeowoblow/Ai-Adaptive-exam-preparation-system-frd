@@ -122,7 +122,7 @@ const NavItem: React.FC<NavItemProps> = ({
       aria-current={isActive ? 'page' : undefined}
       className={`app-nav-item group relative flex items-center gap-2.5 px-3 py-2 rounded-[10px] text-[13.5px] font-medium transition-all duration-150 select-none ${
         isActive
-          ? 'bg-primary/18 text-white font-semibold ring-1 ring-primary/30 shadow-[0_1px_8px_rgba(2,132,199,0.16)]'
+          ? 'bg-primary/20 text-white font-semibold ring-1 ring-primary/30 shadow-[0_1px_8px_rgba(2,132,199,0.16)]'
           : 'text-slate-300/90 hover:text-white hover:bg-white/[0.06]'
       }`}
     >

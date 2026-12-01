@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 360" width="740" height="360" style="background:#0f172a; border-radius:12px; font-family:system-ui, -apple-system, sans-serif;">
+  <text x="370" y="32" fill="#f8fafc" font-size="16" font-weight="700" text-anchor="middle" letter-spacing="1">FIGURE 10.1: ARCHITECTURAL SPATIAL PLAN &amp; REINFORCED GRID</text>
+  <rect x="20" y="45" width="700" height="295" rx="8" fill="none" stroke="#334155" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <!-- External Foundation Boundary -->
+  <rect x="140" y="80" width="460" height="220" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
+  <!-- Room Partitions -->
+  <line x1="370" y1="80" x2="370" y2="300" stroke="#a78bfa" stroke-width="2.5"/>
+  <line x1="140" y1="190" x2="370" y2="190" stroke="#a78bfa" stroke-width="2.5"/>
+  <text x="255" y="140" fill="#f8fafc" font-size="14" font-weight="bold" text-anchor="middle">Zone A: Studio</text>
+  <text x="255" y="250" fill="#f8fafc" font-size="14" font-weight="bold" text-anchor="middle">Zone B: Lab</text>
+  <text x="485" y="195" fill="#f8fafc" font-size="14" font-weight="bold" text-anchor="middle">Zone C: Lecture Hall</text>
+</svg>
